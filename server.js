@@ -134,6 +134,41 @@ app.post('/api/mail/test', requireAuth, requireAdmin, async (req, res) => {
     return res.json({ success: true, to, ...result });
 });
 
+// 🤖 [OUTSERVICE: GEMINI AI] İlan–Profil Uyum Analizi & Mülakat Hazırlık Soruları
+const geminiService = require('./services/geminiService');
+const JobPostingModel = require('./models/jobPostingModel');
+const UserModel = require('./models/userModel');
+
+app.post('/api/jobs/:id/ai-match', requireAuth, async (req, res) => {
+    try {
+        const [job, user] = await Promise.all([
+            JobPostingModel.findById(req.params.id),
+            UserModel.findById(req.user.id)
+        ]);
+        if (!job) return res.status(404).json({ success: false, error: 'Job posting not found.' });
+        if (!user) return res.status(404).json({ success: false, error: 'User profile not found.' });
+
+        const analysis = await geminiService.analyzeJobMatch({ user, job });
+        return res.json({ success: true, analysis });
+    } catch (err) {
+        console.error('🤖 [GeminiService] ai-match error:', err.message);
+        return res.status(502).json({ success: false, error: err.message });
+    }
+});
+
+app.post('/api/jobs/:id/ai-interview', async (req, res) => {
+    try {
+        const job = await JobPostingModel.findById(req.params.id);
+        if (!job) return res.status(404).json({ success: false, error: 'Job posting not found.' });
+
+        const prep = await geminiService.generateInterviewQuestions({ job });
+        return res.json({ success: true, ...prep });
+    } catch (err) {
+        console.error('🤖 [GeminiService] ai-interview error:', err.message);
+        return res.status(502).json({ success: false, error: err.message });
+    }
+});
+
 // 🛡️ [ALUMNI & ADMIN GOVERNANCE PANEL] Veri ve Rol Yönetim Paneli
 const panelController = require('./controllers/panelController');
 app.get('/panel', requireAuth, requireAdmin, panelController.showPanel);

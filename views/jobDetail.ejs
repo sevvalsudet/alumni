@@ -31,6 +31,78 @@
             padding: 28px;
             margin-top: 32px;
         }
+        .ai-assistant-card {
+            background: rgb(245, 245, 247);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            margin-bottom: 28px;
+        }
+        .ai-actions-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+        .ai-result-panel {
+            margin-top: 20px;
+            background: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            border-radius: 18px;
+            padding: 22px 24px;
+            display: none;
+        }
+        .ai-score-bar-track {
+            width: 100%;
+            height: 8px;
+            background: rgb(245, 245, 247);
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 10px 0 16px;
+        }
+        .ai-score-bar-fill {
+            height: 100%;
+            background: #1d1d1f;
+            border-radius: 999px;
+            transition: width 0.5s ease;
+        }
+        .ai-columns {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 14px;
+        }
+        @media (max-width: 640px) {
+            .ai-columns {
+                grid-template-columns: 1fr;
+            }
+        }
+        .ai-q-item {
+            padding: 14px 16px;
+            background: rgb(245, 245, 247);
+            border-radius: 14px;
+            margin-bottom: 10px;
+        }
+        .ai-q-item:last-child {
+            margin-bottom: 0;
+        }
+        .ai-tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+        }
+        .ai-tag-tech {
+            background: #1d1d1f;
+            color: #ffffff;
+        }
+        .ai-tag-behav {
+            background: #ffffff;
+            color: #1d1d1f;
+            border: 1px solid rgba(0, 0, 0, 0.14);
+        }
     </style>
 </head>
 <body>
@@ -111,6 +183,42 @@
                     <button type="submit" class="btn btn-danger">Delete Opportunity</button>
                 </form>
             </div>
+        </div>
+
+        <!-- 🤖 GEMINI AI CAREER ASSISTANT (Match Score + Interview Prep) -->
+        <div class="ai-assistant-card" id="aiCareerAssistant" data-job-id="<%= job.id %>">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
+                <div>
+                    <div style="font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); margin-bottom: 4px;">
+                        ✨ Powered by Google Gemini AI
+                    </div>
+                    <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em;">
+                        AI Career Assistant
+                    </h2>
+                    <p style="margin: 4px 0 0; font-size: 13.5px; color: var(--ink-secondary);">
+                        Compare your profile against this role or generate tailored interview prep questions in seconds.
+                    </p>
+                </div>
+            </div>
+
+            <div class="ai-actions-row">
+                <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+                    <button type="button" id="btnAiMatch" class="btn btn-runway" style="font-size: 13.5px; padding: 10px 20px;">
+                        🎯 Analyze My Match Score
+                    </button>
+                <% } else { %>
+                    <a href="/login?returnTo=/jobs/<%= job.id %>" class="btn btn-secondary" style="font-size: 13.5px; padding: 10px 20px;">
+                        🔐 Sign In to Check Match Score
+                    </a>
+                <% } %>
+
+                <button type="button" id="btnAiInterview" class="btn btn-outline" style="font-size: 13.5px; padding: 10px 20px; background: #ffffff;">
+                    🎙️ Generate Interview Questions
+                </button>
+            </div>
+
+            <div id="aiMatchPanel" class="ai-result-panel"></div>
+            <div id="aiInterviewPanel" class="ai-result-panel"></div>
         </div>
 
         <!-- M:N APPLICANTS THROUGH APPLICATIONS TABLE -->
@@ -201,5 +309,112 @@
     </main>
 
     <%- include('partials/footer') %>
+
+    <script>
+        (function () {
+            const container = document.getElementById('aiCareerAssistant');
+            if (!container) return;
+            const jobId = container.dataset.jobId;
+            const btnMatch = document.getElementById('btnAiMatch');
+            const btnInterview = document.getElementById('btnAiInterview');
+            const matchPanel = document.getElementById('aiMatchPanel');
+            const interviewPanel = document.getElementById('aiInterviewPanel');
+
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            if (btnMatch) {
+                btnMatch.addEventListener('click', async () => {
+                    btnMatch.disabled = true;
+                    btnMatch.textContent = '⏳ Analyzing your profile...';
+                    matchPanel.style.display = 'block';
+                    matchPanel.innerHTML = '<div style="font-size:14px;color:var(--ink-secondary);">Comparing your department, bio, and background with this role...</div>';
+
+                    try {
+                        const res = await fetch(`/api/jobs/${jobId}/ai-match`, { method: 'POST' });
+                        const data = await res.json();
+                        if (!res.ok || !data.success) {
+                            throw new Error(data.error || 'Could not analyze match.');
+                        }
+                        const a = data.analysis;
+                        const scoreColor = a.score >= 75 ? '#248a3d' : a.score >= 50 ? '#b64400' : '#d70015';
+
+                        const strengthsHtml = (a.strengths || []).map(s => `<li style="margin-bottom:6px;">${escapeHtml(s)}</li>`).join('');
+                        const gapsHtml = (a.gaps || []).map(g => `<li style="margin-bottom:6px;">${escapeHtml(g)}</li>`).join('');
+
+                        matchPanel.innerHTML = `
+                            <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+                                <div style="font-size:15px;font-weight:700;color:#1d1d1f;">🎯 Profile–Job Match Analysis</div>
+                                <div style="font-size:26px;font-weight:700;color:${scoreColor};letter-spacing:-0.02em;">${a.score}%</div>
+                            </div>
+                            <div class="ai-score-bar-track">
+                                <div class="ai-score-bar-fill" style="width:${a.score}%;background:${scoreColor};"></div>
+                            </div>
+                            <p style="font-size:14px;color:#1d1d1f;margin:0 0 12px;line-height:1.55;">${escapeHtml(a.summary)}</p>
+                            <div class="ai-columns">
+                                <div style="background:rgb(245,245,247);padding:14px 16px;border-radius:14px;">
+                                    <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#248a3d;margin-bottom:8px;">✓ Key Strengths</div>
+                                    <ul style="margin:0;padding-left:18px;font-size:13.5px;color:#1d1d1f;line-height:1.5;">${strengthsHtml}</ul>
+                                </div>
+                                <div style="background:rgb(245,245,247);padding:14px 16px;border-radius:14px;">
+                                    <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#b64400;margin-bottom:8px;">↑ Skills to Strengthen</div>
+                                    <ul style="margin:0;padding-left:18px;font-size:13.5px;color:#1d1d1f;line-height:1.5;">${gapsHtml}</ul>
+                                </div>
+                            </div>
+                            ${a.tip ? `<div style="margin-top:14px;padding:12px 16px;background:rgba(0,113,227,0.06);border-radius:12px;font-size:13px;color:#1d1d1f;"><strong>💡 Tip:</strong> ${escapeHtml(a.tip)}</div>` : ''}
+                        `;
+                    } catch (err) {
+                        matchPanel.innerHTML = `<div style="color:#d70015;font-size:13.5px;">⚠️ ${escapeHtml(err.message)}</div>`;
+                    } finally {
+                        btnMatch.disabled = false;
+                        btnMatch.textContent = '🎯 Re-analyze Match Score';
+                    }
+                });
+            }
+
+            if (btnInterview) {
+                btnInterview.addEventListener('click', async () => {
+                    btnInterview.disabled = true;
+                    btnInterview.textContent = '⏳ Generating questions...';
+                    interviewPanel.style.display = 'block';
+                    interviewPanel.innerHTML = '<div style="font-size:14px;color:var(--ink-secondary);">Preparing 5 tailored technical &amp; behavioral interview questions...</div>';
+
+                    try {
+                        const res = await fetch(`/api/jobs/${jobId}/ai-interview`, { method: 'POST' });
+                        const data = await res.json();
+                        if (!res.ok || !data.success) {
+                            throw new Error(data.error || 'Could not generate interview questions.');
+                        }
+                        const itemsHtml = (data.questions || []).map((q, idx) => {
+                            const isTech = String(q.type || '').toLowerCase().includes('tech');
+                            return `
+                                <div class="ai-q-item">
+                                    <span class="ai-tag ${isTech ? 'ai-tag-tech' : 'ai-tag-behav'}">${escapeHtml(q.type || 'Interview')} #${idx + 1}</span>
+                                    <div style="font-size:14.5px;font-weight:600;color:#1d1d1f;margin-bottom:5px;">${escapeHtml(q.question)}</div>
+                                    <div style="font-size:13px;color:var(--ink-secondary);line-height:1.5;"><strong>Tip:</strong> ${escapeHtml(q.tip)}</div>
+                                </div>
+                            `;
+                        }).join('');
+
+                        interviewPanel.innerHTML = `
+                            <div style="font-size:15px;font-weight:700;color:#1d1d1f;margin-bottom:12px;">🎙️ Tailored Interview Prep Questions</div>
+                            ${itemsHtml}
+                        `;
+                    } catch (err) {
+                        interviewPanel.innerHTML = `<div style="color:#d70015;font-size:13.5px;">⚠️ ${escapeHtml(err.message)}</div>`;
+                    } finally {
+                        btnInterview.disabled = false;
+                        btnInterview.textContent = '🎙️ Regenerate Interview Questions';
+                    }
+                });
+            }
+        })();
+    </script>
 </body>
 </html>

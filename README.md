@@ -49,7 +49,7 @@ The project is governed by three primary source-of-truth documents:
 | **Backend** | Node.js, Express.js | Non-blocking, event-driven RESTful API & Web application |
 | **Frontend / Views** | EJS (Embedded JavaScript), CSS3 | Unified, responsive server-rendered interface |
 | **Database** | MySQL 8.0 | Relational database with strict schema, foreign keys, and ACID compliance |
-| **External Services** | Mail Service (SMTP / Nodemailer) | Outbound transactional email notifications (welcome, applications, status updates) |
+| **External Services** | Mailtrap SMTP (Nodemailer), Google Gemini AI | Outbound transactional emails & AI Career Assistant (match score + interview prep) |
 | **Containerization** | Docker & Docker Compose | Reproducible, isolated environment running with `docker compose up` |
 | **API Docs & Testing**| Swagger UI (OpenAPI 3.0), Postman | Interactive documentation at `/api/swagger` |
 
@@ -80,6 +80,7 @@ flowchart TD
 
     subgraph ServiceLayer ["4. Service & Outservices Layer"]
         MailService["Mail Service (Outbound Email Notifications)"]
+        GeminiService["Gemini AI Service (Match Score & Interview Prep)"]
     end
 
     subgraph DataLayer ["5. Data Access / Model Layer"]
@@ -88,7 +89,8 @@ flowchart TD
     end
 
     subgraph ExternalServices ["External Services (Outservices)"]
-        SMTP["Mail Provider / SMTP Server"]
+        SMTP["Mailtrap Live SMTP Server"]
+        GeminiAPI["Google Gemini AI API"]
     end
 
     subgraph Guardians ["Error Guardians"]
@@ -100,6 +102,7 @@ flowchart TD
     Controller <--> Model
     Model <--> DB
     Controller --> MailService --> SMTP
+    Controller --> GeminiService --> GeminiAPI
     Controller --> View --> Client
     Router -.->|"Route Not Matched"| NotFound --> Client
     Controller -.->|"Unhandled Exception"| ServerError --> Client
@@ -125,7 +128,8 @@ To keep core domain logic clean and testable, all outbound third-party integrati
 
 | Service | Provider / Protocol | Status | Purpose & Trigger Events |
 | :--- | :--- | :--- | :--- |
-| **📧 Mail Service** | SMTP / Transactional Email (`services/mailService.js`) | Active / Planned | Dispatches automated emails for member registration (Welcome Mail), job application confirmations, recruitment stage updates (`Reviewed`, `Interviewing`, `Accepted`, `Rejected`), and institutional notifications. |
+| **📧 Mail Service** | Mailtrap Live SMTP (`services/mailService.js`) | Active | Dispatches automated emails for member registration (Welcome Mail), password recovery & confirmation, job application confirmations, and recruitment stage updates (`Reviewed`, `Interviewing`, `Accepted`, `Rejected`). |
+| **🤖 Gemini AI Service** | Google Gemini API (`services/geminiService.js`) | Active | Powers the **AI Career Assistant** on job detail pages (`/jobs/:id`): personalized **Job–Profile Match Score** (`POST /api/jobs/:id/ai-match`) and tailored **Interview Prep Questions** (`POST /api/jobs/:id/ai-interview`). |
 
 > **Extensibility Note:** Starting with **Mail Service**, the `services/` layer is structured so future external integrations (e.g., cloud file storage for CVs, OAuth providers, or push notifications) can be plugged in without modifying controller or model contracts.
 
@@ -369,7 +373,8 @@ alumni/
 │   ├── apiAnnouncementRoutes.js     # /api/announcements
 │   └── announcementRoutes.js        # /announcements
 ├── services/                 # External services (Outservices) layer
-│   └── mailService.js               # Outbound SMTP / transactional email service
+│   ├── mailService.js               # Outbound Mailtrap SMTP transactional email service
+│   └── geminiService.js             # Google Gemini AI Career Assistant (match score & interview prep)
 ├── views/                    # EJS dynamic HTML templates
 │   ├── partials/                    # Shared reusable design components
 │   │   ├── head.ejs                 # Shared tokens, typography & responsive styles
