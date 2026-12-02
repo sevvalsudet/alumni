@@ -89,6 +89,10 @@ app.get('/register', requireGuest, authController.showRegister);
 app.post('/register', requireGuest, authController.processRegister);
 app.get('/login', requireGuest, authController.showLogin);
 app.post('/login', requireGuest, authController.processLogin);
+app.get('/forgot-password', requireGuest, authController.showForgotPassword);
+app.post('/forgot-password', requireGuest, authController.processForgotPassword);
+app.get('/reset-password', requireGuest, authController.showResetPassword);
+app.post('/reset-password', requireGuest, authController.processResetPassword);
 app.get('/logout', authController.logout);
 app.post('/logout', authController.logout);
 

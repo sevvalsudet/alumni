@@ -20,11 +20,11 @@ function hashPassword(password) {
 function verifyPassword(inputPassword, storedHash) {
     if (!inputPassword) return false;
 
-    // Şifre hash formatı: "salt:hash"
+    // Şifre hash formatı: "salt:hash" (gerçek kayıt veya şifre sıfırlama sonrası)
     if (storedHash && storedHash.includes(':')) {
         const [salt, key] = storedHash.split(':');
         const calculated = crypto.scryptSync(inputPassword, salt, 64).toString('hex');
-        if (calculated === key) return true;
+        return calculated === key;
     }
 
     // Seed / demo kullanıcıları için geliştirme fallback'i
@@ -33,6 +33,26 @@ function verifyPassword(inputPassword, storedHash) {
     }
 
     return false;
+}
+
+// Şifre sıfırlama için 15 dakikalık HMAC imzalı token üretimi
+function generateResetToken(user) {
+    const payload = {
+        id: user.id,
+        email: user.email,
+        purpose: 'password_reset',
+        exp: Date.now() + (15 * 60 * 1000) // 15 dakika geçerli
+    };
+    const encodedPayload = Buffer.from(JSON.stringify(payload)).toString('base64url');
+    const signature = crypto.createHmac('sha256', AUTH_SECRET).update(encodedPayload).digest('base64url');
+    return `${encodedPayload}.${signature}`;
+}
+
+// Şifre sıfırlama token doğrulama
+function verifyResetToken(token) {
+    const payload = verifyAuthToken(token);
+    if (!payload || payload.purpose !== 'password_reset') return null;
+    return payload;
 }
 
 // Güvenli HMAC imzalı auth token üretimi
@@ -234,12 +254,134 @@ const authController = {
     // 🔑 [GET /login] Giriş formunu gösterir
     showLogin: (req, res) => {
         const loggedOut = req.query.logged_out === 'true';
+        const resetSuccess = req.query.reset === 'true';
+        let success = null;
+        if (loggedOut) success = 'You have successfully signed out of your account.';
+        if (resetSuccess) success = 'Your password has been updated! You can now sign in with your new password.';
         res.render('login', {
             error: null,
-            success: loggedOut ? 'You have successfully signed out of your account.' : null,
+            success,
             email: req.query.email || '',
             returnTo: req.query.returnTo || ''
         });
+    },
+
+    // 🔒 [GET /forgot-password] Şifremi unuttum formunu gösterir
+    showForgotPassword: (req, res) => {
+        res.render('forgotPassword', {
+            error: null,
+            success: null,
+            email: req.query.email || ''
+        });
+    },
+
+    // 📧 [POST /forgot-password] Şifre sıfırlama bağlantısı üretir ve Mailtrap ile gönderir
+    processForgotPassword: async (req, res) => {
+        const email = (req.body.email || '').trim().toLowerCase();
+        if (!email) {
+            return res.status(400).render('forgotPassword', {
+                error: 'Please enter your registered email address.',
+                success: null,
+                email: ''
+            });
+        }
+
+        try {
+            const user = await UserModel.findByEmail(email);
+            if (!user) {
+                return res.status(404).render('forgotPassword', {
+                    error: 'No account found with this email address. Please check the address or register first.',
+                    success: null,
+                    email
+                });
+            }
+
+            const resetToken = generateResetToken(user);
+            const resetUrl = `${req.protocol}://${req.get('host')}/reset-password?token=${encodeURIComponent(resetToken)}`;
+            const mailResult = await mailService.sendPasswordResetEmail({ user, resetUrl });
+
+            if (!mailResult.sent) {
+                return res.status(502).render('forgotPassword', {
+                    error: `Reset email could not be sent (${mailResult.error || mailResult.reason || 'SMTP error'}). Note: Mailtrap Demo Domain only delivers to your own Mailtrap account email.`,
+                    success: null,
+                    email
+                });
+            }
+
+            return res.render('forgotPassword', {
+                error: null,
+                success: `A password reset link has been sent to ${user.email}. Please check your inbox (and Spam folder).`,
+                email
+            });
+        } catch (err) {
+            console.error('Forgot password error:', err);
+            return res.status(500).render('forgotPassword', {
+                error: 'An unexpected error occurred while sending the reset email.',
+                success: null,
+                email
+            });
+        }
+    },
+
+    // 🔁 [GET /reset-password] Yeni şifre belirleme formunu gösterir
+    showResetPassword: (req, res) => {
+        const token = req.query.token || '';
+        const payload = verifyResetToken(token);
+        if (!payload) {
+            return res.status(400).render('resetPassword', {
+                error: 'This password reset link is invalid or has expired. Please request a new one.',
+                token: '',
+                email: ''
+            });
+        }
+        return res.render('resetPassword', {
+            error: null,
+            token,
+            email: payload.email
+        });
+    },
+
+    // ✅ [POST /reset-password] Yeni şifreyi kaydeder
+    processResetPassword: async (req, res) => {
+        const { token, password, password_confirm } = req.body;
+        const payload = verifyResetToken(token);
+
+        if (!payload) {
+            return res.status(400).render('resetPassword', {
+                error: 'This password reset link is invalid or has expired. Please request a new one.',
+                token: '',
+                email: ''
+            });
+        }
+
+        if (!password || password.length < 6) {
+            return res.status(400).render('resetPassword', {
+                error: 'New password must be at least 6 characters long.',
+                token,
+                email: payload.email
+            });
+        }
+
+        if (password !== password_confirm) {
+            return res.status(400).render('resetPassword', {
+                error: 'Passwords do not match. Please re-type and confirm.',
+                token,
+                email: payload.email
+            });
+        }
+
+        try {
+            const newHash = hashPassword(password);
+            await UserModel.patch(payload.id, { password_hash: newHash });
+            return res.redirect(`/login?reset=true&email=${encodeURIComponent(payload.email)}`);
+        } catch (err) {
+            console.error('Reset password error:', err);
+            return res.status(500).render('resetPassword', {
+                error: 'An internal error occurred while updating your password.',
+                token,
+                email: payload.email
+            });
+        }
     },
 
     // 🚀 [POST /login] Giriş doğrulamasını yapar ve cookie/oturum oluşturur

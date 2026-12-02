@@ -193,6 +193,34 @@ const mailService = {
         });
 
         return mailService.sendMail({ to: applicant.email, subject, text, html });
+    },
+
+    /**
+     * 4. Password reset link email (Forgot Password flow)
+     */
+    sendPasswordResetEmail: async ({ user, resetUrl }) => {
+        if (!user || !user.email || !resetUrl) return { sent: false, skipped: true };
+
+        const subject = 'Reset Your Alumni Platform Password';
+        const text = `Hi ${user.name},\n\nWe received a request to reset your Alumni Platform password.\nOpen the link below within 15 minutes to set a new password:\n\n${resetUrl}\n\nIf you did not request this, you can safely ignore this email.\n\nBest regards,\nAlumni Platform`;
+        const html = wrapEmailTemplate({
+            title: 'Reset Your Password',
+            badge: 'Account Security',
+            bodyHtml: `
+                <p style="margin-top:0;">Hi <strong>${user.name}</strong>,</p>
+                <p>We received a request to reset the password for your Alumni Platform account (<strong>${user.email}</strong>).</p>
+                <div style="text-align:center;margin:26px 0;">
+                    <a href="${resetUrl}" style="display:inline-block;padding:12px 28px;background:#1d1d1f;color:#ffffff;text-decoration:none;border-radius:999px;font-weight:600;font-size:14.5px;">
+                        Reset Password &rarr;
+                    </a>
+                </div>
+                <p style="font-size:13px;color:#6e6e73;">This secure link expires in <strong>15 minutes</strong>. If the button does not work, copy and paste this URL into your browser:</p>
+                <p style="font-size:12px;word-break:break-all;background:#f5f5f7;padding:10px 14px;border-radius:10px;color:#1d1d1f;">${resetUrl}</p>
+                <p style="margin-bottom:0;font-size:13px;color:#6e6e73;">If you did not request a password reset, no action is needed.</p>
+            `
+        });
+
+        return mailService.sendMail({ to: user.email, subject, text, html });
     }
 };
 
