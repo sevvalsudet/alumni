@@ -372,7 +372,13 @@ const authController = {
 
         try {
             const newHash = hashPassword(password);
-            await UserModel.patch(payload.id, { password_hash: newHash });
+            const updatedUser = await UserModel.patch(payload.id, { password_hash: newHash });
+
+            // 📧 Outservice: Şifre değişikliği güvenlik onay maili (non-blocking)
+            mailService.sendPasswordChangedEmail(
+                updatedUser || { name: payload.email.split('@')[0], email: payload.email }
+            ).catch(err => console.error('Password changed email error:', err.message));
+
             return res.redirect(`/login?reset=true&email=${encodeURIComponent(payload.email)}`);
         } catch (err) {
             console.error('Reset password error:', err);

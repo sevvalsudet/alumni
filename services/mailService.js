@@ -221,6 +221,31 @@ const mailService = {
         });
 
         return mailService.sendMail({ to: user.email, subject, text, html });
+    },
+
+    /**
+     * 5. Security confirmation email after password has been successfully changed
+     */
+    sendPasswordChangedEmail: async (user) => {
+        if (!user || !user.email) return { sent: false, skipped: true };
+
+        const subject = 'Your Alumni Platform Password Was Changed';
+        const text = `Hi ${user.name},\n\nYour Alumni Platform password has been successfully updated.\n\nIf you did not make this change, please contact an administrator immediately.\n\nBest regards,\nAlumni Platform`;
+        const html = wrapEmailTemplate({
+            title: 'Password Successfully Changed',
+            badge: 'Account Security',
+            bodyHtml: `
+                <p style="margin-top:0;">Hi <strong>${user.name}</strong>,</p>
+                <p>This is a confirmation that the password for your Alumni Platform account (<strong>${user.email}</strong>) has been successfully updated.</p>
+                <div style="background:#f5f5f7;border-radius:12px;padding:14px 18px;margin:18px 0;font-size:14px;">
+                    <div><strong>Account:</strong> ${user.email}</div>
+                    <div><strong>Status:</strong> Password Updated ✓</div>
+                </div>
+                <p style="margin-bottom:0;font-size:13px;color:#6e6e73;">If you did not perform this change, please contact a platform administrator immediately.</p>
+            `
+        });
+
+        return mailService.sendMail({ to: user.email, subject, text, html });
     }
 };
 
