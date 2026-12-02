@@ -353,6 +353,20 @@
       "phone": "639-361-8353 x754",
       "linkedin_url": "https://linkedin.com/in/zetta-johns",
       "github_url": "https://github.com/zettajohns"
+    },
+    {
+      "id": 26,
+      "name": "Şevval t",
+      "email": "sevvalsude34@gmail.com",
+      "password_hash": "32ee22526ed5cfd9ed35111695467d58:1385ff563fc99f5afae21fba51e32d280951e92b275f776e6a2f5adf1e8e11392f6da511d937105b0d7c6f02ecb92cf46518089f55f0a0c8fd1cb8db89b3af2d",
+      "role": "Student",
+      "department": "Economics",
+      "company": null,
+      "graduation_year": 2029,
+      "bio": null,
+      "phone": "551 131 81 68",
+      "linkedin_url": null,
+      "github_url": null
     }
   ],
   "announcements": [

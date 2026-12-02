@@ -260,21 +260,33 @@
                                     <%= user.name %>
                                 </h1>
                                 <% if (user.role === 'Admin') { %>
-                                    <span class="role-pill pill-admin">🛡️ Administrator</span>
+                                    <span class="role-pill pill-admin">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+                                        Administrator
+                                    </span>
                                 <% } else if (user.role === 'Alumni') { %>
-                                    <span class="role-pill pill-alumni">🎓 Verified Alumni</span>
+                                    <span class="role-pill pill-alumni">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                                        Verified Alumni
+                                    </span>
                                 <% } else { %>
-                                    <span class="role-pill pill-student">📚 Enrolled Student</span>
+                                    <span class="role-pill pill-student">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                                        Enrolled Student
+                                    </span>
                                 <% } %>
                             </div>
 
-                            <div style="font-size: 13.5px; color: var(--ink-secondary); display: flex; gap: 12px; flex-wrap: wrap;">
+                            <div style="font-size: 13.5px; color: var(--ink-secondary); display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
                                 <span><strong>Email:</strong> <%= user.email %></span>
                                 <span>&bull;</span>
                                 <span style="font-family: monospace;">ID #<%= user.id %></span>
                                 <% if (user.company) { %>
                                     <span>&bull;</span>
-                                    <span>🏢 <%= user.company %></span>
+                                    <span style="display: inline-flex; align-items: center; gap: 4px;">
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/></svg>
+                                        <%= user.company %>
+                                    </span>
                                 <% } %>
                             </div>
                         </div>
@@ -283,14 +295,16 @@
                     <!-- Profile Action Buttons -->
                     <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
                         <% if (typeof canEdit !== 'undefined' && canEdit) { %>
-                            <a href="/users/<%= user.id %>/edit" class="btn btn-secondary" style="font-size: 13px; padding: 8px 18px;">
-                                ✏️ Edit Profile
+                            <a href="/users/<%= user.id %>/edit" class="btn btn-secondary" style="font-size: 13px; padding: 8px 18px; display: inline-flex; align-items: center; gap: 6px;">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                Edit Profile
                             </a>
                         <% } %>
 
                         <% if (typeof isAdmin !== 'undefined' && isAdmin && user.role === 'Admin') { %>
-                            <a href="/panel" class="btn btn-runway" style="font-size: 13px; padding: 8px 18px; background: #5856d6;">
-                                🛡️ Open Governance Panel
+                            <a href="/panel" class="btn btn-runway" style="font-size: 13px; padding: 8px 18px; display: inline-flex; align-items: center; gap: 6px;">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+                                Open Governance Panel
                             </a>
                         <% } %>
 
@@ -361,7 +375,7 @@
                         <div class="section-header">
                             <div>
                                 <div class="section-title">
-                                    <span>📝</span>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                                     <span>My Job Applications Pipeline</span>
                                 </div>
                                 <p style="font-size: 13px; color: var(--ink-secondary); margin: 2px 0 0;">
@@ -401,13 +415,13 @@
                                                     <% if (app.status === 'Accepted') { %>
                                                         <span class="status-badge status-accepted">✓ Accepted</span>
                                                     <% } else if (app.status === 'Interviewing' || app.status === 'Interview') { %>
-                                                        <span class="status-badge status-interviewing">🎙️ Interview</span>
+                                                        <span class="status-badge status-interviewing">Interview</span>
                                                     <% } else if (app.status === 'Reviewed') { %>
-                                                        <span class="status-badge status-reviewed">👀 Reviewed</span>
+                                                        <span class="status-badge status-reviewed">Reviewed</span>
                                                     <% } else if (app.status === 'Rejected') { %>
                                                         <span class="status-badge status-rejected">✕ Closed</span>
                                                     <% } else { %>
-                                                        <span class="status-badge status-pending">⏳ Submitted</span>
+                                                        <span class="status-badge status-pending">Submitted</span>
                                                     <% } %>
                                                 </td>
                                                 <td style="padding: 13px 14px; text-align: right;">
@@ -422,7 +436,9 @@
                             </div>
                         <% } else { %>
                             <div class="empty-box">
-                                <div style="font-size: 28px; margin-bottom: 8px;">💼</div>
+                                <div style="margin-bottom: 10px; color: var(--ink-muted);">
+                                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                                </div>
                                 <h4 style="font-size: 15.5px; font-weight: 600; margin-bottom: 4px;">No Applications Submitted Yet</h4>
                                 <p style="font-size: 13px; color: var(--ink-secondary); max-width: 420px; margin: 0 auto 16px;">
                                     You have not submitted an application to any alumni openings yet. Discover active positions and jumpstart your career!
@@ -444,7 +460,7 @@
                     <div class="section-header">
                         <div>
                             <div class="section-title">
-                                <span>💼</span>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
                                 <span>Opportunities Published by <%= isSelf ? 'You' : user.name.split(' ')[0] %></span>
                             </div>
                             <p style="font-size: 13px; color: var(--ink-secondary); margin: 2px 0 0;">
@@ -485,8 +501,9 @@
                                                 <span style="font-size: 12.5px; color: var(--ink-secondary);"><%= job.employment_type %></span>
                                             </td>
                                             <td style="padding: 13px 14px;">
-                                                <span style="display: inline-flex; align-items: center; gap: 4px; font-weight: 600; font-size: 12.5px; color: var(--apple-blue); background: rgba(0,113,227,0.08); padding: 3px 9px; border-radius: 999px;">
-                                                    👥 <%= job.applicantCount || 0 %> <%= (job.applicantCount === 1) ? 'Candidate' : 'Candidates' %>
+                                                <span style="display: inline-flex; align-items: center; gap: 5px; font-weight: 600; font-size: 12.5px; color: var(--apple-blue); background: rgba(0,113,227,0.08); padding: 3px 10px; border-radius: 999px;">
+                                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                                                    <%= job.applicantCount || 0 %> <%= (job.applicantCount === 1) ? 'Candidate' : 'Candidates' %>
                                                 </span>
                                             </td>
                                             <td style="padding: 13px 14px; text-align: right;">
@@ -501,7 +518,9 @@
                         </div>
                     <% } else { %>
                         <div class="empty-box">
-                            <div style="font-size: 28px; margin-bottom: 8px;">🚀</div>
+                            <div style="margin-bottom: 10px; color: var(--ink-muted);">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                            </div>
                             <h4 style="font-size: 15.5px; font-weight: 600; margin-bottom: 4px;">No Opportunities Published Yet</h4>
                             <p style="font-size: 13px; color: var(--ink-secondary); max-width: 420px; margin: 0 auto 16px;">
                                 <%= isSelf ? 'Empower the alumni network by sharing open roles from your company or venture.' : 'This member has not posted any job listings yet.' %>
@@ -524,7 +543,7 @@
                     <div class="section-header">
                         <div>
                             <div class="section-title">
-                                <span>🛡️</span>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
                                 <span>Administrative Governance Station</span>
                             </div>
                             <p style="font-size: 13px; color: var(--ink-secondary); margin: 2px 0 0;">
@@ -539,17 +558,26 @@
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px;">
                         <a href="/panel#users" class="info-cell" style="text-decoration: none; display: block; transition: all 0.2s ease;">
                             <div class="info-label">Member Registry</div>
-                            <div style="font-size: 15px; font-weight: 600; color: #5856d6;">👥 Elevate &amp; Assign Roles ›</div>
+                            <div style="font-size: 15px; font-weight: 600; color: #1d1d1f; display: inline-flex; align-items: center; gap: 6px;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                                Elevate &amp; Assign Roles ›
+                            </div>
                             <div style="font-size: 12px; color: var(--ink-muted); margin-top: 4px;">Audit all user profiles &amp; accounts</div>
                         </a>
                         <a href="/panel#jobs" class="info-cell" style="text-decoration: none; display: block; transition: all 0.2s ease;">
                             <div class="info-label">Career Moderation</div>
-                            <div style="font-size: 15px; font-weight: 600; color: #248a3d;">💼 Moderate Listings ›</div>
+                            <div style="font-size: 15px; font-weight: 600; color: #1d1d1f; display: inline-flex; align-items: center; gap: 6px;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                                Moderate Listings ›
+                            </div>
                             <div style="font-size: 12px; color: var(--ink-muted); margin-top: 4px;">Toggle active state or remove jobs</div>
                         </a>
                         <a href="/panel#announcements" class="info-cell" style="text-decoration: none; display: block; transition: all 0.2s ease;">
                             <div class="info-label">Campus Newsroom</div>
-                            <div style="font-size: 15px; font-weight: 600; color: #b64400;">📢 Broadcast News ›</div>
+                            <div style="font-size: 15px; font-weight: 600; color: #1d1d1f; display: inline-flex; align-items: center; gap: 6px;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+                                Broadcast News ›
+                            </div>
                             <div style="font-size: 12px; color: var(--ink-muted); margin-top: 4px;">Publish official notifications</div>
                         </a>
                     </div>

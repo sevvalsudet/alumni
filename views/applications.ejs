@@ -85,17 +85,19 @@
 
         <% if (filterType === 'job' && filterTarget) { %>
             <div class="filter-banner">
-                <div>
-                    <strong>🔗 Role Filter:</strong> 
-                    Showing submissions for <strong><%= filterTarget.title %></strong> (🏢 <%= filterTarget.company %>, #<%= filterTarget.id %>).
+                <div style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    <strong>Role Filter:</strong>
+                    <span>Showing submissions for <strong><%= filterTarget.title %></strong> (<%= filterTarget.company %>, #<%= filterTarget.id %>).</span>
                 </div>
                 <a href="/applications" class="btn btn-secondary" style="padding: 6px 14px; font-size: 12.5px;">Show All Applications</a>
             </div>
         <% } else if (filterType === 'user' && filterTarget) { %>
             <div class="filter-banner">
-                <div>
-                    <strong>🔗 Candidate Filter:</strong> 
-                    Showing applications submitted by <strong><%= filterTarget.name %></strong> (#<%= filterTarget.id %>).
+                <div style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    <strong>Candidate Filter:</strong>
+                    <span>Showing applications submitted by <strong><%= filterTarget.name %></strong> (#<%= filterTarget.id %>).</span>
                 </div>
                 <a href="/applications" class="btn btn-secondary" style="padding: 6px 14px; font-size: 12.5px;">Show All Applications</a>
             </div>

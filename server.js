@@ -169,6 +169,29 @@ app.post('/api/jobs/:id/ai-interview', async (req, res) => {
     }
 });
 
+app.post('/api/ai/ask', async (req, res) => {
+    try {
+        const question = (req.body && req.body.question || '').trim();
+        if (!question) {
+            return res.status(400).json({ success: false, error: 'Please enter a question.' });
+        }
+        const [jobs, user] = await Promise.all([
+            JobPostingModel.findAll(),
+            req.user ? UserModel.findById(req.user.id) : Promise.resolve(null)
+        ]);
+        const reply = await geminiService.askCareerAssistant({ question, user, jobs });
+        const recommendedJobs = (reply.recommendedJobIds || [])
+            .map(id => jobs.find(j => j.id === Number(id)))
+            .filter(Boolean)
+            .map(j => ({ id: j.id, title: j.title, company: j.company }));
+
+        return res.json({ success: true, answer: reply.answer, recommendedJobs });
+    } catch (err) {
+        console.error('🤖 [GeminiService] ai-ask error:', err.message);
+        return res.status(502).json({ success: false, error: err.message });
+    }
+});
+
 // 🛡️ [ALUMNI & ADMIN GOVERNANCE PANEL] Veri ve Rol Yönetim Paneli
 const panelController = require('./controllers/panelController');
 app.get('/panel', requireAuth, requireAdmin, panelController.showPanel);

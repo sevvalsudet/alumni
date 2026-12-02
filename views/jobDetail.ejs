@@ -3,26 +3,46 @@
 <head>
     <%- include('partials/head', { title: job.title + ' • ' + job.company }) %>
     <style>
-        .detail-meta-box {
-            background: var(--canvas-parchment);
+        .job-detail-card {
+            padding: 22px 26px !important;
+        }
+        .detail-meta-bar {
+            background: #ffffff;
             border: 1px solid rgba(0, 0, 0, 0.05);
-            border-radius: var(--radius-md);
-            padding: 18px 24px;
-            margin: 20px 0;
+            border-radius: 12px;
+            padding: 10px 16px;
+            margin: 14px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px 24px;
+            font-size: 13.5px;
+        }
+        .job-body-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
+            gap: 14px;
+            margin-top: 12px;
+        }
+        .job-body-grid.single-col {
+            grid-template-columns: 1fr;
+        }
+        @media (max-width: 760px) {
+            .job-body-grid {
+                grid-template-columns: 1fr;
+            }
         }
         .content-box {
             background: var(--canvas-card);
             border: 1px solid var(--hairline-soft);
-            border-radius: var(--radius-md);
-            padding: 22px 24px;
-            margin: 12px 0 24px;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-top: 6px;
             color: var(--ink);
-            line-height: 1.65;
+            line-height: 1.55;
             white-space: pre-line;
-            font-size: 15px;
+            font-size: 14px;
         }
         .apply-box {
             background: #fbfdff;
@@ -30,78 +50,6 @@
             border-radius: var(--radius-lg);
             padding: 28px;
             margin-top: 32px;
-        }
-        .ai-assistant-card {
-            background: rgb(245, 245, 247);
-            border: 1px solid rgba(0, 0, 0, 0.06);
-            border-radius: var(--radius-lg);
-            padding: 28px;
-            margin-bottom: 28px;
-        }
-        .ai-actions-row {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-top: 16px;
-        }
-        .ai-result-panel {
-            margin-top: 20px;
-            background: #ffffff;
-            border: 1px solid rgba(0, 0, 0, 0.06);
-            border-radius: 18px;
-            padding: 22px 24px;
-            display: none;
-        }
-        .ai-score-bar-track {
-            width: 100%;
-            height: 8px;
-            background: rgb(245, 245, 247);
-            border-radius: 999px;
-            overflow: hidden;
-            margin: 10px 0 16px;
-        }
-        .ai-score-bar-fill {
-            height: 100%;
-            background: #1d1d1f;
-            border-radius: 999px;
-            transition: width 0.5s ease;
-        }
-        .ai-columns {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 16px;
-            margin-top: 14px;
-        }
-        @media (max-width: 640px) {
-            .ai-columns {
-                grid-template-columns: 1fr;
-            }
-        }
-        .ai-q-item {
-            padding: 14px 16px;
-            background: rgb(245, 245, 247);
-            border-radius: 14px;
-            margin-bottom: 10px;
-        }
-        .ai-q-item:last-child {
-            margin-bottom: 0;
-        }
-        .ai-tag {
-            display: inline-block;
-            font-size: 11px;
-            font-weight: 600;
-            padding: 2px 10px;
-            border-radius: 999px;
-            margin-bottom: 6px;
-        }
-        .ai-tag-tech {
-            background: #1d1d1f;
-            color: #ffffff;
-        }
-        .ai-tag-behav {
-            background: #ffffff;
-            color: #1d1d1f;
-            border: 1px solid rgba(0, 0, 0, 0.14);
         }
     </style>
 </head>
@@ -113,112 +61,86 @@
             <a href="/jobs" class="link-chevron" style="font-weight: 600;">← Back to Job Opportunities</a>
         </div>
 
-        <div class="card">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--hairline-soft);">
+        <div class="card job-detail-card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--hairline-soft);">
                 <div>
-                    <h1 style="font-size: 28px; font-weight: 700; color: var(--ink); margin-bottom: 6px; letter-spacing: -0.02em;"><%= job.title %></h1>
-                    <div style="font-size: 15px; color: var(--ink-secondary);">
-                        🏢 <strong style="color: var(--ink);"><%= job.company %></strong> &bull; 📍 <%= job.location || 'Location unspecified' %> &bull; <span style="font-family: monospace;">#<%= job.id %></span>
+                    <h1 style="font-size: 24px; font-weight: 700; color: var(--ink); margin-bottom: 4px; letter-spacing: -0.02em;"><%= job.title %></h1>
+                    <div style="font-size: 14px; color: var(--ink-secondary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <span style="display: inline-flex; align-items: center; gap: 5px; color: var(--ink); font-weight: 600;">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/></svg>
+                            <%= job.company %>
+                        </span>
+                        <span>&bull;</span>
+                        <span style="display: inline-flex; align-items: center; gap: 4px;">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                            <%= job.location || 'Location unspecified' %>
+                        </span>
+                        <span>&bull;</span>
+                        <span style="font-family: monospace; font-size: 12.5px;">#<%= job.id %></span>
                     </div>
                 </div>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
                     <span class="badge badge-jobs"><%= job.employment_type %></span>
                     <span class="badge badge-users"><%= job.experience_level %></span>
                     <% if (job.salary) { %>
-                        <span class="badge badge-announcements">💰 $<%= Number(job.salary).toLocaleString() %></span>
+                        <span class="badge badge-announcements">$<%= Number(job.salary).toLocaleString() %></span>
                     <% } %>
                 </div>
             </div>
 
-            <div class="detail-meta-box">
-                <div>
-                    <div style="font-size: 12px; color: var(--ink-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;">Posted By</div>
-                    <div style="margin-top: 4px;">
-                        <a href="/users/<%= job.posted_by %>" class="link-chevron" style="font-weight: 600;">
-                            👤 <%= job.posted_by_name || 'Member #' + job.posted_by %>
-                        </a>
-                        <% if (job.posted_by_email) { %> <span style="color: var(--ink-muted); font-size: 13px;">(<%= job.posted_by_email %>)</span><% } %>
-                    </div>
+            <div class="detail-meta-bar">
+                <div style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                    <span style="font-size: 11px; color: var(--ink-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Posted By</span>
+                    <a href="/users/<%= job.posted_by %>" class="link-chevron" style="font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <%= job.posted_by_name || 'Member #' + job.posted_by %>
+                    </a>
+                    <% if (job.posted_by_email) { %><span style="color: var(--ink-muted); font-size: 12.5px;">(<%= job.posted_by_email %>)</span><% } %>
                 </div>
-                <div>
-                    <div style="font-size: 12px; color: var(--ink-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;">Application Deadline</div>
-                    <div style="margin-top: 4px; font-weight: 600; color: var(--ink);">
+                <div style="display: inline-flex; align-items: center; gap: 6px;">
+                    <span style="font-size: 11px; color: var(--ink-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Deadline</span>
+                    <span style="font-weight: 600; color: var(--ink);">
                         <%= job.application_deadline ? String(job.application_deadline).split('T')[0] : 'Open / Ongoing' %>
+                    </span>
+                </div>
+            </div>
+
+            <div class="job-body-grid <%= job.requirements ? '' : 'single-col' %>">
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-muted);">
+                        Job Description &amp; Scope
                     </div>
+                    <div class="content-box"><%= job.description %></div>
                 </div>
+                <% if (job.requirements) { %>
+                    <div>
+                        <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-muted);">
+                            Requirements &amp; Qualifications
+                        </div>
+                        <div class="content-box"><%= job.requirements %></div>
+                    </div>
+                <% } %>
             </div>
 
-            <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted);">
-                Job Description & Scope
-            </div>
-            <div class="content-box">
-                <%= job.description %>
-            </div>
-
-            <% if (job.requirements) { %>
-                <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted);">
-                    Requirements & Qualifications
-                </div>
-                <div class="content-box">
-                    <%= job.requirements %>
-                </div>
-            <% } %>
-
-            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--hairline-soft);">
-                <a href="/jobs/<%= job.id %>/applications" class="btn btn-outline">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--hairline-soft); align-items: center;">
+                <a href="/jobs/<%= job.id %>/applications" class="btn btn-outline" style="padding: 8px 16px; font-size: 13px;">
                     View Applications (<%= applicants ? applicants.length : 0 %>)
                 </a>
                 <% if (job.application_url) { %>
-                    <a href="<%= job.application_url %>" target="_blank" class="btn btn-apple">
+                    <a href="<%= job.application_url %>" target="_blank" class="btn btn-apple" style="padding: 8px 16px; font-size: 13px;">
                         Apply via External Portal ↗
                     </a>
                 <% } %>
                 <% if (job.contact_email) { %>
-                    <a href="mailto:<%= job.contact_email %>" class="btn btn-secondary">
+                    <a href="mailto:<%= job.contact_email %>" class="btn btn-secondary" style="padding: 8px 16px; font-size: 13px;">
                         Contact Hiring Team
                     </a>
                 <% } %>
                 <form action="/jobs/<%= job.id %>/delete" method="POST" style="margin-left: auto;"
                       onsubmit="return confirm('Are you sure you want to delete this job posting?')">
-                    <button type="submit" class="btn btn-danger">Delete Opportunity</button>
+                    <button type="submit" class="btn btn-danger" style="padding: 8px 16px; font-size: 13px;">Delete Opportunity</button>
                 </form>
             </div>
-        </div>
-
-        <!-- 🤖 GEMINI AI CAREER ASSISTANT (Match Score + Interview Prep) -->
-        <div class="ai-assistant-card" id="aiCareerAssistant" data-job-id="<%= job.id %>">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
-                <div>
-                    <div style="font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); margin-bottom: 4px;">
-                        ✨ Powered by Google Gemini AI
-                    </div>
-                    <h2 style="margin: 0; font-size: 20px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em;">
-                        AI Career Assistant
-                    </h2>
-                    <p style="margin: 4px 0 0; font-size: 13.5px; color: var(--ink-secondary);">
-                        Compare your profile against this role or generate tailored interview prep questions in seconds.
-                    </p>
-                </div>
-            </div>
-
-            <div class="ai-actions-row">
-                <% if (typeof currentUser !== 'undefined' && currentUser) { %>
-                    <button type="button" id="btnAiMatch" class="btn btn-runway" style="font-size: 13.5px; padding: 10px 20px;">
-                        🎯 Analyze My Match Score
-                    </button>
-                <% } else { %>
-                    <a href="/login?returnTo=/jobs/<%= job.id %>" class="btn btn-secondary" style="font-size: 13.5px; padding: 10px 20px;">
-                        🔐 Sign In to Check Match Score
-                    </a>
-                <% } %>
-
-                <button type="button" id="btnAiInterview" class="btn btn-outline" style="font-size: 13.5px; padding: 10px 20px; background: #ffffff;">
-                    🎙️ Generate Interview Questions
-                </button>
-            </div>
-
-            <div id="aiMatchPanel" class="ai-result-panel"></div>
-            <div id="aiInterviewPanel" class="ai-result-panel"></div>
         </div>
 
         <!-- M:N APPLICANTS THROUGH APPLICATIONS TABLE -->
@@ -309,112 +231,5 @@
     </main>
 
     <%- include('partials/footer') %>
-
-    <script>
-        (function () {
-            const container = document.getElementById('aiCareerAssistant');
-            if (!container) return;
-            const jobId = container.dataset.jobId;
-            const btnMatch = document.getElementById('btnAiMatch');
-            const btnInterview = document.getElementById('btnAiInterview');
-            const matchPanel = document.getElementById('aiMatchPanel');
-            const interviewPanel = document.getElementById('aiInterviewPanel');
-
-            function escapeHtml(str) {
-                return String(str || '')
-                    .replace(/&/g, '&amp;')
-                    .replace(/</g, '&lt;')
-                    .replace(/>/g, '&gt;')
-                    .replace(/"/g, '&quot;')
-                    .replace(/'/g, '&#39;');
-            }
-
-            if (btnMatch) {
-                btnMatch.addEventListener('click', async () => {
-                    btnMatch.disabled = true;
-                    btnMatch.textContent = '⏳ Analyzing your profile...';
-                    matchPanel.style.display = 'block';
-                    matchPanel.innerHTML = '<div style="font-size:14px;color:var(--ink-secondary);">Comparing your department, bio, and background with this role...</div>';
-
-                    try {
-                        const res = await fetch(`/api/jobs/${jobId}/ai-match`, { method: 'POST' });
-                        const data = await res.json();
-                        if (!res.ok || !data.success) {
-                            throw new Error(data.error || 'Could not analyze match.');
-                        }
-                        const a = data.analysis;
-                        const scoreColor = a.score >= 75 ? '#248a3d' : a.score >= 50 ? '#b64400' : '#d70015';
-
-                        const strengthsHtml = (a.strengths || []).map(s => `<li style="margin-bottom:6px;">${escapeHtml(s)}</li>`).join('');
-                        const gapsHtml = (a.gaps || []).map(g => `<li style="margin-bottom:6px;">${escapeHtml(g)}</li>`).join('');
-
-                        matchPanel.innerHTML = `
-                            <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
-                                <div style="font-size:15px;font-weight:700;color:#1d1d1f;">🎯 Profile–Job Match Analysis</div>
-                                <div style="font-size:26px;font-weight:700;color:${scoreColor};letter-spacing:-0.02em;">${a.score}%</div>
-                            </div>
-                            <div class="ai-score-bar-track">
-                                <div class="ai-score-bar-fill" style="width:${a.score}%;background:${scoreColor};"></div>
-                            </div>
-                            <p style="font-size:14px;color:#1d1d1f;margin:0 0 12px;line-height:1.55;">${escapeHtml(a.summary)}</p>
-                            <div class="ai-columns">
-                                <div style="background:rgb(245,245,247);padding:14px 16px;border-radius:14px;">
-                                    <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#248a3d;margin-bottom:8px;">✓ Key Strengths</div>
-                                    <ul style="margin:0;padding-left:18px;font-size:13.5px;color:#1d1d1f;line-height:1.5;">${strengthsHtml}</ul>
-                                </div>
-                                <div style="background:rgb(245,245,247);padding:14px 16px;border-radius:14px;">
-                                    <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#b64400;margin-bottom:8px;">↑ Skills to Strengthen</div>
-                                    <ul style="margin:0;padding-left:18px;font-size:13.5px;color:#1d1d1f;line-height:1.5;">${gapsHtml}</ul>
-                                </div>
-                            </div>
-                            ${a.tip ? `<div style="margin-top:14px;padding:12px 16px;background:rgba(0,113,227,0.06);border-radius:12px;font-size:13px;color:#1d1d1f;"><strong>💡 Tip:</strong> ${escapeHtml(a.tip)}</div>` : ''}
-                        `;
-                    } catch (err) {
-                        matchPanel.innerHTML = `<div style="color:#d70015;font-size:13.5px;">⚠️ ${escapeHtml(err.message)}</div>`;
-                    } finally {
-                        btnMatch.disabled = false;
-                        btnMatch.textContent = '🎯 Re-analyze Match Score';
-                    }
-                });
-            }
-
-            if (btnInterview) {
-                btnInterview.addEventListener('click', async () => {
-                    btnInterview.disabled = true;
-                    btnInterview.textContent = '⏳ Generating questions...';
-                    interviewPanel.style.display = 'block';
-                    interviewPanel.innerHTML = '<div style="font-size:14px;color:var(--ink-secondary);">Preparing 5 tailored technical &amp; behavioral interview questions...</div>';
-
-                    try {
-                        const res = await fetch(`/api/jobs/${jobId}/ai-interview`, { method: 'POST' });
-                        const data = await res.json();
-                        if (!res.ok || !data.success) {
-                            throw new Error(data.error || 'Could not generate interview questions.');
-                        }
-                        const itemsHtml = (data.questions || []).map((q, idx) => {
-                            const isTech = String(q.type || '').toLowerCase().includes('tech');
-                            return `
-                                <div class="ai-q-item">
-                                    <span class="ai-tag ${isTech ? 'ai-tag-tech' : 'ai-tag-behav'}">${escapeHtml(q.type || 'Interview')} #${idx + 1}</span>
-                                    <div style="font-size:14.5px;font-weight:600;color:#1d1d1f;margin-bottom:5px;">${escapeHtml(q.question)}</div>
-                                    <div style="font-size:13px;color:var(--ink-secondary);line-height:1.5;"><strong>Tip:</strong> ${escapeHtml(q.tip)}</div>
-                                </div>
-                            `;
-                        }).join('');
-
-                        interviewPanel.innerHTML = `
-                            <div style="font-size:15px;font-weight:700;color:#1d1d1f;margin-bottom:12px;">🎙️ Tailored Interview Prep Questions</div>
-                            ${itemsHtml}
-                        `;
-                    } catch (err) {
-                        interviewPanel.innerHTML = `<div style="color:#d70015;font-size:13.5px;">⚠️ ${escapeHtml(err.message)}</div>`;
-                    } finally {
-                        btnInterview.disabled = false;
-                        btnInterview.textContent = '🎙️ Regenerate Interview Questions';
-                    }
-                });
-            }
-        })();
-    </script>
 </body>
 </html>

@@ -8,12 +8,13 @@ const fs = require('fs');
 const path = require('path');
 const userFactory = require('../factories/userFactory');
 
+const SEED_PATH = path.join(__dirname, '..', 'data', 'seedData.json');
+
 // In-memory fallback veri kümesi (seedData.json veya Factory üzerinden 25 zengin kullanıcı yükler)
 function loadFallbackUsers() {
-    const seedPath = path.join(__dirname, '..', 'data', 'seedData.json');
-    if (fs.existsSync(seedPath)) {
+    if (fs.existsSync(SEED_PATH)) {
         try {
-            const data = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
+            const data = JSON.parse(fs.readFileSync(SEED_PATH, 'utf8'));
             if (data.users && data.users.length > 0) {
                 return data.users;
             }
@@ -26,6 +27,20 @@ function loadFallbackUsers() {
         userFactory.create({ id: 3, name: "Şevval Çelik", email: "sevval@alumni.edu", role: "Alumni", department: "Software Engineering", company: "Microsoft" }),
         ...(() => { userFactory.resetId(4); return userFactory.createMany(22); })()
     ];
+}
+
+// Fallback modunda yapılan kullanıcı değişikliklerini seedData.json'a kalıcı olarak kaydeder
+function persistFallbackUsers() {
+    try {
+        let data = {};
+        if (fs.existsSync(SEED_PATH)) {
+            data = JSON.parse(fs.readFileSync(SEED_PATH, 'utf8'));
+        }
+        data.users = fallbackUsers;
+        fs.writeFileSync(SEED_PATH, JSON.stringify(data, null, 2), 'utf8');
+    } catch (e) {
+        console.error('Failed to persist fallback users to seedData.json:', e.message);
+    }
 }
 
 let fallbackUsers = loadFallbackUsers();
@@ -144,6 +159,7 @@ const UserModel = {
                 github_url: githubUrl
             };
             fallbackUsers.push(newUser);
+            persistFallbackUsers();
             return newUser;
         }
     },
@@ -172,6 +188,7 @@ const UserModel = {
                 department: updateData.department || null,
                 company: updateData.company || null
             };
+            persistFallbackUsers();
             return fallbackUsers[index];
         }
     },
@@ -192,6 +209,7 @@ const UserModel = {
             const user = fallbackUsers.find(u => u.id === Number(id));
             if (!user) return null;
             Object.assign(user, partialData);
+            persistFallbackUsers();
             return user;
         }
     },
@@ -206,7 +224,9 @@ const UserModel = {
         } catch (err) {
             const index = fallbackUsers.findIndex(u => u.id === Number(id));
             if (index === -1) return null;
-            return fallbackUsers.splice(index, 1)[0];
+            const deleted = fallbackUsers.splice(index, 1)[0];
+            persistFallbackUsers();
+            return deleted;
         }
     },
 

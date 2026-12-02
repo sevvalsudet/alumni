@@ -262,7 +262,7 @@
             <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
                 <div>
                     <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; background: rgba(88, 86, 214, 0.1); color: #5856d6; font-size: 12px; font-weight: 600; margin-bottom: 8px;">
-                        <span>🛡️</span>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
                         <span>RBAC Governance Suite</span>
                     </div>
                     <h1 style="font-size: 30px; letter-spacing: -0.02em; margin-bottom: 4px;">Alumni Control Panel</h1>
@@ -308,19 +308,31 @@
             <!-- Tab Navigation -->
             <div class="panel-tabs">
                 <button class="tab-btn active" data-tab="users">
-                    <span>👥 Users & Roles</span>
+                    <span style="display: inline-flex; align-items: center; gap: 6px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        Users &amp; Roles
+                    </span>
                     <span class="tab-count"><%= users.length %></span>
                 </button>
                 <button class="tab-btn" data-tab="jobs">
-                    <span>💼 Career Openings</span>
+                    <span style="display: inline-flex; align-items: center; gap: 6px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                        Career Openings
+                    </span>
                     <span class="tab-count"><%= jobs.length %></span>
                 </button>
                 <button class="tab-btn" data-tab="applications">
-                    <span>📝 Candidate Pipeline</span>
+                    <span style="display: inline-flex; align-items: center; gap: 6px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        Candidate Pipeline
+                    </span>
                     <span class="tab-count"><%= applications.length %></span>
                 </button>
                 <button class="tab-btn" data-tab="announcements">
-                    <span>📢 Announcements</span>
+                    <span style="display: inline-flex; align-items: center; gap: 6px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+                        Announcements
+                    </span>
                     <span class="tab-count"><%= announcements.length %></span>
                 </button>
             </div>
@@ -358,11 +370,20 @@
                                         </td>
                                         <td>
                                             <% if (u.role === 'Admin') { %>
-                                                <span class="badge-role role-admin">🛡️ Admin</span>
+                                                <span class="badge-role role-admin" style="display: inline-flex; align-items: center; gap: 5px;">
+                                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+                                                    Admin
+                                                </span>
                                             <% } else if (u.role === 'Alumni') { %>
-                                                <span class="badge-role role-alumni">🎓 Alumni</span>
+                                                <span class="badge-role role-alumni" style="display: inline-flex; align-items: center; gap: 5px;">
+                                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                                                    Alumni
+                                                </span>
                                             <% } else { %>
-                                                <span class="badge-role role-student">📚 Student</span>
+                                                <span class="badge-role role-student" style="display: inline-flex; align-items: center; gap: 5px;">
+                                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                                                    Student
+                                                </span>
                                             <% } %>
                                         </td>
                                         <td style="color: var(--ink-secondary);">

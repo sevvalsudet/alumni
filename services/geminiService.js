@@ -139,6 +139,43 @@ Job Posting:
         const questions = Array.isArray(result.questions) ? result.questions.slice(0, 5) : [];
 
         return { questions };
+    },
+
+    /**
+     * 3. Global Career AI Q&A
+     * Answers free-form career or platform job questions using live open jobs & optional user profile.
+     */
+    askCareerAssistant: async ({ question, user, jobs }) => {
+        const jobsSummary = (jobs || []).slice(0, 15).map(j =>
+            `- [#${j.id}] ${j.title} at ${j.company} (${j.location || 'Remote/Any'}, ${j.employment_type || ''}, ${j.experience_level || ''})`
+        ).join('\n');
+
+        const userSummary = user
+            ? `User: ${user.name}, Role: ${user.role}, Department: ${user.department || 'N/A'}, Company: ${user.company || 'N/A'}, Bio: ${user.bio || 'N/A'}`
+            : 'User: Guest visitor (not signed in)';
+
+        const prompt = `You are a concise, helpful Alumni Platform Career Assistant.
+Answer the user's question in the same language they asked (Turkish or English), in at most 4 short sentences or bullet points.
+Reference relevant open jobs from the platform list below when helpful.
+Return ONLY valid JSON matching this exact schema:
+{
+  "answer": "<concise helpful answer>",
+  "recommendedJobIds": [<optional array of matching job IDs from the list, max 3>]
+}
+
+${userSummary}
+
+Current Open Jobs on Platform:
+${jobsSummary || 'No open jobs listed.'}
+
+User Question:
+${question}`;
+
+        const result = await callGeminiJson(prompt);
+        return {
+            answer: result.answer || 'I could not generate an answer right now. Please try rephrasing your question.',
+            recommendedJobIds: Array.isArray(result.recommendedJobIds) ? result.recommendedJobIds.slice(0, 3) : []
+        };
     }
 };
 

@@ -1,0 +1,542 @@
+<!-- views/partials/aiWidget.ejs -->
+<!-- Global Context-Aware Floating AI Career Assistant (Google Gemini AI) -->
+<style>
+    .ai-fab-wrapper {
+        position: fixed;
+        right: 26px;
+        bottom: 26px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+    .ai-fab-btn {
+        position: relative;
+        width: 58px;
+        height: 58px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: radial-gradient(circle at 30% 30%, #3a3a3c, #1d1d1f 75%);
+        color: #ffffff;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22), 0 0 0 0 rgba(88, 86, 214, 0.35);
+        transition: transform 0.22s ease, box-shadow 0.22s ease;
+        overflow: hidden;
+        animation: aiOrbGlow 4.5s ease-in-out infinite;
+    }
+    .ai-fab-btn::before {
+        content: '';
+        position: absolute;
+        inset: -50%;
+        background: linear-gradient(
+            115deg,
+            transparent 35%,
+            rgba(255, 255, 255, 0.34) 50%,
+            transparent 65%
+        );
+        transform: translateX(-120%) rotate(15deg);
+        animation: aiOrbShimmer 5s ease-in-out infinite;
+        pointer-events: none;
+    }
+    .ai-fab-btn:hover {
+        transform: scale(1.06);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28), 0 0 22px rgba(88, 86, 214, 0.38);
+    }
+    .ai-fab-btn.open {
+        transform: scale(0.96);
+        animation: none;
+    }
+    @keyframes aiOrbGlow {
+        0%, 72%, 100% {
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22), 0 0 0 0 rgba(88, 86, 214, 0);
+        }
+        84% {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24), 0 0 0 10px rgba(88, 86, 214, 0.16);
+        }
+        92% {
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22), 0 0 0 16px rgba(88, 86, 214, 0);
+        }
+    }
+    @keyframes aiOrbShimmer {
+        0%, 68% {
+            transform: translateX(-120%) rotate(15deg);
+        }
+        88%, 100% {
+            transform: translateX(120%) rotate(15deg);
+        }
+    }
+    .ai-popover {
+        position: absolute;
+        right: 0;
+        bottom: 72px;
+        width: min(430px, calc(100vw - 32px));
+        max-height: min(78vh, 640px);
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        border-radius: 24px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.16), 0 4px 16px rgba(0, 0, 0, 0.06);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+        pointer-events: none;
+        transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .ai-popover.open {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+    }
+    .ai-popover-header {
+        padding: 16px 20px 14px;
+        background: rgb(245, 245, 247);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .ai-close-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: none;
+        background: rgba(0, 0, 0, 0.06);
+        color: #1d1d1f;
+        font-size: 16px;
+        line-height: 1;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: background 0.15s ease;
+    }
+    .ai-close-btn:hover {
+        background: rgba(0, 0, 0, 0.12);
+    }
+    .ai-popover-body {
+        padding: 16px 20px 20px;
+        overflow-y: auto;
+    }
+    .ai-job-select-wrap {
+        margin-bottom: 12px;
+    }
+    .ai-job-select-wrap label {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #6e6e73;
+        margin-bottom: 5px;
+    }
+    .ai-job-select {
+        width: 100%;
+        padding: 9px 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        background: #ffffff;
+        color: #1d1d1f;
+        font-size: 13px;
+        font-weight: 500;
+        outline: none;
+    }
+    .ai-job-select:focus {
+        border-color: #1d1d1f;
+    }
+    .ai-actions-row {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+    }
+    .ai-ask-form {
+        display: flex;
+        gap: 8px;
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(0, 0, 0, 0.06);
+    }
+    .ai-ask-input {
+        flex: 1;
+        padding: 9px 13px;
+        border-radius: 999px;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        background: rgb(245, 245, 247);
+        color: #1d1d1f;
+        font-size: 13px;
+        outline: none;
+    }
+    .ai-ask-input:focus {
+        background: #ffffff;
+        border-color: #1d1d1f;
+    }
+    .ai-ask-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: none;
+        background: #1d1d1f;
+        color: #ffffff;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: opacity 0.15s ease;
+    }
+    .ai-ask-btn:hover {
+        opacity: 0.85;
+    }
+    .ai-ask-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+    .ai-result-panel {
+        margin-top: 14px;
+        background: rgb(245, 245, 247);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 16px;
+        padding: 15px 16px;
+        display: none;
+    }
+    .ai-score-bar-track {
+        width: 100%;
+        height: 8px;
+        background: rgba(0, 0, 0, 0.08);
+        border-radius: 999px;
+        overflow: hidden;
+        margin: 8px 0 12px;
+    }
+    .ai-score-bar-fill {
+        height: 100%;
+        background: #1d1d1f;
+        border-radius: 999px;
+        transition: width 0.5s ease;
+    }
+    .ai-columns {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+        margin-top: 12px;
+    }
+    .ai-q-item {
+        padding: 12px 14px;
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 12px;
+        margin-bottom: 9px;
+    }
+    .ai-q-item:last-child {
+        margin-bottom: 0;
+    }
+    .ai-tag {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 10px;
+        border-radius: 999px;
+        margin-bottom: 6px;
+    }
+    .ai-tag-tech {
+        background: #1d1d1f;
+        color: #ffffff;
+    }
+    .ai-tag-behav {
+        background: rgb(245, 245, 247);
+        color: #1d1d1f;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+    @media (max-width: 640px) {
+        .ai-fab-wrapper {
+            right: 16px;
+            bottom: 16px;
+        }
+    }
+</style>
+
+<div class="ai-fab-wrapper" id="globalAiWidget"
+     data-job-id="<%= (typeof job !== 'undefined' && job && job.id) ? job.id : '' %>"
+     data-is-auth="<%= (typeof currentUser !== 'undefined' && currentUser) ? 'true' : 'false' %>">
+    <div class="ai-popover" id="globalAiPopover" role="dialog" aria-label="AI Career Assistant">
+        <div class="ai-popover-header">
+            <div>
+                <div style="font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #6e6e73; margin-bottom: 2px;">
+                    Google Gemini AI
+                </div>
+                <div style="font-size: 16px; font-weight: 700; color: #1d1d1f; letter-spacing: -0.02em;">
+                    AI Career Assistant
+                </div>
+                <div id="aiContextSubtitle" style="font-size: 12px; color: #6e6e73; margin-top: 2px;">
+                    <% if (typeof job !== 'undefined' && job && job.title) { %>
+                        <%= job.title %> &bull; <%= job.company %>
+                    <% } else { %>
+                        Select any open role or ask a career question
+                    <% } %>
+                </div>
+            </div>
+            <button type="button" class="ai-close-btn" id="btnGlobalAiClose" aria-label="Close AI Assistant">&times;</button>
+        </div>
+
+        <div class="ai-popover-body">
+            <!-- Job Selector (auto-hidden on /jobs/:id, shown on /jobs & all other pages) -->
+            <div class="ai-job-select-wrap" id="aiJobSelectWrap" style="<%= (typeof job !== 'undefined' && job && job.id) ? 'display:none;' : '' %>">
+                <label for="aiJobSelect">Target Job Opportunity</label>
+                <select id="aiJobSelect" class="ai-job-select">
+                    <option value="">Loading open opportunities...</option>
+                </select>
+            </div>
+
+            <div class="ai-actions-row">
+                <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+                    <button type="button" id="btnGlobalAiMatch" class="btn btn-runway" style="width: 100%; justify-content: center; font-size: 13.5px; padding: 10px 16px; display: inline-flex; align-items: center; gap: 7px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                        <span>Analyze My Match Score</span>
+                    </button>
+                <% } else { %>
+                    <a href="/login" id="btnGlobalAiLogin" class="btn btn-secondary" style="width: 100%; justify-content: center; font-size: 13.5px; padding: 10px 16px; display: inline-flex; align-items: center; gap: 7px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span>Sign In to Check Match Score</span>
+                    </a>
+                <% } %>
+
+                <button type="button" id="btnGlobalAiInterview" class="btn btn-outline" style="width: 100%; justify-content: center; font-size: 13.5px; padding: 10px 16px; background: #ffffff; display: inline-flex; align-items: center; gap: 7px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                    <span>Generate Interview Questions</span>
+                </button>
+            </div>
+
+            <!-- Ask Career AI (Free-form Q&A) -->
+            <form class="ai-ask-form" id="globalAiAskForm">
+                <input type="text" id="globalAiAskInput" class="ai-ask-input" placeholder="Ask Career AI about jobs or skills..." autocomplete="off">
+                <button type="submit" id="btnGlobalAiAsk" class="ai-ask-btn" aria-label="Ask AI">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+            </form>
+
+            <div id="globalAiMatchPanel" class="ai-result-panel"></div>
+            <div id="globalAiInterviewPanel" class="ai-result-panel"></div>
+            <div id="globalAiAskPanel" class="ai-result-panel"></div>
+        </div>
+    </div>
+
+    <button type="button" class="ai-fab-btn" id="btnGlobalAiToggle" title="AI Career Assistant" aria-expanded="false" aria-controls="globalAiPopover">
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="position: relative; z-index: 1;">
+            <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" fill="rgba(255,255,255,0.92)"/>
+            <path d="M19 3l.7 1.8L21.5 5.5l-1.8.7L19 8l-.7-1.8-1.8-.7 1.8-.7L19 3z" fill="rgba(255,255,255,0.85)" stroke="none"/>
+            <path d="M5.5 16l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6.6-1.5z" fill="rgba(255,255,255,0.75)" stroke="none"/>
+        </svg>
+    </button>
+</div>
+
+<script>
+    (function () {
+        const widget = document.getElementById('globalAiWidget');
+        if (!widget) return;
+
+        const fixedJobId = widget.dataset.jobId || '';
+        const btnToggle = document.getElementById('btnGlobalAiToggle');
+        const btnClose = document.getElementById('btnGlobalAiClose');
+        const popover = document.getElementById('globalAiPopover');
+        const jobSelect = document.getElementById('aiJobSelect');
+        const btnMatch = document.getElementById('btnGlobalAiMatch');
+        const btnInterview = document.getElementById('btnGlobalAiInterview');
+        const btnLogin = document.getElementById('btnGlobalAiLogin');
+        const askForm = document.getElementById('globalAiAskForm');
+        const askInput = document.getElementById('globalAiAskInput');
+        const btnAsk = document.getElementById('btnGlobalAiAsk');
+
+        const matchPanel = document.getElementById('globalAiMatchPanel');
+        const interviewPanel = document.getElementById('globalAiInterviewPanel');
+        const askPanel = document.getElementById('globalAiAskPanel');
+
+        let jobsLoaded = false;
+
+        if (btnLogin) {
+            btnLogin.href = '/login?returnTo=' + encodeURIComponent(window.location.pathname);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getActiveJobId() {
+            if (fixedJobId) return fixedJobId;
+            return jobSelect ? jobSelect.value : '';
+        }
+
+        async function loadJobsIntoSelect() {
+            if (fixedJobId || jobsLoaded || !jobSelect) return;
+            try {
+                const res = await fetch('/api/jobs');
+                const data = await res.json();
+                const list = Array.isArray(data) ? data : (data.data || data.jobs || []);
+                if (list.length === 0) {
+                    jobSelect.innerHTML = '<option value="">No open jobs available</option>';
+                } else {
+                    jobSelect.innerHTML = list.map(j =>
+                        `<option value="${j.id}">${escapeHtml(j.title)} — ${escapeHtml(j.company)}</option>`
+                    ).join('');
+                }
+                jobsLoaded = true;
+            } catch (e) {
+                jobSelect.innerHTML = '<option value="">Could not load jobs</option>';
+            }
+        }
+
+        function setOpen(isOpen) {
+            popover.classList.toggle('open', isOpen);
+            btnToggle.classList.toggle('open', isOpen);
+            btnToggle.setAttribute('aria-expanded', String(isOpen));
+            if (isOpen) loadJobsIntoSelect();
+        }
+
+        btnToggle.addEventListener('click', () => setOpen(!popover.classList.contains('open')));
+        btnClose.addEventListener('click', () => setOpen(false));
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && popover.classList.contains('open')) setOpen(false);
+        });
+
+        if (btnMatch) {
+            btnMatch.addEventListener('click', async () => {
+                const jobId = getActiveJobId();
+                if (!jobId) {
+                    matchPanel.style.display = 'block';
+                    matchPanel.innerHTML = '<div style="color:#d70015;font-size:13px;">Please select a job opportunity first.</div>';
+                    return;
+                }
+                btnMatch.disabled = true;
+                const origHtml = btnMatch.innerHTML;
+                btnMatch.textContent = 'Analyzing your profile...';
+                matchPanel.style.display = 'block';
+                matchPanel.innerHTML = '<div style="font-size:13px;color:#6e6e73;">Comparing your department, bio, and background with this role...</div>';
+
+                try {
+                    const res = await fetch(`/api/jobs/${jobId}/ai-match`, { method: 'POST' });
+                    const data = await res.json();
+                    if (!res.ok || !data.success) throw new Error(data.error || 'Could not analyze match.');
+                    const a = data.analysis;
+                    const scoreColor = a.score >= 75 ? '#248a3d' : a.score >= 50 ? '#b64400' : '#d70015';
+                    const strengthsHtml = (a.strengths || []).map(s => `<li style="margin-bottom:4px;">${escapeHtml(s)}</li>`).join('');
+                    const gapsHtml = (a.gaps || []).map(g => `<li style="margin-bottom:4px;">${escapeHtml(g)}</li>`).join('');
+
+                    matchPanel.innerHTML = `
+                        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
+                            <div style="font-size:14px;font-weight:700;color:#1d1d1f;">Profile–Job Match</div>
+                            <div style="font-size:23px;font-weight:700;color:${scoreColor};letter-spacing:-0.02em;">${a.score}%</div>
+                        </div>
+                        <div class="ai-score-bar-track">
+                            <div class="ai-score-bar-fill" style="width:${a.score}%;background:${scoreColor};"></div>
+                        </div>
+                        <p style="font-size:13px;color:#1d1d1f;margin:0 0 10px;line-height:1.5;">${escapeHtml(a.summary)}</p>
+                        <div class="ai-columns">
+                            <div style="background:#ffffff;padding:11px 13px;border-radius:12px;border:1px solid rgba(0,0,0,0.05);">
+                                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#248a3d;margin-bottom:5px;">Key Strengths</div>
+                                <ul style="margin:0;padding-left:16px;font-size:12.5px;color:#1d1d1f;line-height:1.45;">${strengthsHtml}</ul>
+                            </div>
+                            <div style="background:#ffffff;padding:11px 13px;border-radius:12px;border:1px solid rgba(0,0,0,0.05);">
+                                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#b64400;margin-bottom:5px;">Skills to Strengthen</div>
+                                <ul style="margin:0;padding-left:16px;font-size:12.5px;color:#1d1d1f;line-height:1.45;">${gapsHtml}</ul>
+                            </div>
+                        </div>
+                        ${a.tip ? `<div style="margin-top:10px;padding:10px 12px;background:rgba(0,113,227,0.07);border-radius:10px;font-size:12.5px;color:#1d1d1f;"><strong>Tip:</strong> ${escapeHtml(a.tip)}</div>` : ''}
+                    `;
+                } catch (err) {
+                    matchPanel.innerHTML = `<div style="color:#d70015;font-size:13px;">${escapeHtml(err.message)}</div>`;
+                } finally {
+                    btnMatch.disabled = false;
+                    btnMatch.innerHTML = origHtml;
+                }
+            });
+        }
+
+        if (btnInterview) {
+            btnInterview.addEventListener('click', async () => {
+                const jobId = getActiveJobId();
+                if (!jobId) {
+                    interviewPanel.style.display = 'block';
+                    interviewPanel.innerHTML = '<div style="color:#d70015;font-size:13px;">Please select a job opportunity first.</div>';
+                    return;
+                }
+                btnInterview.disabled = true;
+                const origHtml = btnInterview.innerHTML;
+                btnInterview.textContent = 'Generating questions...';
+                interviewPanel.style.display = 'block';
+                interviewPanel.innerHTML = '<div style="font-size:13px;color:#6e6e73;">Preparing 5 tailored technical &amp; behavioral interview questions...</div>';
+
+                try {
+                    const res = await fetch(`/api/jobs/${jobId}/ai-interview`, { method: 'POST' });
+                    const data = await res.json();
+                    if (!res.ok || !data.success) throw new Error(data.error || 'Could not generate questions.');
+                    const itemsHtml = (data.questions || []).map((q, idx) => {
+                        const isTech = String(q.type || '').toLowerCase().includes('tech');
+                        return `
+                            <div class="ai-q-item">
+                                <span class="ai-tag ${isTech ? 'ai-tag-tech' : 'ai-tag-behav'}">${escapeHtml(q.type || 'Interview')} #${idx + 1}</span>
+                                <div style="font-size:13px;font-weight:600;color:#1d1d1f;margin-bottom:4px;line-height:1.45;">${escapeHtml(q.question)}</div>
+                                <div style="font-size:12px;color:#6e6e73;line-height:1.45;"><strong>Tip:</strong> ${escapeHtml(q.tip)}</div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    interviewPanel.innerHTML = `
+                        <div style="font-size:14px;font-weight:700;color:#1d1d1f;margin-bottom:10px;">Tailored Interview Questions</div>
+                        ${itemsHtml}
+                    `;
+                } catch (err) {
+                    interviewPanel.innerHTML = `<div style="color:#d70015;font-size:13px;">${escapeHtml(err.message)}</div>`;
+                } finally {
+                    btnInterview.disabled = false;
+                    btnInterview.innerHTML = origHtml;
+                }
+            });
+        }
+
+        if (askForm) {
+            askForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const question = (askInput.value || '').trim();
+                if (!question) return;
+
+                btnAsk.disabled = true;
+                askPanel.style.display = 'block';
+                askPanel.innerHTML = '<div style="font-size:13px;color:#6e6e73;">Thinking...</div>';
+
+                try {
+                    const res = await fetch('/api/ai/ask', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ question })
+                    });
+                    const data = await res.json();
+                    if (!res.ok || !data.success) throw new Error(data.error || 'Could not get an answer.');
+
+                    const recLinks = (data.recommendedJobs || []).map(j =>
+                        `<a href="/jobs/${j.id}" style="display:inline-block;margin:6px 6px 0 0;padding:4px 10px;border-radius:999px;background:#ffffff;border:1px solid rgba(0,0,0,0.12);font-size:12px;font-weight:600;color:#1d1d1f;text-decoration:none;">${escapeHtml(j.title)} @ ${escapeHtml(j.company)} ↗</a>`
+                    ).join('');
+
+                    askPanel.innerHTML = `
+                        <div style="font-size:13.5px;color:#1d1d1f;line-height:1.55;white-space:pre-line;">${escapeHtml(data.answer)}</div>
+                        ${recLinks ? `<div style="margin-top:8px;">${recLinks}</div>` : ''}
+                    `;
+                } catch (err) {
+                    askPanel.innerHTML = `<div style="color:#d70015;font-size:13px;">${escapeHtml(err.message)}</div>`;
+                } finally {
+                    btnAsk.disabled = false;
+                }
+            });
+        }
+    })();
+</script>
