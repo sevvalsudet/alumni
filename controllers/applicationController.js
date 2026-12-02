@@ -4,6 +4,7 @@
 const ApplicationModel = require('../models/applicationModel');
 const JobPostingModel = require('../models/jobPostingModel');
 const UserModel = require('../models/userModel');
+const mailService = require('../services/mailService');
 
 const applicationController = {
     // 📖 [DIRECT ROUTE: GET /applications] Tüm başvuruları ve filtreleme seçeneklerini listele
@@ -63,6 +64,11 @@ const applicationController = {
                 status: 'Pending'
             });
 
+            // 📧 Outservice: Başvuru alındı e-postası gönder (non-blocking)
+            Promise.all([UserModel.findById(user_id), JobPostingModel.findById(job_id)])
+                .then(([applicant, job]) => mailService.sendApplicationSubmittedEmail({ applicant, job }))
+                .catch(err => console.error('Application email error:', err.message));
+
             // If referred from job page, redirect back there or to applications
             const referer = req.headers.referer;
             if (referer && referer.includes('/jobs/')) {
@@ -83,6 +89,19 @@ const applicationController = {
         try {
             const { status } = req.body;
             await ApplicationModel.updateStatus(req.params.id, status);
+
+            // 📧 Outservice: Başvuru durum güncelleme bildirimi (non-blocking)
+            ApplicationModel.findById(req.params.id)
+                .then(async (app) => {
+                    if (!app) return;
+                    const [applicant, job] = await Promise.all([
+                        UserModel.findById(app.user_id),
+                        JobPostingModel.findById(app.job_id)
+                    ]);
+                    return mailService.sendApplicationStatusEmail({ applicant, job, status });
+                })
+                .catch(err => console.error('Status update email error:', err.message));
+
             res.redirect(`/applications/${req.params.id}`);
         } catch (err) {
             console.error('Error updating status:', err);

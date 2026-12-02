@@ -1,0 +1,199 @@
+// services/mailService.js
+// 📧 External Services (Outservices) Layer - Transactional Mail Service (Mailtrap Live SMTP / Nodemailer)
+
+require('dotenv').config();
+const nodemailer = require('nodemailer');
+
+const PLACEHOLDER_PASSWORDS = new Set([
+    '',
+    'your_mailtrap_api_token_here',
+    'PASTE_YOUR_MAILTRAP_API_TOKEN_HERE'
+]);
+
+function isMailConfigured() {
+    if (process.env.MAIL_ENABLED === 'false') return false;
+    const pass = (process.env.MAIL_PASS || '').trim();
+    return pass.length > 0 && !PLACEHOLDER_PASSWORDS.has(pass);
+}
+
+function createTransporter() {
+    const port = Number(process.env.MAIL_PORT) || 587;
+    return nodemailer.createTransport({
+        host: process.env.MAIL_HOST || 'live.smtp.mailtrap.io',
+        port,
+        secure: port === 465,
+        auth: {
+            user: process.env.MAIL_USER || 'api',
+            pass: (process.env.MAIL_PASS || '').trim()
+        }
+    });
+}
+
+function getFromAddress() {
+    return process.env.MAIL_FROM || 'Alumni Platform <hello@demomailtrap.co>';
+}
+
+// Apple-minimalist HTML email wrapper
+function wrapEmailTemplate({ title, badge, bodyHtml }) {
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${title}</title>
+</head>
+<body style="margin:0;padding:32px 16px;background:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1d1d1f;">
+  <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e5e5ea;border-radius:20px;overflow:hidden;">
+    <div style="padding:28px 32px 20px;border-bottom:1px solid #f0f0f3;">
+      <div style="font-size:12px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6e6e73;margin-bottom:6px;">
+        🎓 Alumni Tracking Platform ${badge ? `• ${badge}` : ''}
+      </div>
+      <h1 style="margin:0;font-size:22px;font-weight:700;letter-spacing:-0.02em;color:#1d1d1f;">
+        ${title}
+      </h1>
+    </div>
+    <div style="padding:24px 32px;font-size:15px;line-height:1.6;color:#1d1d1f;">
+      ${bodyHtml}
+    </div>
+    <div style="padding:18px 32px;background:#f5f5f7;border-top:1px solid #e5e5ea;font-size:12px;color:#6e6e73;">
+      This automated notification was dispatched by Alumni Tracking Platform via Mailtrap SMTP.
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
+const mailService = {
+    /**
+     * Check whether Mailtrap SMTP credentials are configured
+     */
+    isConfigured: isMailConfigured,
+
+    /**
+     * Verify SMTP connectivity
+     */
+    verifyConnection: async () => {
+        if (!isMailConfigured()) {
+            return { ok: false, reason: 'MAIL_PASS is not configured in .env' };
+        }
+        try {
+            const transporter = createTransporter();
+            await transporter.verify();
+            return { ok: true };
+        } catch (err) {
+            return { ok: false, reason: err.message };
+        }
+    },
+
+    /**
+     * Core outbound email sender (non-blocking safe wrapper)
+     */
+    sendMail: async ({ to, subject, text, html }) => {
+        if (!to) {
+            return { sent: false, skipped: true, reason: 'Missing recipient address' };
+        }
+
+        if (!isMailConfigured()) {
+            console.log(`📧 [MailService] Skipped (MAIL_PASS not set in .env) -> To: ${to} | Subject: ${subject}`);
+            return { sent: false, skipped: true, reason: 'MAIL_PASS not configured in .env' };
+        }
+
+        try {
+            const transporter = createTransporter();
+            const info = await transporter.sendMail({
+                from: getFromAddress(),
+                to,
+                subject,
+                text,
+                html
+            });
+            console.log(`📧 [MailService] Sent -> To: ${to} | Subject: "${subject}" | MessageId: ${info.messageId}`);
+            return { sent: true, messageId: info.messageId, response: info.response };
+        } catch (err) {
+            console.error(`📧 [MailService] Error sending to ${to}:`, err.message);
+            return { sent: false, error: err.message };
+        }
+    },
+
+    /**
+     * 1. Welcome email sent upon new member registration
+     */
+    sendWelcomeEmail: async (user) => {
+        if (!user || !user.email) return { sent: false, skipped: true };
+
+        const subject = `Welcome to Alumni Platform, ${user.name}!`;
+        const text = `Hi ${user.name},\n\nWelcome to the Alumni Tracking & Networking Platform! Your ${user.role} profile (${user.department || 'Member'}) is now active.\n\nBest regards,\nAlumni Platform`;
+        const html = wrapEmailTemplate({
+            title: `Welcome, ${user.name}!`,
+            badge: user.role,
+            bodyHtml: `
+                <p style="margin-top:0;">Your verified <strong>${user.role}</strong> account on the Alumni Tracking &amp; Networking Platform is now active.</p>
+                <div style="background:#f5f5f7;border-radius:12px;padding:14px 18px;margin:18px 0;font-size:14px;">
+                    <div><strong>Role:</strong> ${user.role}</div>
+                    <div><strong>Department:</strong> ${user.department || '—'}</div>
+                    <div><strong>Email:</strong> ${user.email}</div>
+                </div>
+                <p style="margin-bottom:0;">You can now explore career opportunities, connect with fellow alumni, and manage your profile.</p>
+            `
+        });
+
+        return mailService.sendMail({ to: user.email, subject, text, html });
+    },
+
+    /**
+     * 2. Confirmation email when a candidate applies for a job
+     */
+    sendApplicationSubmittedEmail: async ({ applicant, job }) => {
+        if (!applicant || !applicant.email || !job) return { sent: false, skipped: true };
+
+        const subject = `Application Received: ${job.title} at ${job.company}`;
+        const text = `Hi ${applicant.name},\n\nYour application for "${job.title}" at ${job.company} has been submitted and is currently Pending review.\n\nBest regards,\nAlumni Platform`;
+        const html = wrapEmailTemplate({
+            title: 'Application Submitted',
+            badge: 'Career Portal',
+            bodyHtml: `
+                <p style="margin-top:0;">Hi <strong>${applicant.name}</strong>,</p>
+                <p>We have received your application for the following opportunity:</p>
+                <div style="background:#f5f5f7;border-radius:12px;padding:14px 18px;margin:18px 0;font-size:14px;">
+                    <div><strong>Position:</strong> ${job.title}</div>
+                    <div><strong>Company:</strong> ${job.company}</div>
+                    <div><strong>Location:</strong> ${job.location || '—'}</div>
+                    <div><strong>Stage:</strong> Pending Review</div>
+                </div>
+                <p style="margin-bottom:0;">You can track real-time evaluation updates from your profile page.</p>
+            `
+        });
+
+        return mailService.sendMail({ to: applicant.email, subject, text, html });
+    },
+
+    /**
+     * 3. Notification when an application's recruitment stage is updated
+     */
+    sendApplicationStatusEmail: async ({ applicant, job, status }) => {
+        if (!applicant || !applicant.email) return { sent: false, skipped: true };
+
+        const jobTitle = job ? job.title : 'your job application';
+        const jobCompany = job ? job.company : 'Alumni Network';
+        const subject = `Application Status Update: ${status} — ${jobTitle}`;
+        const text = `Hi ${applicant.name},\n\nYour application status for "${jobTitle}" (${jobCompany}) has been updated to: ${status}.\n\nBest regards,\nAlumni Platform`;
+        const html = wrapEmailTemplate({
+            title: 'Application Status Updated',
+            badge: status,
+            bodyHtml: `
+                <p style="margin-top:0;">Hi <strong>${applicant.name}</strong>,</p>
+                <p>Your recruitment evaluation stage has been updated:</p>
+                <div style="background:#f5f5f7;border-radius:12px;padding:14px 18px;margin:18px 0;font-size:14px;">
+                    <div><strong>Position:</strong> ${jobTitle}</div>
+                    <div><strong>Company:</strong> ${jobCompany}</div>
+                    <div><strong>New Stage:</strong> <span style="display:inline-block;padding:2px 10px;border-radius:999px;background:#1d1d1f;color:#ffffff;font-size:12px;font-weight:600;">${status}</span></div>
+                </div>
+                <p style="margin-bottom:0;">Sign in to your profile to view the full application dossier.</p>
+            `
+        });
+
+        return mailService.sendMail({ to: applicant.email, subject, text, html });
+    }
+};
+
+module.exports = mailService;

@@ -6,6 +6,7 @@ const UserModel = require('../models/userModel');
 const JobPostingModel = require('../models/jobPostingModel');
 const ApplicationModel = require('../models/applicationModel');
 const AnnouncementModel = require('../models/announcementModel');
+const mailService = require('../services/mailService');
 
 const panelController = {
     // 📊 [GET /panel] Ana Yönetim Dashboard Görünümü
@@ -154,6 +155,18 @@ const panelController = {
         try {
             const { status } = req.body;
             await ApplicationModel.updateStatus(req.params.id, status);
+
+            // 📧 Outservice: Panel üzerinden başvuru durumu değiştiğinde adaya bildirim gönder
+            ApplicationModel.findById(req.params.id)
+                .then(async (app) => {
+                    if (!app) return;
+                    const [applicant, job] = await Promise.all([
+                        UserModel.findById(app.user_id),
+                        JobPostingModel.findById(app.job_id)
+                    ]);
+                    return mailService.sendApplicationStatusEmail({ applicant, job, status });
+                })
+                .catch(err => console.error('Panel status email error:', err.message));
 
             if (req.xhr || req.headers.accept?.includes('application/json')) {
                 return res.json({ success: true, status });

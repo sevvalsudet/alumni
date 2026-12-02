@@ -3,6 +3,7 @@
 
 const crypto = require('crypto');
 const UserModel = require('../models/userModel');
+const mailService = require('../services/mailService');
 
 const AUTH_SECRET = process.env.SESSION_SECRET || 'alumni_platform_secure_jwt_secret_key_2026';
 const COOKIE_NAME = 'alumni_session';
@@ -215,6 +216,9 @@ const authController = {
                 sameSite: 'lax'
             });
 
+            // 📧 Outservice: Hoş geldin e-postası gönder (non-blocking)
+            mailService.sendWelcomeEmail(newUser).catch(err => console.error('Welcome email error:', err.message));
+
             // Başarılı kayıt: Profil detayına yönlendir ve hoş geldin parametresi ekle
             res.redirect(`/users/${newUser.id}?welcome=true`);
         } catch (err) {
@@ -359,6 +363,9 @@ const authController = {
             });
 
             const token = generateAuthToken(user);
+
+            // 📧 Outservice: Hoş geldin e-postası gönder (non-blocking)
+            mailService.sendWelcomeEmail(user).catch(err => console.error('API Welcome email error:', err.message));
 
             // Şifre hash'ini yanıttan çıkar
             delete user.password_hash;

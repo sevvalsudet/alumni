@@ -110,6 +110,26 @@ app.get('/api/health', (req, res) => {
     });
 });
 
+// 📧 [OUTSERVICE: MAIL] POST /api/mail/test -> Admin-only Mailtrap canlı test uç noktası
+const mailService = require('./services/mailService');
+app.post('/api/mail/test', requireAuth, requireAdmin, async (req, res) => {
+    const to = (req.body && req.body.to) || (req.user && req.user.email);
+    const subject = (req.body && req.body.subject) || 'Alumni Platform — Live Mailtrap Test';
+    const message = (req.body && req.body.message) || 'Mailtrap Live Sending outservice is active and operational.';
+
+    const result = await mailService.sendMail({
+        to,
+        subject,
+        text: message,
+        html: `<h2>🎓 Alumni Platform</h2><p>${message}</p>`
+    });
+
+    if (!result.sent) {
+        return res.status(result.skipped ? 503 : 500).json({ success: false, ...result });
+    }
+    return res.json({ success: true, to, ...result });
+});
+
 // 🛡️ [ALUMNI & ADMIN GOVERNANCE PANEL] Veri ve Rol Yönetim Paneli
 const panelController = require('./controllers/panelController');
 app.get('/panel', requireAuth, requireAdmin, panelController.showPanel);
