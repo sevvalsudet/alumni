@@ -49,40 +49,85 @@ The project is governed by three primary source-of-truth documents:
 | **Backend** | Node.js, Express.js | Non-blocking, event-driven RESTful API & Web application |
 | **Frontend / Views** | EJS (Embedded JavaScript), CSS3 | Unified, responsive server-rendered interface |
 | **Database** | MySQL 8.0 | Relational database with strict schema, foreign keys, and ACID compliance |
+| **External Services** | Mail Service (SMTP / Nodemailer) | Outbound transactional email notifications (welcome, applications, status updates) |
 | **Containerization** | Docker & Docker Compose | Reproducible, isolated environment running with `docker compose up` |
 | **API Docs & Testing**| Swagger UI (OpenAPI 3.0), Postman | Interactive documentation at `/api/swagger` |
 
 ---
 
-## 🏛️ System Architecture: MVC & Middleware Pipeline
+## 🏛️ System Architecture: Layered MVC & External Services (Outservices)
+
+The application follows a **Layered Architecture** that separates HTTP transport, authorization, business logic, data persistence, and outbound external service integrations (`services/`).
 
 ```mermaid
 flowchart TD
     Client["Client (Browser / Postman / Swagger)"]
-    
-    subgraph Middlewares ["Middleware Pipeline"]
-        Logger["1. Logger Middleware (Time, Method, Route, Status, Duration)"]
-        Parser["2. Body Parsers (express.json, urlencoded)"]
-    end
-    
-    subgraph MVC ["MVC Core"]
-        Router["Express Router (/users, /jobs, /applications, /announcements)"]
-        Controller["Controllers (Request Validation & Status Selection)"]
-        Model["Models (Data Entities, SQL Queries & In-Memory Fallback)"]
-        View["Views (EJS HTML Templates & JSON API Payloads)"]
-    end
-    
-    subgraph Guardians ["Error Guardians"]
-        NotFound["3. 404 Guardian (JSON 404 for API, Redirect to /404 for Web)"]
-        ServerError["4. 5xx Guardian (Global Error Handler -> logs/error.logs & 500 View)"]
+
+    subgraph PresentationLayer ["1. Presentation & Routing Layer"]
+        Router["Express Routers (/users, /jobs, /applications, /announcements, /panel, /api/*)"]
+        View["Views (EJS Templates & JSON REST Payloads)"]
     end
 
-    Client --> Logger --> Parser --> Router --> Controller
+    subgraph MiddlewareLayer ["2. Middleware Layer"]
+        Logger["Logger Middleware (Method, Route, Status, Duration)"]
+        Parser["Body & Cookie Parsers (express.json, urlencoded, cookie-parser)"]
+        Auth["Auth & RBAC Middleware (sessionMiddleware, requireAuth, requireRole)"]
+    end
+
+    subgraph ApplicationLayer ["3. Controller Layer"]
+        Controller["Controllers (Validation, Flow Orchestration & Response Selection)"]
+    end
+
+    subgraph ServiceLayer ["4. Service & Outservices Layer"]
+        MailService["Mail Service (Outbound Email Notifications)"]
+    end
+
+    subgraph DataLayer ["5. Data Access / Model Layer"]
+        Model["Models (Domain Queries, Constraints & In-Memory Fallback)"]
+        DB["MySQL 8.0 Database"]
+    end
+
+    subgraph ExternalServices ["External Services (Outservices)"]
+        SMTP["Mail Provider / SMTP Server"]
+    end
+
+    subgraph Guardians ["Error Guardians"]
+        NotFound["404 Guardian (JSON 404 / Redirect to /404)"]
+        ServerError["5xx Guardian (logs/error.logs & 500 View)"]
+    end
+
+    Client --> Logger --> Parser --> Auth --> Router --> Controller
     Controller <--> Model
+    Model <--> DB
+    Controller --> MailService --> SMTP
     Controller --> View --> Client
     Router -.->|"Route Not Matched"| NotFound --> Client
-    Controller -.->|"Unhandled Error / Exception"| ServerError --> Client
+    Controller -.->|"Unhandled Exception"| ServerError --> Client
 ```
+
+### 🧱 Architectural Layers Breakdown
+
+| Layer | Directory / Files | Responsibility |
+| :--- | :--- | :--- |
+| **1. Presentation Layer** | `views/`, JSON responses | Renders server-side EJS templates (Apple + RunwayML UI) for web clients and structured JSON payloads for API consumers. |
+| **2. Routing Layer** | `routes/`, `server.js` | Maps incoming HTTP verbs and paths to their corresponding auth guards and controllers. |
+| **3. Middleware Layer** | `middlewares/` | Handles cross-cutting concerns: request logging, body/cookie parsing, session resolution, RBAC enforcement, and 404/5xx error handling. |
+| **4. Controller Layer** | `controllers/` | Validates inputs, coordinates models and outbound services, and chooses HTTP status codes, redirects, or views. |
+| **5. Service / Outservices Layer** | `services/` | Encapsulates integrations with external third-party systems so controllers remain decoupled from provider SDKs and transport protocols. |
+| **6. Data Access / Model Layer** | `models/`, `config/db.js` | Manages relational SQL queries, schema constraints (`UNIQUE`, foreign keys), password hashing, and in-memory offline fallback. |
+| **7. Infrastructure Layer** | `migrations/`, `docker-compose.yml`, `logs/` | Handles MySQL 8.0 schema migrations, Docker containerization, and persistent error logging. |
+
+---
+
+### 🌐 External Services (Outservices)
+
+To keep core domain logic clean and testable, all outbound third-party integrations are isolated under the **Outservices (`services/`)** layer:
+
+| Service | Provider / Protocol | Status | Purpose & Trigger Events |
+| :--- | :--- | :--- | :--- |
+| **📧 Mail Service** | SMTP / Transactional Email (`services/mailService.js`) | Active / Planned | Dispatches automated emails for member registration (Welcome Mail), job application confirmations, recruitment stage updates (`Reviewed`, `Interviewing`, `Accepted`, `Rejected`), and institutional notifications. |
+
+> **Extensibility Note:** Starting with **Mail Service**, the `services/` layer is structured so future external integrations (e.g., cloud file storage for CVs, OAuth providers, or push notifications) can be plugged in without modifying controller or model contracts.
 
 ---
 
@@ -323,6 +368,8 @@ alumni/
 │   ├── applicationRoutes.js         # /applications
 │   ├── apiAnnouncementRoutes.js     # /api/announcements
 │   └── announcementRoutes.js        # /announcements
+├── services/                 # External services (Outservices) layer
+│   └── mailService.js               # Outbound SMTP / transactional email service
 ├── views/                    # EJS dynamic HTML templates
 │   ├── partials/                    # Shared reusable design components
 │   │   ├── head.ejs                 # Shared tokens, typography & responsive styles
