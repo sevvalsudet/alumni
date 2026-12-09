@@ -2,6 +2,9 @@
 
 A scalable, modern web application designed to bridge the gap between academic institutions, active students, and graduates. The platform enables alumni to maintain lifelong connections, track professional growth, share career opportunities, manage job applications, and foster community mentorship.
 
+> 🚀 **Live Demo (DigitalOcean + Coolify):** [http://pesfqb26xyl62o55xejsqxfv.159.223.4.83.sslip.io](http://pesfqb26xyl62o55xejsqxfv.159.223.4.83.sslip.io)  
+> 📖 **Live Swagger API Docs:** [http://pesfqb26xyl62o55xejsqxfv.159.223.4.83.sslip.io/api/swagger](http://pesfqb26xyl62o55xejsqxfv.159.223.4.83.sslip.io/api/swagger)  
+> 💚 **Live Health Check:** [http://pesfqb26xyl62o55xejsqxfv.159.223.4.83.sslip.io/api/health](http://pesfqb26xyl62o55xejsqxfv.159.223.4.83.sslip.io/api/health)  
 > 🎨 **Brand & Design:** For visual identity and UI design tokens, see **[brand.md](brand.md)** and **[DESIGN.md](DESIGN.md)** *(RunwayML + Apple aesthetic synthesis)*.  
 > 📐 **Data Architecture:** For database schemas and relational integrity, see **[ddd.md](ddd.md)**.
 
