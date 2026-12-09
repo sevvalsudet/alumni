@@ -265,7 +265,7 @@ For quick evaluation, the following pre-seeded demo accounts are available:
 
 | Role | Email | Password | Access Highlights |
 | :--- | :--- | :--- | :--- |
-| **`Admin`** 🛡️ | `sevvalsude@alumni.edu` | `password123` | Full system governance, `/panel` access, role elevation |
+| **`Admin`** 🛡️ | *Restricted* | *Provided upon request* | Full system governance, `/panel` access, role elevation |
 | **`Alumni`** 🎓 | `sude@alumni.edu` | `password123` | Post jobs, review applicants, manage listings |
 | **`Student`** 📚 | `raphael_ratke39@yahoo.com` | `password123` | Apply to openings, track application stages |
 
