@@ -61,17 +61,30 @@
 
     <main class="container">
         <div class="page-header">
-            <span class="eyebrow">Institutional Notices</span>
-            <h1>University & Career Notices</h1>
-            <p class="subtitle">Stay informed with academic updates, campus events, alumni summits, and scholarship opportunities.</p>
+            <h1>University &amp; Career Notices</h1>
+            <p class="subtitle">Campus events, alumni summits, academic updates, and scholarship opportunities.</p>
+            <% if ((typeof isAdmin !== 'undefined' && isAdmin) || (typeof isAlumni !== 'undefined' && isAlumni)) { %>
+                <div style="margin-top: 12px;">
+                    <button type="button" class="btn btn-runway" id="toggleCreateAnnounBtn" onclick="toggleCreateForm('createAnnounCard', this, '+ Publish New Notice', 'Close Form')">
+                        + Publish New Notice
+                    </button>
+                </div>
+            <% } %>
         </div>
 
-        <!-- 1. CREATE FORM -->
-        <div class="card">
+        <% if (typeof pendingNotice !== 'undefined' && pendingNotice) { %>
+            <div style="background: rgba(52, 199, 89, 0.1); border: 1px solid rgba(52, 199, 89, 0.25); color: #248a3d; padding: 13px 18px; border-radius: 14px; margin-bottom: 20px; font-size: 13.5px; max-width: 1220px; margin-left: auto; margin-right: auto;">
+                <strong>Submitted for Approval:</strong> Your announcement has been sent to administrators. Once approved, it will be published and you will be notified by email.
+            </div>
+        <% } %>
+
+        <!-- 1. CREATE FORM (Admin direkt yayınlar, Alumni onaya gönderir — butona basınca açılır) -->
+        <% if ((typeof isAdmin !== 'undefined' && isAdmin) || (typeof isAlumni !== 'undefined' && isAlumni)) { %>
+        <div class="card" id="createAnnounCard" style="display: none;">
             <h2>
                 <span style="display: inline-flex; align-items: center; gap: 8px;">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.7;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
-                    Publish New Notice
+                    <%= (typeof isAdmin !== 'undefined' && isAdmin) ? 'Publish New Notice' : 'Submit Notice for Admin Approval' %>
                 </span>
             </h2>
             <form action="/announcements" method="POST">
@@ -86,7 +99,7 @@
                 <div class="form-grid grid-3">
                     <div class="form-group">
                         <label for="author">Author / Department</label>
-                        <input type="text" id="author" name="author" placeholder="e.g. Office of Alumni Relations" value="Office of Alumni Relations">
+                        <input type="text" id="author" name="author" placeholder="e.g. Office of Alumni Relations" value="<%= (typeof isAdmin !== 'undefined' && isAdmin) ? 'Office of Alumni Relations' : (typeof currentUser !== 'undefined' && currentUser ? currentUser.name : '') %>">
                     </div>
                     <div class="form-group">
                         <label for="date">Publish Date</label>
@@ -105,12 +118,13 @@
                 </div>
                 <div style="margin-top: 20px;">
                     <button type="submit" class="btn btn-runway" style="width: 100%;">
-                        <span>Publish Notice</span>
+                        <span><%= (typeof isAdmin !== 'undefined' && isAdmin) ? 'Publish Notice' : 'Submit for Approval' %></span>
                         <span>→</span>
                     </button>
                 </div>
             </form>
         </div>
+        <% } %>
 
         <!-- 2. ANNOUNCEMENTS TABLE & FILTERS -->
         <div class="card">
@@ -163,7 +177,12 @@
                                 <tr class="announ-row" data-cat="<%= announcement.category %>">
                                     <td><strong style="color: var(--ink);">#<%= announcement.id %></strong></td>
                                     <td>
-                                        <div style="font-weight: 700; color: var(--ink);" class="announ-title-cell"><%= announcement.title %></div>
+                                        <div style="font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 6px; flex-wrap: wrap;" class="announ-title-cell">
+                                            <span><%= announcement.title %></span>
+                                            <% if (announcement.approval_status === 'Pending') { %>
+                                                <span class="badge" style="background: rgba(255,149,0,0.12); color: rgb(182,68,0); font-size: 11px;">Pending Approval</span>
+                                            <% } %>
+                                        </div>
                                     </td>
                                     <td>
                                         <div style="max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-secondary); font-size: 13.5px;" class="announ-content-cell">
@@ -180,11 +199,13 @@
                                     <td style="text-align: right; white-space: nowrap;">
                                         <div class="table-actions" style="justify-content: flex-end;">
                                             <a href="/announcements/<%= announcement.id %>" class="action-pill action-view">Details</a>
-                                            <a href="/announcements/<%= announcement.id %>/edit" class="action-pill action-edit">Edit</a>
-                                            <form action="/announcements/<%= announcement.id %>/delete" method="POST" style="display:inline"
-                                                  onsubmit="return confirm('Are you sure you want to delete this notice?')">
-                                                <button type="submit" class="action-pill action-delete">Delete</button>
-                                            </form>
+                                            <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
+                                                <a href="/announcements/<%= announcement.id %>/edit" class="action-pill action-edit">Edit</a>
+                                                <form action="/announcements/<%= announcement.id %>/delete" method="POST" style="display:inline"
+                                                      onsubmit="return confirm('Are you sure you want to delete this notice?')">
+                                                    <button type="submit" class="action-pill action-delete">Delete</button>
+                                                </form>
+                                            <% } %>
                                         </div>
                                     </td>
                                 </tr>
@@ -192,28 +213,65 @@
                         </tbody>
                     </table>
                 </div>
+                <div class="pagination-bar" id="announPagination"></div>
             <% } %>
         </div>
     </main>
 
     <script>
+        function toggleCreateForm(cardId, btn, openLabel, closeLabel) {
+            const el = document.getElementById(cardId);
+            if (!el) return;
+            const isHidden = el.style.display === 'none' || !el.style.display;
+            el.style.display = isHidden ? 'block' : 'none';
+            btn.textContent = isHidden ? closeLabel : openLabel;
+        }
+
         let currentCat = 'all';
+        let currentAnnPage = 1;
+        const ANN_PAGE_SIZE = 15;
 
         function filterAnnounCategory(cat, btn) {
             currentCat = cat;
             document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-            applyAnnounFilters();
+            applyAnnounFilters(1);
         }
 
         function searchAnnoun() {
-            applyAnnounFilters();
+            applyAnnounFilters(1);
         }
 
-        function applyAnnounFilters() {
-            const query = document.getElementById('announSearch').value.toLowerCase();
-            const rows = document.querySelectorAll('.announ-row');
-            let visibleCount = 0;
+        function renderAnnPagination(total) {
+            const bar = document.getElementById('announPagination');
+            if (!bar) return;
+            const totalPages = Math.max(1, Math.ceil(total / ANN_PAGE_SIZE));
+            if (total === 0) {
+                bar.innerHTML = '<span class="pagination-info">No matching notices</span>';
+                return;
+            }
+            const start = (currentAnnPage - 1) * ANN_PAGE_SIZE + 1;
+            const end = Math.min(total, currentAnnPage * ANN_PAGE_SIZE);
+            let btns = `<button type="button" class="page-btn" ${currentAnnPage === 1 ? 'disabled' : ''} onclick="goAnnPage(${currentAnnPage - 1})">Previous</button>`;
+            for (let p = 1; p <= totalPages; p++) {
+                btns += `<button type="button" class="page-btn ${p === currentAnnPage ? 'active' : ''}" onclick="goAnnPage(${p})">${p}</button>`;
+            }
+            btns += `<button type="button" class="page-btn" ${currentAnnPage === totalPages ? 'disabled' : ''} onclick="goAnnPage(${currentAnnPage + 1})">Next</button>`;
+            bar.innerHTML = `<span class="pagination-info">Showing ${start}–${end} of ${total}</span><div class="pagination-controls">${btns}</div>`;
+        }
+
+        function goAnnPage(page) {
+            applyAnnounFilters(page);
+            const card = document.getElementById('announPagination')?.closest('.card');
+            if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function applyAnnounFilters(page) {
+            if (page) currentAnnPage = page;
+            const searchEl = document.getElementById('announSearch');
+            const query = searchEl ? searchEl.value.toLowerCase() : '';
+            const rows = Array.from(document.querySelectorAll('.announ-row'));
+            const matched = [];
 
             rows.forEach(row => {
                 const cat = row.getAttribute('data-cat');
@@ -224,16 +282,27 @@
                 const queryMatch = title.includes(query) || content.includes(query);
 
                 if (catMatch && queryMatch) {
-                    row.style.display = '';
-                    visibleCount++;
+                    matched.push(row);
                 } else {
                     row.style.display = 'none';
                 }
             });
 
+            const totalPages = Math.max(1, Math.ceil(matched.length / ANN_PAGE_SIZE));
+            if (currentAnnPage > totalPages) currentAnnPage = totalPages;
+            const startIdx = (currentAnnPage - 1) * ANN_PAGE_SIZE;
+            const endIdx = startIdx + ANN_PAGE_SIZE;
+
+            matched.forEach((row, idx) => {
+                row.style.display = (idx >= startIdx && idx < endIdx) ? '' : 'none';
+            });
+
             const countEl = document.getElementById('announ-count');
-            if (countEl) countEl.textContent = visibleCount + (visibleCount === 1 ? ' Notice' : ' Notices');
+            if (countEl) countEl.textContent = matched.length + (matched.length === 1 ? ' Notice' : ' Notices');
+            renderAnnPagination(matched.length);
         }
+
+        applyAnnounFilters(1);
     </script>
 
     <%- include('partials/footer') %>

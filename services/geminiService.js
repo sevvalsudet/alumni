@@ -20,7 +20,7 @@ function isGeminiConfigured() {
 }
 
 /**
- * Low-level Gemini JSON generation helper
+ * Low-level Gemini JSON generation helper (with automatic retry on transient 429/503 spikes)
  */
 async function callGeminiJson(prompt) {
     if (!isGeminiConfigured()) {
@@ -30,36 +30,45 @@ async function callGeminiJson(prompt) {
     const model = getModel();
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(getApiKey())}`;
 
-    const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-                responseMimeType: 'application/json',
-                temperature: 0.4
+    let lastError = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                    responseMimeType: 'application/json',
+                    temperature: 0.4
+                }
+            })
+        });
+
+        const data = await response.json();
+        if (!response.ok || data.error) {
+            const msg = data.error?.message || `HTTP ${response.status}`;
+            lastError = new Error(`Gemini API Error: ${msg}`);
+            const isTransient = response.status === 429 || response.status === 503 || /high demand|overloaded|try again/i.test(msg);
+            if (isTransient && attempt < 2) {
+                await new Promise(r => setTimeout(r, 800 * (attempt + 1)));
+                continue;
             }
-        })
-    });
+            throw lastError;
+        }
 
-    const data = await response.json();
-    if (!response.ok || data.error) {
-        const msg = data.error?.message || `HTTP ${response.status}`;
-        throw new Error(`Gemini API Error: ${msg}`);
-    }
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) {
+            throw new Error('Gemini API returned an empty response');
+        }
 
-    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawText) {
-        throw new Error('Gemini API returned an empty response');
+        try {
+            return JSON.parse(rawText);
+        } catch (e) {
+            const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+            return JSON.parse(cleaned);
+        }
     }
-
-    try {
-        return JSON.parse(rawText);
-    } catch (e) {
-        // Strip markdown fences if model included them
-        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
-        return JSON.parse(cleaned);
-    }
+    throw lastError || new Error('Gemini API request failed');
 }
 
 const geminiService = {
@@ -142,39 +151,190 @@ Job Posting:
     },
 
     /**
-     * 3. Global Career AI Q&A
-     * Answers free-form career or platform job questions using live open jobs & optional user profile.
+     * 3. Global Career AI Q&A (Multi-Turn + Full Platform Context)
+     * Answers free-form career, job, mentor, or announcement questions using live platform data.
      */
-    askCareerAssistant: async ({ question, user, jobs }) => {
-        const jobsSummary = (jobs || []).slice(0, 15).map(j =>
-            `- [#${j.id}] ${j.title} at ${j.company} (${j.location || 'Remote/Any'}, ${j.employment_type || ''}, ${j.experience_level || ''})`
+    askCareerAssistant: async ({ question, history = [], user, jobs = [], members = [], announcements = [] }) => {
+        const jobsSummary = (jobs || []).slice(0, 60).map(j =>
+            `- [#${j.id}] ${j.title} @ ${j.company} (${j.location || 'Remote'}, ${j.employment_type || ''}, ${j.experience_level || ''})`
+        ).join('\n');
+
+        const mentorsSummary = (members || [])
+            .filter(m => m.role === 'Alumni')
+            .slice(0, 65)
+            .map(m => `- [#${m.id}] ${m.name} — ${m.job_title || 'Alumni'} @ ${m.company || 'N/A'} (${m.department || 'N/A'}, '${String(m.graduation_year || '').slice(-2)})`)
+            .join('\n');
+
+        const announcementsSummary = (announcements || []).slice(0, 35).map(a =>
+            `- [#${a.id}] ${a.title} (${a.category || 'General'})`
         ).join('\n');
 
         const userSummary = user
-            ? `User: ${user.name}, Role: ${user.role}, Department: ${user.department || 'N/A'}, Company: ${user.company || 'N/A'}, Bio: ${user.bio || 'N/A'}`
-            : 'User: Guest visitor (not signed in)';
+            ? `Current User: ${user.name}, Role: ${user.role}, Department: ${user.department || 'N/A'}, Company: ${user.company || 'N/A'}, Graduation: ${user.graduation_year || 'N/A'}, Bio: ${user.bio || 'N/A'}`
+            : 'Current User: Guest visitor (not signed in)';
+
+        const historyBlock = Array.isArray(history) && history.length > 0
+            ? 'Recent Conversation History:\n' + history.slice(-6).map(h =>
+                `${h.role === 'assistant' ? 'Assistant' : 'User'}: ${String(h.text || '').slice(0, 400)}`
+            ).join('\n')
+            : '';
 
         const prompt = `You are a concise, helpful Alumni Platform Career Assistant.
-Answer the user's question in the same language they asked (Turkish or English), in at most 4 short sentences or bullet points.
-Reference relevant open jobs from the platform list below when helpful.
+Answer the user's question in the SAME language they asked (Turkish or English), in at most 5 short sentences or concise bullet points.
+Use the live platform data below (open jobs, alumni mentors, and announcements) whenever relevant, and respect the recent conversation history for follow-up questions.
 Return ONLY valid JSON matching this exact schema:
 {
   "answer": "<concise helpful answer>",
-  "recommendedJobIds": [<optional array of matching job IDs from the list, max 3>]
+  "recommendedJobIds": [<optional array of matching job IDs from Open Jobs, max 3>],
+  "recommendedUserIds": [<optional array of matching alumni IDs from Alumni Mentors, max 3>],
+  "recommendedAnnouncementIds": [<optional array of matching announcement IDs from Announcements, max 2>]
 }
 
 ${userSummary}
 
-Current Open Jobs on Platform:
+${historyBlock}
+
+Open Jobs on Platform:
 ${jobsSummary || 'No open jobs listed.'}
 
-User Question:
+Alumni Mentors on Platform:
+${mentorsSummary || 'No alumni listed.'}
+
+Platform Announcements:
+${announcementsSummary || 'No announcements listed.'}
+
+Latest User Question:
 ${question}`;
 
         const result = await callGeminiJson(prompt);
         return {
             answer: result.answer || 'I could not generate an answer right now. Please try rephrasing your question.',
-            recommendedJobIds: Array.isArray(result.recommendedJobIds) ? result.recommendedJobIds.slice(0, 3) : []
+            recommendedJobIds: Array.isArray(result.recommendedJobIds) ? result.recommendedJobIds.slice(0, 3) : [],
+            recommendedUserIds: Array.isArray(result.recommendedUserIds) ? result.recommendedUserIds.slice(0, 3) : [],
+            recommendedAnnouncementIds: Array.isArray(result.recommendedAnnouncementIds) ? result.recommendedAnnouncementIds.slice(0, 2) : []
+        };
+    },
+
+    /**
+     * 4. AI Cover Letter / Application Message Generator
+     */
+    generateCoverLetter: async ({ user, job, tone = 'professional' }) => {
+        const prompt = `You are a university career coach helping a candidate write a concise, authentic application cover note.
+Write a ready-to-send cover letter / application message (2 short paragraphs, ~110-150 words) tailored to the candidate and job below.
+Tone: ${tone}.
+Return ONLY valid JSON matching this exact schema:
+{
+  "subject": "<short email/application subject line>",
+  "message": "<concise 2-paragraph application message ready to copy and send>"
+}
+
+Candidate Profile:
+- Name: ${user.name}
+- Role: ${user.role}
+- Department: ${user.department || 'Not specified'}
+- Company / Experience: ${user.company || 'Not specified'}
+- Graduation Year: ${user.graduation_year || 'Not specified'}
+- Bio: ${user.bio || 'Not provided'}
+
+Target Job:
+- Title: ${job.title}
+- Company: ${job.company}
+- Location: ${job.location || 'Not specified'}
+- Type: ${job.employment_type || 'Not specified'}
+- Description: ${job.description || 'Not provided'}
+- Requirements: ${job.requirements || 'Not provided'}`;
+
+        const result = await callGeminiJson(prompt);
+        return {
+            subject: result.subject || `Application for ${job.title} at ${job.company}`,
+            message: result.message || ''
+        };
+    },
+
+    /**
+     * 5. AI Alumni Networking / Mentorship Outreach Draft
+     */
+    generateNetworkingMessage: async ({ sender, targetUser }) => {
+        const senderBlock = sender
+            ? `- Name: ${sender.name}\n- Role: ${sender.role}\n- Department: ${sender.department || 'Not specified'}\n- Graduation Year: ${sender.graduation_year || 'Not specified'}\n- Bio: ${sender.bio || 'Not provided'}`
+            : '- Role: Fellow Alumni University Student / Member';
+
+        const prompt = `You are a university networking advisor.
+Write a warm, respectful, concise outreach message (1 short paragraph, ~70-100 words) that the sender can send to this alumni member to request career advice or a brief coffee chat.
+Return ONLY valid JSON matching this exact schema:
+{
+  "subject": "<short friendly subject line>",
+  "message": "<concise outreach message ready to copy and send>"
+}
+
+Sender:
+${senderBlock}
+
+Recipient (Alumni Member):
+- Name: ${targetUser.name}
+- Role: ${targetUser.role}
+- Department: ${targetUser.department || 'Not specified'}
+- Graduation Year: ${targetUser.graduation_year || 'Not specified'}
+- Current Title: ${targetUser.job_title || 'Not specified'}
+- Company: ${targetUser.company || 'Not specified'}
+- Bio: ${targetUser.bio || 'Not provided'}`;
+
+        const result = await callGeminiJson(prompt);
+        return {
+            subject: result.subject || `Connecting from Alumni University Network`,
+            message: result.message || ''
+        };
+    },
+
+    /**
+     * 6. AI Announcement Summarizer & Action Checklist
+     */
+    summarizeAnnouncement: async ({ announcement }) => {
+        const prompt = `You are a concise university communications assistant.
+Summarize the announcement below into a clear takeaway and 3 short bullet points with an actionable next step.
+Respond in the same language as the announcement (English or Turkish).
+Return ONLY valid JSON matching this exact schema:
+{
+  "headline": "<1-sentence crisp summary>",
+  "keyPoints": ["<point 1>", "<point 2>", "<point 3>"],
+  "actionTip": "<1 practical next step for students or alumni>"
+}
+
+Announcement:
+- Title: ${announcement.title}
+- Category: ${announcement.category || 'General'}
+- Content: ${announcement.content || ''}`;
+
+        const result = await callGeminiJson(prompt);
+        return {
+            headline: result.headline || announcement.title,
+            keyPoints: Array.isArray(result.keyPoints) ? result.keyPoints.slice(0, 4) : [],
+            actionTip: result.actionTip || ''
+        };
+    },
+
+    /**
+     * 7. AI Admin Announcement Draft Generator
+     */
+    draftAdminAnnouncement: async ({ topic, category = 'General' }) => {
+        const prompt = `You are an official Alumni Relations communications editor.
+Draft a polished, concise university alumni announcement based on the topic and category below.
+Match the language of the topic (Turkish or English).
+Return ONLY valid JSON matching this exact schema:
+{
+  "title": "<clear, engaging announcement title>",
+  "category": "${category}",
+  "content": "<well-structured 2-paragraph announcement body ready to publish>"
+}
+
+Topic: ${topic}
+Category: ${category}`;
+
+        const result = await callGeminiJson(prompt);
+        return {
+            title: result.title || topic,
+            category: result.category || category,
+            content: result.content || ''
         };
     }
 };

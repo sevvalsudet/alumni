@@ -5,6 +5,7 @@
 const UserModel = require('../models/userModel');
 const JobPostingModel = require('../models/jobPostingModel');
 const ApplicationModel = require('../models/applicationModel');
+const AnnouncementModel = require('../models/announcementModel');
 
 const userController = {
     // 📖 1. [READ ALL] GET /users -> Tüm kullanıcıları listeleyen View (users.ejs)
@@ -30,11 +31,15 @@ const userController = {
                 });
             }
 
-            // Kullanıcıya özel verileri yükle (İş ilanları ve Başvurular)
-            const [postedJobs, userApplications] = await Promise.all([
+            // Kullanıcıya özel verileri yükle (İş ilanları, Başvurular ve Duyurular)
+            const [postedJobs, userApplications, allAnnouncements] = await Promise.all([
                 JobPostingModel.findByUser(userId),
-                ApplicationModel.findByUser(userId)
+                ApplicationModel.findByUser(userId),
+                AnnouncementModel.findAll()
             ]);
+            const postedAnnouncements = (allAnnouncements || []).filter(
+                a => Number(a.created_by) === userId || (a.author_name && a.author_name === user.name)
+            );
 
             // Her ilana gelen başvuru sayısını ekle (Alumni/Admin için)
             const jobsWithCounts = await Promise.all(postedJobs.map(async (job) => {
@@ -54,6 +59,7 @@ const userController = {
             res.render('userDetail', {
                 user,
                 postedJobs: jobsWithCounts,
+                postedAnnouncements,
                 userApplications,
                 welcome,
                 updated,

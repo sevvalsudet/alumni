@@ -2,6 +2,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><%= typeof title !== 'undefined' ? title : 'Alumni Tracking System' %></title>
+<link rel="icon" type="image/png" href="/images/iu-logo.png">
 
 <!-- Fonts: Inter + SF Pro Display Fallback (RunwayML + Apple authentic typography) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -236,49 +237,49 @@
     /* Page Header: Apple Tight Headline Cadence */
     .page-header {
         text-align: center;
-        padding: 38px 0 28px;
+        padding: 18px 0 16px;
     }
 
     .page-header .eyebrow {
-        font-size: 12px;
+        font-size: 11px;
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.08em;
         color: var(--ink-muted);
-        margin-bottom: 8px;
+        margin-bottom: 5px;
         display: block;
     }
 
     .page-header h1 {
-        font-size: 34px;
+        font-size: 26px;
         font-weight: 700;
-        letter-spacing: -0.03em;
-        line-height: 1.12;
+        letter-spacing: -0.025em;
+        line-height: 1.15;
         color: var(--ink);
-        margin-bottom: 8px;
+        margin-bottom: 5px;
     }
 
     .page-header p.subtitle {
-        font-size: 16px;
+        font-size: 14px;
         color: var(--ink-secondary);
-        max-width: 620px;
+        max-width: 580px;
         margin: 0 auto;
-        line-height: 1.5;
+        line-height: 1.45;
         font-weight: 400;
     }
 
-    /* Apple 18px Museum Tile Cards */
+    /* Apple Flat Minimal Tile Cards */
     .card {
-        background: rgb(245, 245, 247);
-        border: 1px solid rgba(0, 0, 0, 0.04);
-        border-radius: 24px;
+        background: #f5f5f7;
+        border: none;
+        border-radius: 28px;
         padding: 30px 32px;
-        box-shadow: 0 2px 14px rgba(0, 0, 0, 0.04);
+        box-shadow: none;
         max-width: 1220px;
         margin-left: auto;
         margin-right: auto;
         margin-bottom: 28px;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        transition: transform 0.2s ease;
     }
 
     .card h2 {
@@ -623,6 +624,59 @@
     }
     .footer-nav a:hover {
         color: var(--apple-blue);
+    }
+
+    /* Shared Minimalist Pagination Bar */
+    .pagination-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(0, 0, 0, 0.06);
+        flex-wrap: wrap;
+    }
+    .pagination-info {
+        font-size: 13px;
+        color: var(--ink-secondary);
+        font-weight: 500;
+    }
+    .pagination-controls {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+    .page-btn {
+        min-width: 34px;
+        height: 34px;
+        padding: 0 11px;
+        border-radius: 999px;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        background: #ffffff;
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s ease;
+    }
+    .page-btn:hover:not(:disabled) {
+        border-color: var(--ink);
+        background: rgb(245, 245, 247);
+    }
+    .page-btn.active {
+        background: var(--ink);
+        color: #ffffff;
+        border-color: var(--ink);
+        font-weight: 600;
+    }
+    .page-btn:disabled {
+        opacity: 0.38;
+        cursor: not-allowed;
     }
 
     @media (max-width: 768px) {

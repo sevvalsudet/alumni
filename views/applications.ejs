@@ -78,10 +78,22 @@
 
     <main class="container">
         <div class="page-header">
-            <span class="eyebrow">Evaluation Pipeline</span>
-            <h1>Application & Talent Pipeline</h1>
-            <p class="subtitle">Track submissions across open roles, inspect candidate dossiers, and manage evaluation stages end-to-end.</p>
+            <h1>Application &amp; Talent Pipeline</h1>
+            <p class="subtitle">Track job submissions and manage candidate review stages.</p>
+            <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+                <div style="margin-top: 12px;">
+                    <button type="button" class="btn btn-runway" id="toggleCreateAppBtn" onclick="toggleCreateForm('createAppCard', this, '+ Submit New Application', 'Close Form')">
+                        + Submit New Application
+                    </button>
+                </div>
+            <% } %>
         </div>
+
+        <% if (typeof appliedSuccess !== 'undefined' && appliedSuccess) { %>
+            <div style="background: rgba(52, 199, 89, 0.1); border: 1px solid rgba(52, 199, 89, 0.25); color: #248a3d; padding: 13px 18px; border-radius: 14px; margin-bottom: 20px; font-size: 13.5px; max-width: 1220px; margin-left: auto; margin-right: auto;">
+                <strong>Application Submitted:</strong> Your application has been recorded and a confirmation email has been sent.
+            </div>
+        <% } %>
 
         <% if (filterType === 'job' && filterTarget) { %>
             <div class="filter-banner">
@@ -103,8 +115,9 @@
             </div>
         <% } %>
 
-        <!-- 1. CREATE: POST /applications -->
-        <div class="card">
+        <!-- 1. CREATE: POST /applications (Oturum açık kullanıcılar — butona basınca açılır) -->
+        <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+        <div class="card" id="createAppCard" style="display: none;">
             <h2>
                 <span style="display: inline-flex; align-items: center; gap: 8px;">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.7;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
@@ -123,16 +136,23 @@
                             <% }) %>
                         </select>
                     </div>
+                    <% if (typeof isAdmin !== 'undefined' && isAdmin && users && users.length > 0) { %>
                     <div class="form-group">
                         <label for="user_id">Candidate / Member *</label>
                         <select id="user_id" name="user_id" required>
                             <% users.forEach(u => { %>
-                                <option value="<%= u.id %>" <%= (filterType === 'user' && filterTarget && filterTarget.id === u.id) ? 'selected' : '' %>>
+                                <option value="<%= u.id %>" <%= (currentUser && currentUser.id === u.id) ? 'selected' : '' %>>
                                     <%= u.name %> (<%= u.role %> - <%= u.department || 'General' %>)
                                 </option>
                             <% }) %>
                         </select>
                     </div>
+                    <% } else { %>
+                    <div class="form-group">
+                        <label>Applying As</label>
+                        <input type="text" value="<%= currentUser.name %> (<%= currentUser.role %>)" disabled style="opacity: 0.75;">
+                    </div>
+                    <% } %>
                     <div class="form-group">
                         <label for="resume_url">Resume / Portfolio URL</label>
                         <input type="url" id="resume_url" name="resume_url" placeholder="https://example.com/cv.pdf">
@@ -152,6 +172,7 @@
                 </div>
             </form>
         </div>
+        <% } %>
 
         <!-- 2. READ: GET /applications -->
         <div class="card">
@@ -228,12 +249,15 @@
                                     </td>
                                     <td style="white-space: nowrap; font-variant-numeric: tabular-nums;"><%= String(app.applied_at).split('T')[0] %></td>
                                     <td style="text-align: right; white-space: nowrap;">
+                                        <% const canDeleteThisApp = (typeof isAdmin !== 'undefined' && isAdmin) || (typeof currentUser !== 'undefined' && currentUser && Number(app.user_id) === Number(currentUser.id)); %>
                                         <div class="table-actions" style="justify-content: flex-end;">
-                                            <a href="/applications/<%= app.id %>" class="action-pill action-view">Review</a>
-                                            <form action="/applications/<%= app.id %>/delete" method="POST" style="display:inline"
-                                                  onsubmit="return confirm('Are you sure you want to delete this application?')">
-                                                <button type="submit" class="action-pill action-delete">Delete</button>
-                                            </form>
+                                            <a href="/applications/<%= app.id %>" class="action-pill action-view">View</a>
+                                            <% if (canDeleteThisApp) { %>
+                                                <form action="/applications/<%= app.id %>/delete" method="POST" style="display:inline"
+                                                      onsubmit="return confirm('Are you sure you want to delete this application?')">
+                                                    <button type="submit" class="action-pill action-delete">Delete</button>
+                                                </form>
+                                            <% } %>
                                         </div>
                                     </td>
                                 </tr>
@@ -246,6 +270,14 @@
     </main>
 
     <script>
+        function toggleCreateForm(cardId, btn, openLabel, closeLabel) {
+            const el = document.getElementById(cardId);
+            if (!el) return;
+            const isHidden = el.style.display === 'none' || !el.style.display;
+            el.style.display = isHidden ? 'block' : 'none';
+            btn.textContent = isHidden ? closeLabel : openLabel;
+        }
+
         let currentStatus = 'all';
 
         function filterAppStatus(status, btn) {

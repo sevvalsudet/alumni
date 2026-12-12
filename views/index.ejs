@@ -4,23 +4,68 @@
     <%- include('partials/head', { title: 'Alumni Tracking System ' }) %>
     <style>
         body {
-            background-color: rgb(251, 251, 251) !important;
+            background-color: #ffffff !important;
         }
 
-        /* Hero: Apple Museum Scale & Runway Editorial Pacing */
+        /* Hero: Full-Viewport Monochrome Beyazıt Gate (Full Flag + Gate Visible) */
         .hero-section {
+            position: relative;
             text-align: center;
-            padding: 70px 0 38px;
+            width: 100vw;
+            margin-left: calc(50% - 50vw);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 24px 130px;
+            margin-bottom: 0;
+            overflow: hidden;
+            isolation: isolate;
+            background-color: #111113;
         }
 
-        .hero-eyebrow {
-            font-size: 13px;
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url('/images/iu-beyazit-gate.jpg');
+            background-size: cover;
+            background-position: center 80%;
+            transform: scale(1.1) translateX(4.5%);
+            filter: grayscale(100%) contrast(1.15) brightness(0.76);
+            opacity: 0.94;
+            z-index: -2;
+        }
+
+        .hero-section::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(10, 10, 12, 0.38) 0%,
+                rgba(10, 10, 12, 0.28) 52%,
+                rgba(10, 10, 12, 0.44) 100%
+            );
+            z-index: -1;
+        }
+
+        .hero-iu-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 14px 5px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            font-size: 12px;
             font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--ink-muted);
-            margin-bottom: 12px;
-            display: inline-block;
+            letter-spacing: 0.04em;
+            color: #ffffff;
+            margin-bottom: 18px;
         }
 
         .hero-title {
@@ -28,46 +73,72 @@
             font-weight: 700;
             letter-spacing: -0.04em;
             line-height: 1.06;
-            color: var(--ink-pure);
-            margin-bottom: 18px;
+            color: #ffffff;
+            margin-bottom: 16px;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.45);
         }
 
         .hero-desc {
-            font-size: 18.5px;
-            color: var(--ink-secondary);
-            max-width: 720px;
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.92);
+            max-width: 700px;
             margin: 0 auto 30px;
             line-height: 1.55;
             font-weight: 400;
             letter-spacing: -0.015em;
+            text-shadow: 0 1px 14px rgba(0, 0, 0, 0.45);
         }
 
         .hero-buttons {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 16px;
+            gap: 14px;
             flex-wrap: wrap;
-            margin-bottom: 34px;
+            margin-bottom: 4px;
         }
 
-        /* Apple Homepage Promo Twin Tiles (#f5f5f7, minimal edge gap) */
+        .hero-buttons .btn-runway {
+            background: #ffffff;
+            color: #111113;
+            border-color: #ffffff;
+        }
+        .hero-buttons .btn-runway:hover {
+            background: rgba(255, 255, 255, 0.88);
+            color: #111113;
+        }
+
+        .hero-buttons .btn-outline {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-color: rgba(255, 255, 255, 0.38);
+            color: #ffffff;
+        }
+        .hero-buttons .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.28);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Apple Homepage Promo Twin Tiles (#f5f5f7, starts cleanly below full-screen Hero) */
         .apple-promo-grid {
+            position: relative;
+            z-index: 4;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 16px;
-            width: 100%;
-            max-width: 1360px;
-            margin: 0 auto 54px;
-            padding: 0 10px;
+            gap: 12px;
+            width: 100vw;
+            max-width: none;
+            margin: 12px 0 54px calc(50% - 50vw);
+            padding: 0;
             box-sizing: border-box;
         }
 
         .apple-promo-tile {
-            background: rgb(245, 245, 247);
-            border: 1px solid rgba(0, 0, 0, 0.04);
-            border-radius: 28px;
-            box-shadow: 0 2px 14px rgba(0, 0, 0, 0.04);
+            background: #f5f5f7;
+            border: none;
+            border-radius: 10px;
+            box-shadow: none;
             padding: 32px 20px 28px;
             text-align: center;
             display: flex;
@@ -78,13 +149,20 @@
             box-sizing: border-box;
             position: relative;
             overflow: hidden;
-            transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+            opacity: 0;
+            transform: translateY(52px);
+            transition: transform 1.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.35s cubic-bezier(0.16, 1, 0.3, 1);
             cursor: default;
         }
 
-        .apple-promo-tile:hover {
-            transform: scale(1.018);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+        .apple-promo-tile.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .apple-promo-tile.revealed:hover {
+            transform: scale(1.012);
+            box-shadow: none;
         }
 
         .apple-tile-title {
@@ -227,20 +305,21 @@
         .spotlight-card {
             flex: 0 0 320px;
             width: 320px;
-            background: rgb(245, 245, 247);
-            border: 1px solid rgba(0, 0, 0, 0.04);
-            border-radius: 24px;
+            background: #f5f5f7;
+            border: none;
+            border-radius: 28px;
             padding: 26px 22px;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+            box-shadow: none;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            transition: transform 0.25s ease, background 0.2s ease;
         }
 
         .spotlight-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.07);
+            background: #efeff2;
+            box-shadow: none;
         }
 
         .spotlight-top {
@@ -318,8 +397,8 @@
         }
 
         .tile-card {
-            background: rgb(245, 245, 247);
-            border: 1px solid rgba(0, 0, 0, 0.04);
+            background: #f5f5f7;
+            border: none;
             border-radius: 28px;
             padding: 34px 30px;
             text-decoration: none;
@@ -327,8 +406,8 @@
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            box-shadow: 0 2px 14px rgba(0, 0, 0, 0.04);
-            transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.95s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: none;
+            transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), background 0.25s ease, opacity 0.95s cubic-bezier(0.16, 1, 0.3, 1);
             opacity: 0;
             transform: translateY(38px);
         }
@@ -339,8 +418,9 @@
         }
 
         .tile-card:hover {
-            transform: translateY(-4px) scale(1.01);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            transform: translateY(-3px);
+            background: #efeff2;
+            box-shadow: none;
         }
 
         .tile-eyebrow {
@@ -419,11 +499,14 @@
     <main class="container">
         <!-- Hero Section -->
         <section class="hero-section">
-            <span class="hero-eyebrow">Alumni & Career Ecosystem</span>
+            <span class="hero-iu-badge">
+                <img src="/images/iu-logo.png" alt="Istanbul University" style="width: 20px; height: 20px; object-fit: contain; display: block;">
+                <span>Istanbul University &middot; Est. 1453</span>
+            </span>
             <h1 class="hero-title">From Graduation to Career.</h1>
             <p class="hero-desc">
-                Connecting university alumni and students to build lifelong professional relationships, 
-                share verified career opportunities, and empower the next generation of leaders.
+                Connecting Istanbul University alumni and students to build lifelong relationships<br>
+                and share verified career opportunities across the globe.
             </p>
             <div class="hero-buttons">
                 <a href="/jobs" class="btn btn-runway" style="padding: 13px 30px; font-size: 15.5px;">
@@ -591,326 +674,42 @@
 
             <div class="spotlight-marquee-container">
                 <div class="spotlight-track">
-                    <!-- Spotlight Card 1: Sarah Jenkins (Google) -->
-                    <div class="spotlight-card">
-                        <div>
-                            <div class="spotlight-top">
-                                <div class="spotlight-avatar avatar-1">SJ</div>
-                                <div>
-                                    <div class="spotlight-name">Sarah Jenkins</div>
-                                    <div class="spotlight-role">Principal ML Engineer</div>
+                    <%
+                        const spotlightList = (typeof featuredAlumni !== 'undefined' && featuredAlumni && featuredAlumni.length > 0) ? featuredAlumni : [];
+                        const avatarClasses = ['avatar-1', 'avatar-2', 'avatar-3', 'avatar-4', 'avatar-5'];
+                    %>
+                    <% for (let loopPass = 0; loopPass < 2; loopPass++) { %>
+                        <% spotlightList.forEach(function(alum, idx) {
+                            const parts = (alum.name || 'U').trim().split(/\s+/);
+                            const initials = (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+                            const gradShort = alum.graduation_year ? "Class of '" + String(alum.graduation_year).slice(-2) : 'Verified Alumni';
+                        %>
+                        <a href="/users/<%= alum.id %>" class="spotlight-card" style="text-decoration: none; color: inherit; cursor: pointer;">
+                            <div>
+                                <div class="spotlight-top">
+                                    <div class="spotlight-avatar <%= avatarClasses[idx % avatarClasses.length] %>"><%= initials %></div>
+                                    <div>
+                                        <div class="spotlight-name"><%= alum.name %></div>
+                                        <div class="spotlight-role"><%= alum.department || 'Alumni Member' %></div>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="spotlight-meta-badge">
-                                <svg viewBox="0 0 24 24" width="14" height="14" style="flex-shrink:0;">
-                                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
-                                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
-                                    <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.14-1.55.38-2.27V6.58H1.25C.45 8.18 0 10.04 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
-                                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
-                                </svg>
-                                <span>Google &bull; Mountain View, CA</span>
-                            </div>
-                            <p class="spotlight-quote">
-                                "Mentoring current students and opening direct referral tracks for AI roles has been one of the most fulfilling journeys since graduating."
-                            </p>
-                        </div>
-                        <div class="spotlight-action">
-                            <span style="font-size: 12px; color: var(--ink-muted);">Class of '20 &bull; Computer Eng.</span>
-                        </div>
-                    </div>
-
-                    <!-- Spotlight Card 2: Mehmet Tan (Apple) -->
-                    <div class="spotlight-card">
-                        <div>
-                            <div class="spotlight-top">
-                                <div class="spotlight-avatar avatar-2">MT</div>
-                                <div>
-                                    <div class="spotlight-name">Mehmet Tan</div>
-                                    <div class="spotlight-role">Staff Product Designer</div>
+                                <% if (alum.company) { %>
+                                <div class="spotlight-meta-badge">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; opacity: 0.75;"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/></svg>
+                                    <span><%= alum.company %></span>
                                 </div>
+                                <% } %>
+                                <p class="spotlight-quote">
+                                    "<%= alum.bio || ('Verified graduate from ' + (alum.department || 'our university') + ' currently contributing at ' + (alum.company || 'the global tech ecosystem') + '.') %>"
+                                </p>
                             </div>
-                            <div class="spotlight-meta-badge">
-                                <svg viewBox="0 0 170 170" width="13" height="13" fill="#000000" style="flex-shrink:0;">
-                                    <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.7-3.04-7.58-7.7-11.64-13.98-5.74-8.8-10.37-18.73-13.88-28.79-3.52-10.06-5.28-20.08-5.28-30.07 0-11.07 2.6-20.73 7.8-28.98 5.2-8.25 12.05-14.65 20.55-19.2 8.5-4.55 17.65-6.88 27.46-6.98 5.11 0 10.87 1.34 17.27 4.02 6.4 2.68 10.12 4.02 11.16 4.02 1.05 0 5.12-1.45 12.22-4.35 7.1-2.9 13.43-4.14 18.99-3.72 14.07.64 25.13 5.43 33.18 14.38-12.27 7.42-18.3 17.48-18.1 30.19.2 9.87 3.86 18.17 10.99 24.89 7.13 6.72 15.7 10.66 25.71 11.83-2.67 8.16-5.87 16.54-9.61 25.14zM119.22 31.84c0-7.72 2.76-14.84 8.28-21.36 5.53-6.52 12.44-10.48 20.74-11.88.22 1.74.33 3.37.33 4.89 0 7.61-2.83 14.88-8.5 21.8-5.66 6.92-12.7 10.96-21.12 12.12-.22-1.74-.33-3.37-.33-4.89z"/>
-                                </svg>
-                                <span>Apple &bull; Cupertino, CA</span>
+                            <div class="spotlight-action" style="display: flex; justify-content: space-between; align-items: center;">
+                                <span style="font-size: 12px; color: var(--ink-muted);"><%= gradShort %></span>
+                                <span style="font-size: 12.5px; font-weight: 600; color: var(--apple-blue);">View Profile ›</span>
                             </div>
-                            <p class="spotlight-quote">
-                                "The university design critique sessions laid the exact foundation needed to design hardware & software experiences at global scale."
-                            </p>
-                        </div>
-                        <div class="spotlight-action">
-                            <span style="font-size: 12px; color: var(--ink-muted);">Class of '19 &bull; Industrial Design</span>
-                        </div>
-                    </div>
-
-                    <!-- Spotlight Card 3: David Chen (Microsoft) -->
-                    <div class="spotlight-card">
-                        <div>
-                            <div class="spotlight-top">
-                                <div class="spotlight-avatar avatar-3">DC</div>
-                                <div>
-                                    <div class="spotlight-name">David Chen</div>
-                                    <div class="spotlight-role">Lead Cloud Architect</div>
-                                </div>
-                            </div>
-                            <div class="spotlight-meta-badge">
-                                <svg viewBox="0 0 21 21" width="13" height="13" style="flex-shrink:0;">
-                                    <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
-                                    <rect x="11" y="1" width="9" height="9" fill="#7fba00"/>
-                                    <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>
-                                    <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
-                                </svg>
-                                <span>Microsoft &bull; Seattle, WA</span>
-                            </div>
-                            <p class="spotlight-quote">
-                                "Peer connections and collaborative research projects prepared me directly for designing distributed resilient enterprise cloud systems."
-                            </p>
-                        </div>
-                        <div class="spotlight-action">
-                            <span style="font-size: 12px; color: var(--ink-muted);">Class of '18 &bull; Systems Eng.</span>
-                        </div>
-                    </div>
-
-                    <!-- Spotlight Card 4: Elena Rostova (Amazon AWS) -->
-                    <div class="spotlight-card">
-                        <div>
-                            <div class="spotlight-top">
-                                <div class="spotlight-avatar avatar-4">ER</div>
-                                <div>
-                                    <div class="spotlight-name">Elena Rostova</div>
-                                    <div class="spotlight-role">Director of Cloud Infrastructure</div>
-                                </div>
-                            </div>
-                            <div class="spotlight-meta-badge">
-                                <svg viewBox="0 0 24 24" width="14" height="14" style="flex-shrink:0;">
-                                    <path fill="#232F3E" d="M13.9 12.8c-1.9.1-3.7.8-3.7 2.6 0 1.5 1.1 2.3 2.5 2.3 1.9 0 3-1.1 3.5-2.2v1.9h2.3V11c0-2.6-1.8-3.6-4.5-3.6-2.5 0-4.3 1.1-4.7 3.2l2.3.3c.3-1.1 1.2-1.6 2.4-1.6 1.4 0 2.2.6 2.2 1.9v.4c-.6-.4-1.4-.6-2.4-.4zm1.2 2.4c-.4.8-1.2 1.4-2.1 1.4-.8 0-1.4-.4-1.4-1.2 0-1 1-1.4 2.3-1.5.5 0 .9.1 1.2.2v1.1z"/>
-                                    <path fill="#FF9900" d="M21.7 18.2C17.3 21.4 11.2 22 5.8 19.3c-.8-.4-.1-1.3.7-1 5 2.4 10.7 1.8 14.7-1 .6-.4 1.1.4.5.9z"/>
-                                    <path fill="#FF9900" d="M22.8 16.8c-.3-.4-1.9-.3-2.9-.2-.3 0-.3-.3 0-.5 1.7-1.1 4.5-.8 4.8-.4.3.4-.4 3.2-2 4.4-.3.2-.5.1-.4-.2.4-.8.8-2.7.5-3.1z"/>
-                                </svg>
-                                <span>Amazon AWS &bull; Dublin, IE</span>
-                            </div>
-                            <p class="spotlight-quote">
-                                "From campus hackathons to architecting multi-region systems at AWS, peer connections from this network made all the difference."
-                            </p>
-                        </div>
-                        <div class="spotlight-action">
-                            <span style="font-size: 12px; color: var(--ink-muted);">Class of '21 &bull; Electrical Eng.</span>
-                        </div>
-                    </div>
-
-                    <!-- Spotlight Card 5: Can Arslan (Trendyol) -->
-                    <div class="spotlight-card">
-                        <div>
-                            <div class="spotlight-top">
-                                <div class="spotlight-avatar avatar-5">CA</div>
-                                <div>
-                                    <div class="spotlight-name">Can Arslan</div>
-                                    <div class="spotlight-role">Staff Backend Engineer</div>
-                                </div>
-                            </div>
-                            <div class="spotlight-meta-badge">
-                                <svg viewBox="0 0 24 24" width="14" height="14" style="flex-shrink:0;">
-                                    <rect width="24" height="24" rx="5" fill="#F27A1A"/>
-                                    <path fill="#ffffff" d="M7 8h10v2.5h-3.6v7.5h-2.8v-7.5H7V8z"/>
-                                </svg>
-                                <span>Trendyol &bull; Istanbul, TR</span>
-                            </div>
-                            <p class="spotlight-quote">
-                                "We actively scout our backend interns and junior engineers directly through our alumni portal every recruitment cycle."
-                            </p>
-                        </div>
-                        <div class="spotlight-action">
-                            <span style="font-size: 12px; color: var(--ink-muted);">Class of '19 &bull; Software Eng.</span>
-                        </div>
-                    </div>
-
-                    <!-- Spotlight Card 6: Marcus Vance (Stripe) -->
-                    <div class="spotlight-card">
-                        <div>
-                            <div class="spotlight-top">
-                                <div class="spotlight-avatar avatar-1">MV</div>
-                                <div>
-                                    <div class="spotlight-name">Marcus Vance</div>
-                                    <div class="spotlight-role">VP of Global Payments</div>
-                                </div>
-                            </div>
-                            <div class="spotlight-meta-badge">
-                                <svg viewBox="0 0 24 24" width="14" height="14" style="flex-shrink:0;">
-                                    <rect width="24" height="24" rx="5" fill="#635BFF"/>
-                                    <path fill="#ffffff" d="M13.9 10.8c0-.7-.6-1.1-1.6-1.1-1.2 0-2.3.4-3.1.8l-.5-2.5c1.1-.5 2.5-.8 3.9-.8 3.5 0 5.4 1.6 5.4 4.5 0 4.1-5.7 3.5-5.7 5.3 0 .8.7 1.2 1.8 1.2 1.4 0 2.7-.5 3.5-1l.5 2.5c-1.1.6-2.7 1-4.3 1-3.7 0-5.7-1.8-5.7-4.5 0-4.3 5.8-3.6 5.8-5.4z"/>
-                                </svg>
-                                <span>Stripe &bull; London, UK</span>
-                            </div>
-                            <p class="spotlight-quote">
-                                "A connected alumni platform creates serendipitous partnerships for startup founders and operators navigating global expansion."
-                            </p>
-                        </div>
-                        <div class="spotlight-action">
-                            <span style="font-size: 12px; color: var(--ink-muted);">Class of '17 &bull; Economics</span>
-                        </div>
-                    </div>
-
-                    <!-- DUPLICATE SET FOR SEAMLESS INFINITE LOOP -->
-                    <!-- Duplicate Card 1 -->
-                    <div class="spotlight-card">
-                        <div>
-                            <div class="spotlight-top">
-                                <div class="spotlight-avatar avatar-1">SJ</div>
-                                <div>
-                                    <div class="spotlight-name">Sarah Jenkins</div>
-                                    <div class="spotlight-role">Principal ML Engineer</div>
-                                </div>
-                            </div>
-                            <div class="spotlight-meta-badge">
-                                <svg viewBox="0 0 24 24" width="14" height="14" style="flex-shrink:0;">
-                                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
-                                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
-                                    <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.14-1.55.38-2.27V6.58H1.25C.45 8.18 0 10.04 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
-                                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
-                                </svg>
-                                <span>Google &bull; Mountain View, CA</span>
-                            </div>
-                            <p class="spotlight-quote">
-                                "Mentoring current students and opening direct referral tracks for AI roles has been one of the most fulfilling journeys since graduating."
-                            </p>
-                        </div>
-                        <div class="spotlight-action">
-                            <span style="font-size: 12px; color: var(--ink-muted);">Class of '20 &bull; Computer Eng.</span>
-                        </div>
-                    </div>
-
-                    <!-- Duplicate Card 2 -->
-                    <div class="spotlight-card">
-                        <div>
-                            <div class="spotlight-top">
-                                <div class="spotlight-avatar avatar-2">MT</div>
-                                <div>
-                                    <div class="spotlight-name">Mehmet Tan</div>
-                                    <div class="spotlight-role">Staff Product Designer</div>
-                                </div>
-                            </div>
-                            <div class="spotlight-meta-badge">
-                                <svg viewBox="0 0 170 170" width="13" height="13" fill="#000000" style="flex-shrink:0;">
-                                    <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.7-3.04-7.58-7.7-11.64-13.98-5.74-8.8-10.37-18.73-13.88-28.79-3.52-10.06-5.28-20.08-5.28-30.07 0-11.07 2.6-20.73 7.8-28.98 5.2-8.25 12.05-14.65 20.55-19.2 8.5-4.55 17.65-6.88 27.46-6.98 5.11 0 10.87 1.34 17.27 4.02 6.4 2.68 10.12 4.02 11.16 4.02 1.05 0 5.12-1.45 12.22-4.35 7.1-2.9 13.43-4.14 18.99-3.72 14.07.64 25.13 5.43 33.18 14.38-12.27 7.42-18.3 17.48-18.1 30.19.2 9.87 3.86 18.17 10.99 24.89 7.13 6.72 15.7 10.66 25.71 11.83-2.67 8.16-5.87 16.54-9.61 25.14zM119.22 31.84c0-7.72 2.76-14.84 8.28-21.36 5.53-6.52 12.44-10.48 20.74-11.88.22 1.74.33 3.37.33 4.89 0 7.61-2.83 14.88-8.5 21.8-5.66 6.92-12.7 10.96-21.12 12.12-.22-1.74-.33-3.37-.33-4.89z"/>
-                                </svg>
-                                <span>Apple &bull; Cupertino, CA</span>
-                            </div>
-                            <p class="spotlight-quote">
-                                "The university design critique sessions laid the exact foundation needed to design hardware & software experiences at global scale."
-                            </p>
-                        </div>
-                        <div class="spotlight-action">
-                            <span style="font-size: 12px; color: var(--ink-muted);">Class of '19 &bull; Industrial Design</span>
-                        </div>
-                    </div>
-
-                    <!-- Duplicate Card 3 -->
-                    <div class="spotlight-card">
-                        <div>
-                            <div class="spotlight-top">
-                                <div class="spotlight-avatar avatar-3">DC</div>
-                                <div>
-                                    <div class="spotlight-name">David Chen</div>
-                                    <div class="spotlight-role">Lead Cloud Architect</div>
-                                </div>
-                            </div>
-                            <div class="spotlight-meta-badge">
-                                <svg viewBox="0 0 21 21" width="13" height="13" style="flex-shrink:0;">
-                                    <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
-                                    <rect x="11" y="1" width="9" height="9" fill="#7fba00"/>
-                                    <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>
-                                    <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
-                                </svg>
-                                <span>Microsoft &bull; Seattle, WA</span>
-                            </div>
-                            <p class="spotlight-quote">
-                                "Peer connections and collaborative research projects prepared me directly for designing distributed resilient enterprise cloud systems."
-                            </p>
-                        </div>
-                        <div class="spotlight-action">
-                            <span style="font-size: 12px; color: var(--ink-muted);">Class of '18 &bull; Systems Eng.</span>
-                        </div>
-                    </div>
-
-                    <!-- Duplicate Card 4 -->
-                    <div class="spotlight-card">
-                        <div>
-                            <div class="spotlight-top">
-                                <div class="spotlight-avatar avatar-4">ER</div>
-                                <div>
-                                    <div class="spotlight-name">Elena Rostova</div>
-                                    <div class="spotlight-role">Director of Cloud Infrastructure</div>
-                                </div>
-                            </div>
-                            <div class="spotlight-meta-badge">
-                                <svg viewBox="0 0 24 24" width="14" height="14" style="flex-shrink:0;">
-                                    <path fill="#232F3E" d="M13.9 12.8c-1.9.1-3.7.8-3.7 2.6 0 1.5 1.1 2.3 2.5 2.3 1.9 0 3-1.1 3.5-2.2v1.9h2.3V11c0-2.6-1.8-3.6-4.5-3.6-2.5 0-4.3 1.1-4.7 3.2l2.3.3c.3-1.1 1.2-1.6 2.4-1.6 1.4 0 2.2.6 2.2 1.9v.4c-.6-.4-1.4-.6-2.4-.4zm1.2 2.4c-.4.8-1.2 1.4-2.1 1.4-.8 0-1.4-.4-1.4-1.2 0-1 1-1.4 2.3-1.5.5 0 .9.1 1.2.2v1.1z"/>
-                                    <path fill="#FF9900" d="M21.7 18.2C17.3 21.4 11.2 22 5.8 19.3c-.8-.4-.1-1.3.7-1 5 2.4 10.7 1.8 14.7-1 .6-.4 1.1.4.5.9z"/>
-                                    <path fill="#FF9900" d="M22.8 16.8c-.3-.4-1.9-.3-2.9-.2-.3 0-.3-.3 0-.5 1.7-1.1 4.5-.8 4.8-.4.3.4-.4 3.2-2 4.4-.3.2-.5.1-.4-.2.4-.8.8-2.7.5-3.1z"/>
-                                </svg>
-                                <span>Amazon AWS &bull; Dublin, IE</span>
-                            </div>
-                            <p class="spotlight-quote">
-                                "From campus hackathons to architecting multi-region systems at AWS, peer connections from this network made all the difference."
-                            </p>
-                        </div>
-                        <div class="spotlight-action">
-                            <span style="font-size: 12px; color: var(--ink-muted);">Class of '21 &bull; Electrical Eng.</span>
-                        </div>
-                    </div>
-
-                    <!-- Duplicate Card 5 -->
-                    <div class="spotlight-card">
-                        <div>
-                            <div class="spotlight-top">
-                                <div class="spotlight-avatar avatar-5">CA</div>
-                                <div>
-                                    <div class="spotlight-name">Can Arslan</div>
-                                    <div class="spotlight-role">Staff Backend Engineer</div>
-                                </div>
-                            </div>
-                            <div class="spotlight-meta-badge">
-                                <svg viewBox="0 0 24 24" width="14" height="14" style="flex-shrink:0;">
-                                    <rect width="24" height="24" rx="5" fill="#F27A1A"/>
-                                    <path fill="#ffffff" d="M7 8h10v2.5h-3.6v7.5h-2.8v-7.5H7V8z"/>
-                                </svg>
-                                <span>Trendyol &bull; Istanbul, TR</span>
-                            </div>
-                            <p class="spotlight-quote">
-                                "We actively scout our backend interns and junior engineers directly through our alumni portal every recruitment cycle."
-                            </p>
-                        </div>
-                        <div class="spotlight-action">
-                            <span style="font-size: 12px; color: var(--ink-muted);">Class of '19 &bull; Software Eng.</span>
-                        </div>
-                    </div>
-
-                    <!-- Duplicate Card 6 -->
-                    <div class="spotlight-card">
-                        <div>
-                            <div class="spotlight-top">
-                                <div class="spotlight-avatar avatar-1">MV</div>
-                                <div>
-                                    <div class="spotlight-name">Marcus Vance</div>
-                                    <div class="spotlight-role">VP of Global Payments</div>
-                                </div>
-                            </div>
-                            <div class="spotlight-meta-badge">
-                                <svg viewBox="0 0 24 24" width="14" height="14" style="flex-shrink:0;">
-                                    <rect width="24" height="24" rx="5" fill="#635BFF"/>
-                                    <path fill="#ffffff" d="M13.9 10.8c0-.7-.6-1.1-1.6-1.1-1.2 0-2.3.4-3.1.8l-.5-2.5c1.1-.5 2.5-.8 3.9-.8 3.5 0 5.4 1.6 5.4 4.5 0 4.1-5.7 3.5-5.7 5.3 0 .8.7 1.2 1.8 1.2 1.4 0 2.7-.5 3.5-1l.5 2.5c-1.1.6-2.7 1-4.3 1-3.7 0-5.7-1.8-5.7-4.5 0-4.3 5.8-3.6 5.8-5.4z"/>
-                                </svg>
-                                <span>Stripe &bull; London, UK</span>
-                            </div>
-                            <p class="spotlight-quote">
-                                "A connected alumni platform creates serendipitous partnerships for startup founders and operators navigating global expansion."
-                            </p>
-                        </div>
-                        <div class="spotlight-action">
-                            <span style="font-size: 12px; color: var(--ink-muted);">Class of '17 &bull; Economics</span>
-                        </div>
-                    </div>
+                        </a>
+                        <% }); %>
+                    <% } %>
                 </div>
             </div>
         </section>
@@ -934,7 +733,7 @@
                     </p>
                 </div>
                 <div>
-                    <span class="link-chevron">Manage Profiles ›</span>
+                    <span class="link-chevron"><%= (typeof isAdmin !== 'undefined' && isAdmin) ? 'Manage Profiles ›' : 'Browse Directory ›' %></span>
                 </div>
             </a>
 
@@ -962,7 +761,7 @@
                     </p>
                 </div>
                 <div>
-                    <span class="link-chevron">Review Applications ›</span>
+                    <span class="link-chevron"><%= (typeof isAdmin !== 'undefined' && isAdmin) || (typeof isAlumni !== 'undefined' && isAlumni) ? 'Review Applications ›' : (typeof currentUser !== 'undefined' && currentUser ? 'My Applications ›' : 'Sign In to Track ›') %></span>
                 </div>
             </a>
 
@@ -980,7 +779,8 @@
                 </div>
             </a>
 
-            <!-- REST API Tile (Wide) -->
+            <!-- REST API Tile (Wide — Admin Only) -->
+            <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
             <a href="/api/swagger" target="_blank" class="tile-card tile-wide">
                 <div>
                     <span class="tile-eyebrow" style="color: var(--mod-api-fg);">05 &bull; REST API v1</span>
@@ -993,24 +793,37 @@
                     <span class="link-chevron">Launch API Console ›</span>
                 </div>
             </a>
+            <% } %>
         </div>
 
         <!-- Apple Dark Feature Showcase Tile -->
         <div class="apple-dark-tile">
             <div>
-                <h3 class="dark-tile-title">Built for High Reliability &amp; Scale</h3>
+                <h3 class="dark-tile-title">
+                    <%= (typeof currentUser !== 'undefined' && currentUser) ? 'Grow Together with Your Alumni Network' : 'Ready to Connect with Your Alumni Network?' %>
+                </h3>
                 <p class="dark-tile-desc">
-                    Enterprise-grade architecture featuring automated request logging, 
-                    fault-tolerant failover safeguards, and dedicated audit logging for 24/7 uptime.
+                    Discover verified career opportunities, connect with mentors across global tech leaders, and stay in sync with university events.
                 </p>
             </div>
-            <div style="display: flex; gap: 12px; flex-shrink: 0;">
-                <a href="/api/health" target="_blank" class="btn" style="background: rgba(255, 255, 255, 0.15); color: white; border: 1px solid rgba(255, 255, 255, 0.2);">
-                    Health Check
-                </a>
-                <a href="/about" class="btn" style="background: white; color: black;">
+            <div style="display: flex; gap: 12px; flex-shrink: 0; flex-wrap: wrap;">
+                <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+                    <a href="/jobs" class="btn" style="background: white; color: black;">
+                        Explore Jobs
+                    </a>
+                <% } else { %>
+                    <a href="/register" class="btn" style="background: white; color: black;">
+                        Create Account
+                    </a>
+                <% } %>
+                <a href="/about" class="btn" style="background: rgba(255, 255, 255, 0.15); color: white; border: 1px solid rgba(255, 255, 255, 0.2);">
                     About Us
                 </a>
+                <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
+                    <a href="/api/health" target="_blank" class="btn" style="background: rgba(255, 255, 255, 0.1); color: rgba(255,255,255,0.85); border: 1px solid rgba(255, 255, 255, 0.18);">
+                        Health Check
+                    </a>
+                <% } %>
             </div>
         </div>
     </main>
@@ -1086,6 +899,35 @@
         container.addEventListener('mouseleave', function() {
             isAutoScrolling = true;
         });
+    })();
+
+    // Apple-style Sequential Scroll Reveal for Promo Twin Tiles (after Hero)
+    (function() {
+        const promoTiles = document.querySelectorAll('.apple-promo-tile');
+        if (!promoTiles.length) return;
+
+        if ('IntersectionObserver' in window) {
+            const promoObserver = new IntersectionObserver((entries, obs) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        const tile = entry.target;
+                        const index = Array.from(promoTiles).indexOf(tile);
+                        setTimeout(() => {
+                            tile.classList.add('revealed');
+                        }, index * 260);
+                        obs.unobserve(tile);
+                    }
+                });
+            }, {
+                root: null,
+                threshold: 0.12,
+                rootMargin: '0px 0px -30px 0px'
+            });
+
+            promoTiles.forEach(tile => promoObserver.observe(tile));
+        } else {
+            promoTiles.forEach(tile => tile.classList.add('revealed'));
+        }
     })();
 
     // Apple-style Sequential (1, 2, 3, 4, 5) Slower Scroll Reveal for Directory tiles

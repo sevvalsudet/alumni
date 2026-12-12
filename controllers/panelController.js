@@ -19,6 +19,18 @@ const panelController = {
                 AnnouncementModel.findAll()
             ]);
 
+            // Onay bekleyenleri tabloda en üste sırala
+            const sortedJobs = [...jobs].sort((a, b) => {
+                const aPend = a.approval_status === 'Pending' ? 0 : 1;
+                const bPend = b.approval_status === 'Pending' ? 0 : 1;
+                return aPend - bPend;
+            });
+            const sortedAnnouncements = [...announcements].sort((a, b) => {
+                const aPend = a.approval_status === 'Pending' ? 0 : 1;
+                const bPend = b.approval_status === 'Pending' ? 0 : 1;
+                return aPend - bPend;
+            });
+
             // Sistem İstatistikleri (Domain Analytics)
             const metrics = {
                 totalUsers: users.length,
@@ -27,12 +39,14 @@ const panelController = {
                 adminsCount: users.filter(u => u.role === 'Admin').length,
                 totalJobs: jobs.length,
                 activeJobsCount: jobs.filter(j => j.is_active).length,
+                pendingJobsCount: jobs.filter(j => j.approval_status === 'Pending').length,
                 totalApplications: applications.length,
                 submittedApps: applications.filter(a => a.status === 'Submitted' || a.status === 'Pending').length,
                 reviewApps: applications.filter(a => a.status === 'Reviewed' || a.status === 'In Review').length,
                 interviewApps: applications.filter(a => a.status === 'Interviewing' || a.status === 'Interview').length,
                 acceptedApps: applications.filter(a => a.status === 'Accepted').length,
-                totalAnnouncements: announcements.length
+                totalAnnouncements: announcements.length,
+                pendingAnnouncementsCount: announcements.filter(a => a.approval_status === 'Pending').length
             };
 
             // Flash bildirim mesajları
@@ -40,10 +54,14 @@ const panelController = {
                 role_updated: 'User role successfully updated in RBAC registry.',
                 user_deleted: 'User record removed from platform.',
                 job_toggled: 'Job posting publication status toggled.',
+                job_approved: 'Job posting approved, published, and owner notified via email.',
+                job_rejected: 'Job posting rejected, removed, and owner notified via email.',
                 job_deleted: 'Job posting listing deleted successfully.',
                 app_status_updated: 'Application recruitment stage updated.',
                 app_deleted: 'Application record removed from pipeline.',
                 announcement_created: 'Official institutional announcement published.',
+                announcement_approved: 'Announcement approved, published, and author notified via email.',
+                announcement_rejected: 'Announcement rejected, removed, and author notified via email.',
                 announcement_deleted: 'Announcement removed from newsroom.'
             };
 
@@ -54,9 +72,9 @@ const panelController = {
                 active: 'panel',
                 metrics,
                 users,
-                jobs,
+                jobs: sortedJobs,
                 applications,
-                announcements,
+                announcements: sortedAnnouncements,
                 alertMessage,
                 tab: req.query.tab || 'overview'
             });
@@ -139,6 +157,46 @@ const panelController = {
         }
     },
 
+    // ✅ [POST /panel/jobs/:id/approve] Onay Bekleyen İlanı Onayla & Mail Gönder
+    approveJob: async (req, res) => {
+        try {
+            const job = await JobPostingModel.findById(req.params.id);
+            if (!job) return res.redirect('/panel?tab=jobs#jobs');
+            await JobPostingModel.patch(req.params.id, { approval_status: 'Approved', is_active: true });
+
+            UserModel.findById(job.posted_by)
+                .then(user => mailService.sendSubmissionApprovalEmail({
+                    user, itemType: 'Job Posting', title: job.title, status: 'Approved'
+                }))
+                .catch(err => console.error('Job approval email error:', err.message));
+
+            res.redirect('/panel?msg=job_approved&tab=jobs#jobs');
+        } catch (err) {
+            console.error('Error approving job:', err);
+            res.status(500).send('Failed to approve job');
+        }
+    },
+
+    // ❌ [POST /panel/jobs/:id/reject] Onay Bekleyen İlanı Reddet, Sil & Mail Gönder
+    rejectJob: async (req, res) => {
+        try {
+            const job = await JobPostingModel.findById(req.params.id);
+            if (!job) return res.redirect('/panel?tab=jobs#jobs');
+            await JobPostingModel.delete(req.params.id);
+
+            UserModel.findById(job.posted_by)
+                .then(user => mailService.sendSubmissionApprovalEmail({
+                    user, itemType: 'Job Posting', title: job.title, status: 'Rejected'
+                }))
+                .catch(err => console.error('Job rejection email error:', err.message));
+
+            res.redirect('/panel?msg=job_rejected&tab=jobs#jobs');
+        } catch (err) {
+            console.error('Error rejecting job:', err);
+            res.status(500).send('Failed to reject job');
+        }
+    },
+
     // 🗑️ [POST /panel/jobs/:id/delete] İlanı Sil
     deleteJob: async (req, res) => {
         try {
@@ -206,6 +264,46 @@ const panelController = {
         } catch (err) {
             console.error('Error creating announcement from panel:', err);
             res.status(500).send('Failed to publish announcement');
+        }
+    },
+
+    // ✅ [POST /panel/announcements/:id/approve] Onay Bekleyen Duyuruyu Onayla & Mail Gönder
+    approveAnnouncement: async (req, res) => {
+        try {
+            const ann = await AnnouncementModel.findById(req.params.id);
+            if (!ann) return res.redirect('/panel?tab=announcements#announcements');
+            await AnnouncementModel.patch(req.params.id, { approval_status: 'Approved' });
+
+            UserModel.findById(ann.author_id)
+                .then(user => mailService.sendSubmissionApprovalEmail({
+                    user, itemType: 'Announcement', title: ann.title, status: 'Approved'
+                }))
+                .catch(err => console.error('Announcement approval email error:', err.message));
+
+            res.redirect('/panel?msg=announcement_approved&tab=announcements#announcements');
+        } catch (err) {
+            console.error('Error approving announcement:', err);
+            res.status(500).send('Failed to approve announcement');
+        }
+    },
+
+    // ❌ [POST /panel/announcements/:id/reject] Onay Bekleyen Duyuruyu Reddet, Sil & Mail Gönder
+    rejectAnnouncement: async (req, res) => {
+        try {
+            const ann = await AnnouncementModel.findById(req.params.id);
+            if (!ann) return res.redirect('/panel?tab=announcements#announcements');
+            await AnnouncementModel.delete(req.params.id);
+
+            UserModel.findById(ann.author_id)
+                .then(user => mailService.sendSubmissionApprovalEmail({
+                    user, itemType: 'Announcement', title: ann.title, status: 'Rejected'
+                }))
+                .catch(err => console.error('Announcement rejection email error:', err.message));
+
+            res.redirect('/panel?msg=announcement_rejected&tab=announcements#announcements');
+        } catch (err) {
+            console.error('Error rejecting announcement:', err);
+            res.status(500).send('Failed to reject announcement');
         }
     },
 

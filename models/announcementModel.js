@@ -8,12 +8,13 @@ const fs = require('fs');
 const path = require('path');
 const announcementFactory = require('../factories/announcementFactory');
 
+const SEED_PATH = path.join(__dirname, '..', 'data', 'seedData.json');
+
 // In-memory fallback veri kümesi (seedData.json veya Factory üzerinden 10 zengin duyuru yükler)
 function loadFallbackAnnouncements() {
-    const seedPath = path.join(__dirname, '..', 'data', 'seedData.json');
-    if (fs.existsSync(seedPath)) {
+    if (fs.existsSync(SEED_PATH)) {
         try {
-            const data = JSON.parse(fs.readFileSync(seedPath, 'utf8'));
+            const data = JSON.parse(fs.readFileSync(SEED_PATH, 'utf8'));
             if (data.announcements && data.announcements.length > 0) {
                 return data.announcements;
             }
@@ -21,6 +22,19 @@ function loadFallbackAnnouncements() {
     }
     announcementFactory.resetId(1);
     return announcementFactory.createMany(10, { author_id: 1, author: 'Admin' });
+}
+
+function persistFallbackAnnouncements() {
+    try {
+        let data = {};
+        if (fs.existsSync(SEED_PATH)) {
+            data = JSON.parse(fs.readFileSync(SEED_PATH, 'utf8'));
+        }
+        data.announcements = fallbackAnnouncements;
+        fs.writeFileSync(SEED_PATH, JSON.stringify(data, null, 2), 'utf8');
+    } catch (e) {
+        console.error('Failed to persist fallback announcements:', e.message);
+    }
 }
 
 let fallbackAnnouncements = loadFallbackAnnouncements();
@@ -89,9 +103,11 @@ const AnnouncementModel = {
                 author: data.author || "Admin",
                 date,
                 category,
-                priority
+                priority,
+                approval_status: data.approval_status || 'Approved'
             };
             fallbackAnnouncements.push(newAnnouncement);
+            persistFallbackAnnouncements();
             return newAnnouncement;
         }
     },
@@ -121,6 +137,7 @@ const AnnouncementModel = {
                 category,
                 priority
             };
+            persistFallbackAnnouncements();
             return fallbackAnnouncements[index];
         }
     },
@@ -141,6 +158,7 @@ const AnnouncementModel = {
             const announcement = fallbackAnnouncements.find(a => a.id === Number(id));
             if (!announcement) return null;
             Object.assign(announcement, data);
+            persistFallbackAnnouncements();
             return announcement;
         }
     },
@@ -155,7 +173,9 @@ const AnnouncementModel = {
         } catch (err) {
             const index = fallbackAnnouncements.findIndex(a => a.id === Number(id));
             if (index === -1) return null;
-            return fallbackAnnouncements.splice(index, 1)[0];
+            const deleted = fallbackAnnouncements.splice(index, 1)[0];
+            persistFallbackAnnouncements();
+            return deleted;
         }
     },
 

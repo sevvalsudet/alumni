@@ -16,6 +16,7 @@ const PORT = process.env.PORT || 3000;
 // 🎓 MVC Mimarisi - View Katmanı (EJS View Engine) Ayarları
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
+app.use(express.static(path.join(__dirname, 'public')));
 
 // Gelen JSON ve HTML Form verilerini (body) okuyabilmek için middleware'ler
 app.use(express.json());
@@ -73,9 +74,18 @@ app.get('/sum/:number1/:number2', (req, res) => {
     res.send(`Sonuç: ${result}`);
 });
 
-// ⑤ GET / -> Ana Sayfa (Main Dashboard)
-app.get('/', (req, res) => {
-    res.render('index');
+// ⑤ GET / -> Ana Sayfa (Main Dashboard — gerçek Alumni liderleriyle)
+app.get('/', async (req, res) => {
+    try {
+        const allUsers = await require('./models/userModel').findAll();
+        const alumniUsers = allUsers.filter(u => u.role === 'Alumni');
+        const featured = alumniUsers.filter(u => u.featured);
+        const others = alumniUsers.filter(u => !u.featured && u.company);
+        const featuredAlumni = [...featured, ...others].slice(0, 8);
+        res.render('index', { featuredAlumni });
+    } catch (err) {
+        res.render('index', { featuredAlumni: [] });
+    }
 });
 
 // ⑥ GET /about -> Hakkımızda Sayfası (About View)
@@ -134,10 +144,11 @@ app.post('/api/mail/test', requireAuth, requireAdmin, async (req, res) => {
     return res.json({ success: true, to, ...result });
 });
 
-// 🤖 [OUTSERVICE: GEMINI AI] İlan–Profil Uyum Analizi & Mülakat Hazırlık Soruları
+// 🤖 [OUTSERVICE: GEMINI AI] İlan–Profil Uyum Analizi, Mülakat Soruları, Sohbet ve Mesaj Taslakları
 const geminiService = require('./services/geminiService');
 const JobPostingModel = require('./models/jobPostingModel');
 const UserModel = require('./models/userModel');
+const AnnouncementModel = require('./models/announcementModel');
 
 app.post('/api/jobs/:id/ai-match', requireAuth, async (req, res) => {
     try {
@@ -169,23 +180,114 @@ app.post('/api/jobs/:id/ai-interview', async (req, res) => {
     }
 });
 
+app.post('/api/jobs/:id/ai-cover-letter', requireAuth, async (req, res) => {
+    try {
+        const [job, user] = await Promise.all([
+            JobPostingModel.findById(req.params.id),
+            UserModel.findById(req.user.id)
+        ]);
+        if (!job) return res.status(404).json({ success: false, error: 'Job posting not found.' });
+        if (!user) return res.status(404).json({ success: false, error: 'User profile not found.' });
+
+        const tone = (req.body && req.body.tone) ? String(req.body.tone) : 'professional';
+        const draft = await geminiService.generateCoverLetter({ user, job, tone });
+        return res.json({ success: true, ...draft });
+    } catch (err) {
+        console.error('🤖 [GeminiService] ai-cover-letter error:', err.message);
+        return res.status(502).json({ success: false, error: err.message });
+    }
+});
+
+app.post('/api/users/:id/ai-outreach', async (req, res) => {
+    try {
+        const [targetUser, sender] = await Promise.all([
+            UserModel.findById(req.params.id),
+            req.user ? UserModel.findById(req.user.id) : Promise.resolve(null)
+        ]);
+        if (!targetUser) return res.status(404).json({ success: false, error: 'Member profile not found.' });
+
+        const draft = await geminiService.generateNetworkingMessage({ sender, targetUser });
+        return res.json({ success: true, ...draft });
+    } catch (err) {
+        console.error('🤖 [GeminiService] ai-outreach error:', err.message);
+        return res.status(502).json({ success: false, error: err.message });
+    }
+});
+
+app.post('/api/announcements/:id/ai-summary', async (req, res) => {
+    try {
+        const announcement = await AnnouncementModel.findById(req.params.id);
+        if (!announcement) return res.status(404).json({ success: false, error: 'Announcement not found.' });
+
+        const summary = await geminiService.summarizeAnnouncement({ announcement });
+        return res.json({ success: true, summary });
+    } catch (err) {
+        console.error('🤖 [GeminiService] ai-summary error:', err.message);
+        return res.status(502).json({ success: false, error: err.message });
+    }
+});
+
+app.post('/api/ai/announcement-draft', requireAuth, requireAdmin, async (req, res) => {
+    try {
+        const topic = (req.body && req.body.topic || '').trim();
+        const category = (req.body && req.body.category || 'General').trim();
+        if (!topic) return res.status(400).json({ success: false, error: 'Please enter a topic for the announcement.' });
+
+        const draft = await geminiService.draftAdminAnnouncement({ topic, category });
+        return res.json({ success: true, draft });
+    } catch (err) {
+        console.error('🤖 [GeminiService] ai-announcement-draft error:', err.message);
+        return res.status(502).json({ success: false, error: err.message });
+    }
+});
+
 app.post('/api/ai/ask', async (req, res) => {
     try {
         const question = (req.body && req.body.question || '').trim();
+        const history = Array.isArray(req.body && req.body.history) ? req.body.history.slice(-6) : [];
         if (!question) {
             return res.status(400).json({ success: false, error: 'Please enter a question.' });
         }
-        const [jobs, user] = await Promise.all([
+        const [allJobs, allUsers, allAnnouncements, user] = await Promise.all([
             JobPostingModel.findAll(),
+            UserModel.findAll(),
+            AnnouncementModel.findAll(),
             req.user ? UserModel.findById(req.user.id) : Promise.resolve(null)
         ]);
-        const reply = await geminiService.askCareerAssistant({ question, user, jobs });
+        const approvedJobs = (allJobs || []).filter(j => (!j.approval_status || j.approval_status === 'Approved') && j.is_active !== false);
+        const approvedAnnouncements = (allAnnouncements || []).filter(a => !a.approval_status || a.approval_status === 'Approved');
+
+        const reply = await geminiService.askCareerAssistant({
+            question,
+            history,
+            user,
+            jobs: approvedJobs,
+            members: allUsers || [],
+            announcements: approvedAnnouncements
+        });
+
         const recommendedJobs = (reply.recommendedJobIds || [])
-            .map(id => jobs.find(j => j.id === Number(id)))
+            .map(id => approvedJobs.find(j => j.id === Number(id)))
             .filter(Boolean)
             .map(j => ({ id: j.id, title: j.title, company: j.company }));
 
-        return res.json({ success: true, answer: reply.answer, recommendedJobs });
+        const recommendedUsers = (reply.recommendedUserIds || [])
+            .map(id => (allUsers || []).find(u => u.id === Number(id)))
+            .filter(Boolean)
+            .map(u => ({ id: u.id, name: u.name, company: u.company || '', role: u.role }));
+
+        const recommendedAnnouncements = (reply.recommendedAnnouncementIds || [])
+            .map(id => approvedAnnouncements.find(a => a.id === Number(id)))
+            .filter(Boolean)
+            .map(a => ({ id: a.id, title: a.title }));
+
+        return res.json({
+            success: true,
+            answer: reply.answer,
+            recommendedJobs,
+            recommendedUsers,
+            recommendedAnnouncements
+        });
     } catch (err) {
         console.error('🤖 [GeminiService] ai-ask error:', err.message);
         return res.status(502).json({ success: false, error: err.message });
@@ -198,10 +300,14 @@ app.get('/panel', requireAuth, requireAdmin, panelController.showPanel);
 app.post('/panel/users/:id/role', requireAuth, requireAdmin, panelController.updateUserRole);
 app.post('/panel/users/:id/delete', requireAuth, requireAdmin, panelController.deleteUser);
 app.post('/panel/jobs/:id/toggle', requireAuth, requireAdmin, panelController.toggleJobStatus);
+app.post('/panel/jobs/:id/approve', requireAuth, requireAdmin, panelController.approveJob);
+app.post('/panel/jobs/:id/reject', requireAuth, requireAdmin, panelController.rejectJob);
 app.post('/panel/jobs/:id/delete', requireAuth, requireAdmin, panelController.deleteJob);
 app.post('/panel/applications/:id/status', requireAuth, requireAdmin, panelController.updateApplicationStatus);
 app.post('/panel/applications/:id/delete', requireAuth, requireAdmin, panelController.deleteApplication);
 app.post('/panel/announcements', requireAuth, requireAdmin, panelController.createAnnouncement);
+app.post('/panel/announcements/:id/approve', requireAuth, requireAdmin, panelController.approveAnnouncement);
+app.post('/panel/announcements/:id/reject', requireAuth, requireAdmin, panelController.rejectAnnouncement);
 app.post('/panel/announcements/:id/delete', requireAuth, requireAdmin, panelController.deleteAnnouncement);
 app.get('/api/panel/stats', requireAuth, requireAdmin, panelController.apiStats);
 

@@ -1,5 +1,11 @@
 <!-- views/partials/aiWidget.ejs -->
 <!-- Global Context-Aware Floating AI Career Assistant (Google Gemini AI) -->
+<%
+    const aiFixedJobId = (typeof job !== 'undefined' && job && job.id) ? job.id : '';
+    const aiFixedJobLabel = (typeof job !== 'undefined' && job && job.title) ? (job.title + ' • ' + job.company) : '';
+    const aiTargetUser = (typeof user !== 'undefined' && user && user.id && (!currentUser || Number(currentUser.id) !== Number(user.id))) ? user : null;
+    const aiAnnouncement = (typeof announcement !== 'undefined' && announcement && announcement.id) ? announcement : null;
+%>
 <style>
     .ai-fab-wrapper {
         position: fixed;
@@ -32,12 +38,7 @@
         content: '';
         position: absolute;
         inset: -50%;
-        background: linear-gradient(
-            115deg,
-            transparent 35%,
-            rgba(255, 255, 255, 0.34) 50%,
-            transparent 65%
-        );
+        background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.34) 50%, transparent 65%);
         transform: translateX(-120%) rotate(15deg);
         animation: aiOrbShimmer 5s ease-in-out infinite;
         pointer-events: none;
@@ -51,43 +52,33 @@
         animation: none;
     }
     @keyframes aiOrbGlow {
-        0%, 72%, 100% {
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22), 0 0 0 0 rgba(88, 86, 214, 0);
-        }
-        84% {
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24), 0 0 0 10px rgba(88, 86, 214, 0.16);
-        }
-        92% {
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22), 0 0 0 16px rgba(88, 86, 214, 0);
-        }
+        0%, 72%, 100% { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22), 0 0 0 0 rgba(88, 86, 214, 0); }
+        84% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24), 0 0 0 10px rgba(88, 86, 214, 0.16); }
+        92% { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22), 0 0 0 16px rgba(88, 86, 214, 0); }
     }
     @keyframes aiOrbShimmer {
-        0%, 68% {
-            transform: translateX(-120%) rotate(15deg);
-        }
-        88%, 100% {
-            transform: translateX(120%) rotate(15deg);
-        }
+        0%, 68% { transform: translateX(-120%) rotate(15deg); }
+        88%, 100% { transform: translateX(120%) rotate(15deg); }
     }
     .ai-popover {
         position: absolute;
         right: 0;
         bottom: 72px;
-        width: min(430px, calc(100vw - 32px));
-        max-height: min(78vh, 640px);
-        background: rgba(255, 255, 255, 0.96);
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
-        border: 1px solid rgba(0, 0, 0, 0.08);
+        width: min(440px, calc(100vw - 28px));
+        height: min(620px, calc(100vh - 110px));
+        background: rgba(255, 255, 255, 0.97);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        border: 1px solid rgba(0, 0, 0, 0.09);
         border-radius: 24px;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.16), 0 4px 16px rgba(0, 0, 0, 0.06);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.17), 0 4px 18px rgba(0, 0, 0, 0.06);
         display: flex;
         flex-direction: column;
         overflow: hidden;
         opacity: 0;
         transform: translateY(12px) scale(0.96);
         pointer-events: none;
-        transition: opacity 0.22s ease, transform 0.22s ease;
+        transition: opacity 0.2s ease, transform 0.2s ease;
     }
     .ai-popover.open {
         opacity: 1;
@@ -95,74 +86,209 @@
         pointer-events: auto;
     }
     .ai-popover-header {
-        padding: 16px 20px 14px;
+        padding: 15px 18px 12px;
         background: rgb(245, 245, 247);
         border-bottom: 1px solid rgba(0, 0, 0, 0.06);
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
-        gap: 12px;
+        gap: 10px;
+        flex-shrink: 0;
     }
-    .ai-close-btn {
+    .ai-header-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+    .ai-icon-btn {
         width: 28px;
         height: 28px;
         border-radius: 50%;
         border: none;
         background: rgba(0, 0, 0, 0.06);
         color: #1d1d1f;
-        font-size: 16px;
-        line-height: 1;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        flex-shrink: 0;
         transition: background 0.15s ease;
     }
-    .ai-close-btn:hover {
-        background: rgba(0, 0, 0, 0.12);
+    .ai-icon-btn:hover { background: rgba(0, 0, 0, 0.12); }
+
+    /* Segmented Tabs */
+    .ai-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        padding: 10px 14px 8px;
+        background: #ffffff;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        flex-shrink: 0;
     }
-    .ai-popover-body {
-        padding: 16px 20px 20px;
-        overflow-y: auto;
-    }
-    .ai-job-select-wrap {
-        margin-bottom: 12px;
-    }
-    .ai-job-select-wrap label {
-        display: block;
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
+    .ai-tab-btn {
+        border: none;
+        background: transparent;
         color: #6e6e73;
-        margin-bottom: 5px;
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 7px 8px;
+        border-radius: 10px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        transition: all 0.15s ease;
     }
-    .ai-job-select {
-        width: 100%;
-        padding: 9px 12px;
-        border-radius: 12px;
+    .ai-tab-btn:hover { color: #1d1d1f; background: rgba(0, 0, 0, 0.04); }
+    .ai-tab-btn.active {
+        background: #1d1d1f;
+        color: #ffffff;
+    }
+
+    .ai-tab-pane {
+        display: none;
+        flex: 1;
+        min-height: 0;
+        flex-direction: column;
+    }
+    .ai-tab-pane.active {
+        display: flex;
+    }
+    .ai-pane-scroll {
+        flex: 1;
+        overflow-y: auto;
+        padding: 14px 16px 16px;
+    }
+
+    /* Chat UI */
+    .ai-chat-empty {
+        padding: 8px 2px 4px;
+    }
+    .ai-quick-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 10px;
+    }
+    .ai-chip {
         border: 1px solid rgba(0, 0, 0, 0.12);
         background: #ffffff;
         color: #1d1d1f;
-        font-size: 13px;
+        font-size: 12px;
         font-weight: 500;
-        outline: none;
+        padding: 6px 11px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        text-align: left;
     }
-    .ai-job-select:focus {
+    .ai-chip:hover {
+        background: #1d1d1f;
+        color: #ffffff;
         border-color: #1d1d1f;
     }
-    .ai-actions-row {
+    .ai-chat-messages {
         display: flex;
         flex-direction: column;
-        gap: 9px;
+        gap: 10px;
     }
-    .ai-ask-form {
+    .ai-msg {
+        max-width: 90%;
+        padding: 10px 13px;
+        border-radius: 16px;
+        font-size: 13px;
+        line-height: 1.5;
+        word-break: break-word;
+    }
+    .ai-msg-user {
+        align-self: flex-end;
+        background: #1d1d1f;
+        color: #ffffff;
+        border-bottom-right-radius: 4px;
+    }
+    .ai-msg-bot {
+        align-self: flex-start;
+        background: rgb(245, 245, 247);
+        color: #1d1d1f;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-bottom-left-radius: 4px;
+    }
+    .ai-msg-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 8px;
+        padding-top: 6px;
+        border-top: 1px solid rgba(0, 0, 0, 0.06);
+    }
+    .ai-copy-mini {
+        border: none;
+        background: transparent;
+        color: #6e6e73;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 6px;
+        border-radius: 6px;
+    }
+    .ai-copy-mini:hover { background: rgba(0, 0, 0, 0.06); color: #1d1d1f; }
+    .ai-rec-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+    }
+    .ai-rec-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #1d1d1f;
+        text-decoration: none;
+        transition: all 0.15s ease;
+    }
+    .ai-rec-pill:hover {
+        background: #1d1d1f;
+        color: #ffffff;
+        border-color: #1d1d1f;
+    }
+    .ai-typing {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 2px;
+    }
+    .ai-typing span {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #6e6e73;
+        animation: aiDotPulse 1.2s infinite ease-in-out;
+    }
+    .ai-typing span:nth-child(2) { animation-delay: 0.2s; }
+    .ai-typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes aiDotPulse {
+        0%, 80%, 100% { opacity: 0.25; transform: scale(0.85); }
+        40% { opacity: 1; transform: scale(1.1); }
+    }
+    .ai-chat-input-bar {
         display: flex;
         gap: 8px;
-        margin-top: 14px;
-        padding-top: 14px;
-        border-top: 1px solid rgba(0, 0, 0, 0.06);
+        padding: 11px 14px;
+        border-top: 1px solid rgba(0, 0, 0, 0.07);
+        background: #ffffff;
+        flex-shrink: 0;
     }
     .ai-ask-input {
         flex: 1;
@@ -192,19 +318,56 @@
         flex-shrink: 0;
         transition: opacity 0.15s ease;
     }
-    .ai-ask-btn:hover {
-        opacity: 0.85;
+    .ai-ask-btn:hover { opacity: 0.85; }
+    .ai-ask-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Shared Job Picker & Results */
+    .ai-job-picker {
+        padding: 11px 16px;
+        background: rgb(250, 250, 252);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        flex-shrink: 0;
     }
-    .ai-ask-btn:disabled {
-        opacity: 0.45;
-        cursor: not-allowed;
+    .ai-job-picker label {
+        display: block;
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #6e6e73;
+        margin-bottom: 5px;
     }
-    .ai-result-panel {
-        margin-top: 14px;
+    .ai-job-search {
+        width: 100%;
+        padding: 7px 11px;
+        border-radius: 10px;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        background: #ffffff;
+        font-size: 12.5px;
+        color: #1d1d1f;
+        margin-bottom: 6px;
+        outline: none;
+    }
+    .ai-job-search:focus { border-color: #1d1d1f; }
+    .ai-job-select {
+        width: 100%;
+        padding: 8px 10px;
+        border-radius: 10px;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        background: #ffffff;
+        color: #1d1d1f;
+        font-size: 12.5px;
+        font-weight: 500;
+        outline: none;
+    }
+    .ai-job-select:focus { border-color: #1d1d1f; }
+
+    .ai-result-box {
+        margin-top: 12px;
         background: rgb(245, 245, 247);
         border: 1px solid rgba(0, 0, 0, 0.05);
         border-radius: 16px;
-        padding: 15px 16px;
+        padding: 14px 15px;
         display: none;
     }
     .ai-score-bar-track {
@@ -217,113 +380,319 @@
     }
     .ai-score-bar-fill {
         height: 100%;
-        background: #1d1d1f;
         border-radius: 999px;
         transition: width 0.5s ease;
     }
-    .ai-columns {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 10px;
-        margin-top: 12px;
-    }
     .ai-q-item {
-        padding: 12px 14px;
+        padding: 11px 13px;
         background: #ffffff;
         border: 1px solid rgba(0, 0, 0, 0.05);
         border-radius: 12px;
-        margin-bottom: 9px;
+        margin-bottom: 8px;
     }
-    .ai-q-item:last-child {
-        margin-bottom: 0;
-    }
+    .ai-q-item:last-child { margin-bottom: 0; }
     .ai-tag {
         display: inline-block;
-        font-size: 11px;
+        font-size: 10.5px;
         font-weight: 600;
-        padding: 2px 10px;
+        padding: 2px 9px;
         border-radius: 999px;
-        margin-bottom: 6px;
+        margin-bottom: 5px;
     }
-    .ai-tag-tech {
-        background: #1d1d1f;
-        color: #ffffff;
+    .ai-tag-tech { background: #1d1d1f; color: #ffffff; }
+    .ai-tag-behav { background: rgb(245, 245, 247); color: #1d1d1f; border: 1px solid rgba(0, 0, 0, 0.12); }
+
+    .ai-tool-card {
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        border-radius: 14px;
+        padding: 12px 13px;
+        margin-bottom: 10px;
     }
-    .ai-tag-behav {
-        background: rgb(245, 245, 247);
+    .ai-tool-card:last-child { margin-bottom: 0; }
+    .ai-tool-title {
+        font-size: 13px;
+        font-weight: 700;
         color: #1d1d1f;
-        border: 1px solid rgba(0, 0, 0, 0.12);
+        margin-bottom: 3px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .ai-tool-desc {
+        font-size: 12px;
+        color: #6e6e73;
+        margin-bottom: 10px;
+        line-height: 1.4;
+    }
+    .ai-draft-pre {
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.07);
+        border-radius: 12px;
+        padding: 12px;
+        font-size: 12.5px;
+        line-height: 1.55;
+        color: #1d1d1f;
+        white-space: pre-line;
+    }
+    .ai-interview-btn {
+        width: 100%;
+        justify-content: center;
+        font-size: 13px;
+        padding: 9px 14px;
+        background: #ffffff;
+        color: #1d1d1f;
+        border: 1px solid rgba(0, 0, 0, 0.14);
+        transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .ai-interview-btn:hover,
+    .ai-interview-btn:active,
+    .ai-interview-btn:focus-visible,
+    .ai-interview-btn:disabled {
+        background: #0071e3 !important;
+        border-color: #0071e3 !important;
+        color: #ffffff !important;
+        opacity: 1 !important;
     }
     @media (max-width: 640px) {
-        .ai-fab-wrapper {
-            right: 16px;
-            bottom: 16px;
-        }
+        .ai-fab-wrapper { right: 14px; bottom: 14px; }
     }
 </style>
 
 <div class="ai-fab-wrapper" id="globalAiWidget"
-     data-job-id="<%= (typeof job !== 'undefined' && job && job.id) ? job.id : '' %>"
+     data-job-id="<%= aiFixedJobId %>"
+     data-job-label="<%= aiFixedJobLabel %>"
+     data-target-user-id="<%= aiTargetUser ? aiTargetUser.id : '' %>"
+     data-target-user-name="<%= aiTargetUser ? aiTargetUser.name : '' %>"
+     data-announcement-id="<%= aiAnnouncement ? aiAnnouncement.id : '' %>"
+     data-announcement-title="<%= aiAnnouncement ? aiAnnouncement.title : '' %>"
      data-is-auth="<%= (typeof currentUser !== 'undefined' && currentUser) ? 'true' : 'false' %>">
+
     <div class="ai-popover" id="globalAiPopover" role="dialog" aria-label="AI Career Assistant">
+        <!-- Header -->
         <div class="ai-popover-header">
-            <div>
-                <div style="font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #6e6e73; margin-bottom: 2px;">
+            <div style="min-width: 0;">
+                <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #6e6e73; margin-bottom: 2px;">
                     Google Gemini AI
                 </div>
-                <div style="font-size: 16px; font-weight: 700; color: #1d1d1f; letter-spacing: -0.02em;">
+                <div style="font-size: 15.5px; font-weight: 700; color: #1d1d1f; letter-spacing: -0.02em;">
                     AI Career Assistant
                 </div>
-                <div id="aiContextSubtitle" style="font-size: 12px; color: #6e6e73; margin-top: 2px;">
-                    <% if (typeof job !== 'undefined' && job && job.title) { %>
-                        <%= job.title %> &bull; <%= job.company %>
+                <div id="aiContextSubtitle" style="font-size: 11.5px; color: #6e6e73; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                    <% if (aiFixedJobLabel) { %>
+                        <%= aiFixedJobLabel %>
+                    <% } else if (aiTargetUser) { %>
+                        Viewing <%= aiTargetUser.name %> (<%= aiTargetUser.role %>)
                     <% } else { %>
-                        Select any open role or ask a career question
+                        Jobs, alumni mentors, announcements &amp; career prep
                     <% } %>
                 </div>
             </div>
-            <button type="button" class="ai-close-btn" id="btnGlobalAiClose" aria-label="Close AI Assistant">&times;</button>
-        </div>
-
-        <div class="ai-popover-body">
-            <!-- Job Selector (auto-hidden on /jobs/:id, shown on /jobs & all other pages) -->
-            <div class="ai-job-select-wrap" id="aiJobSelectWrap" style="<%= (typeof job !== 'undefined' && job && job.id) ? 'display:none;' : '' %>">
-                <label for="aiJobSelect">Target Job Opportunity</label>
-                <select id="aiJobSelect" class="ai-job-select">
-                    <option value="">Loading open opportunities...</option>
-                </select>
-            </div>
-
-            <div class="ai-actions-row">
-                <% if (typeof currentUser !== 'undefined' && currentUser) { %>
-                    <button type="button" id="btnGlobalAiMatch" class="btn btn-runway" style="width: 100%; justify-content: center; font-size: 13.5px; padding: 10px 16px; display: inline-flex; align-items: center; gap: 7px;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-                        <span>Analyze My Match Score</span>
-                    </button>
-                <% } else { %>
-                    <a href="/login" id="btnGlobalAiLogin" class="btn btn-secondary" style="width: 100%; justify-content: center; font-size: 13.5px; padding: 10px 16px; display: inline-flex; align-items: center; gap: 7px;">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                        <span>Sign In to Check Match Score</span>
-                    </a>
-                <% } %>
-
-                <button type="button" id="btnGlobalAiInterview" class="btn btn-outline" style="width: 100%; justify-content: center; font-size: 13.5px; padding: 10px 16px; background: #ffffff; display: inline-flex; align-items: center; gap: 7px;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-                    <span>Generate Interview Questions</span>
+            <div class="ai-header-actions">
+                <button type="button" class="ai-icon-btn" id="btnAiClearChat" title="Clear chat" aria-label="Clear chat">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                </button>
+                <button type="button" class="ai-icon-btn" id="btnGlobalAiClose" title="Close" aria-label="Close AI Assistant">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
             </div>
+        </div>
 
-            <!-- Ask Career AI (Free-form Q&A) -->
-            <form class="ai-ask-form" id="globalAiAskForm">
-                <input type="text" id="globalAiAskInput" class="ai-ask-input" placeholder="Ask Career AI about jobs or skills..." autocomplete="off">
-                <button type="submit" id="btnGlobalAiAsk" class="ai-ask-btn" aria-label="Ask AI">
+        <!-- Tabs -->
+        <div class="ai-tabs" id="aiTabsBar" role="tablist">
+            <button type="button" class="ai-tab-btn active" data-tab="chat" role="tab" aria-selected="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                Chat
+            </button>
+            <button type="button" class="ai-tab-btn" id="aiTabMatchBtn" data-tab="match" role="tab" aria-selected="false">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                Match
+            </button>
+            <button type="button" class="ai-tab-btn" data-tab="tools" role="tab" aria-selected="false">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                Tools
+            </button>
+        </div>
+
+        <!-- Shared Job Picker (shown in Match & Tools when not on /jobs/:id) -->
+        <div class="ai-job-picker" id="aiJobPickerWrap" style="display: none;">
+            <label for="aiJobSelect">Target Job Opportunity</label>
+            <input type="text" id="aiJobSearch" class="ai-job-search" placeholder="Filter 50 jobs by title or company..." autocomplete="off">
+            <select id="aiJobSelect" class="ai-job-select">
+                <option value="">Loading open opportunities...</option>
+            </select>
+        </div>
+
+        <!-- TAB 1: CHAT -->
+        <div class="ai-tab-pane active" id="aiPaneChat">
+            <div class="ai-pane-scroll" id="aiChatScroll">
+                <div class="ai-chat-empty" id="aiChatEmpty">
+                    <div id="aiEmptyTitle" style="font-size: 13px; color: #1d1d1f; font-weight: 600;">How can I help your career today?</div>
+                    <div id="aiEmptyDesc" style="font-size: 12px; color: #6e6e73; margin-top: 3px; line-height: 1.45;">
+                        Ask in Turkish or English about all 50 open jobs, alumni mentors, or platform announcements.
+                    </div>
+                    <div class="ai-quick-chips" id="aiQuickChips"></div>
+                </div>
+                <div class="ai-chat-messages" id="aiChatMessages"></div>
+            </div>
+
+            <form class="ai-chat-input-bar" id="globalAiAskForm">
+                <input type="text" id="globalAiAskInput" class="ai-ask-input" placeholder="Ask about jobs, mentors, or announcements..." autocomplete="off">
+                <button type="submit" id="btnGlobalAiAsk" class="ai-ask-btn" aria-label="Send message">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
                 </button>
             </form>
+        </div>
 
-            <div id="globalAiMatchPanel" class="ai-result-panel"></div>
-            <div id="globalAiInterviewPanel" class="ai-result-panel"></div>
-            <div id="globalAiAskPanel" class="ai-result-panel"></div>
+        <!-- TAB 2: MATCH SCORE -->
+        <div class="ai-tab-pane" id="aiPaneMatch">
+            <div class="ai-pane-scroll">
+                <div class="ai-tool-card">
+                    <div class="ai-tool-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                        Profile–Job Match Analysis
+                    </div>
+                    <div class="ai-tool-desc">
+                        Compare your department, graduation year, experience, and bio against the selected job posting.
+                    </div>
+                    <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+                        <button type="button" id="btnGlobalAiMatch" class="btn btn-runway" style="width: 100%; justify-content: center; font-size: 13px; padding: 9px 14px;">
+                            Analyze My Match Score
+                        </button>
+                    <% } else { %>
+                        <a href="/login" id="btnGlobalAiLogin" class="btn btn-secondary" style="width: 100%; justify-content: center; font-size: 13px; padding: 9px 14px;">
+                            Sign In to Check Match Score
+                        </a>
+                    <% } %>
+                </div>
+                <div id="globalAiMatchPanel" class="ai-result-box"></div>
+            </div>
+        </div>
+
+        <!-- TAB 3: CONTEXT-AWARE TOOLS -->
+        <div class="ai-tab-pane" id="aiPaneTools">
+            <div class="ai-pane-scroll">
+                <!-- Context A: Jobs / Applications / Home Tools -->
+                <div id="aiToolsJobs">
+                    <div class="ai-tool-card">
+                        <div class="ai-tool-title">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                            Interview Prep Questions
+                        </div>
+                        <div class="ai-tool-desc">
+                            Generate 5 tailored technical &amp; behavioral interview questions with answer tips for the selected job.
+                        </div>
+                        <button type="button" id="btnGlobalAiInterview" class="btn ai-interview-btn">
+                            Generate Interview Questions
+                        </button>
+                    </div>
+
+                    <div class="ai-tool-card">
+                        <div class="ai-tool-title">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                            Cover Letter / Application Note
+                        </div>
+                        <div class="ai-tool-desc">
+                            Create a ready-to-send cover note tailored to your profile and the selected role.
+                        </div>
+                        <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+                            <div style="display: flex; gap: 7px;">
+                                <select id="aiCoverTone" class="ai-job-select" style="width: auto; flex: 1;">
+                                    <option value="professional">Professional</option>
+                                    <option value="warm and enthusiastic">Warm</option>
+                                    <option value="concise and direct">Concise</option>
+                                </select>
+                                <button type="button" id="btnGlobalAiCover" class="btn btn-runway" style="font-size: 12.5px; padding: 8px 14px; white-space: nowrap;">
+                                    Generate Draft
+                                </button>
+                            </div>
+                        <% } else { %>
+                            <a href="/login" id="btnGlobalAiCoverLogin" class="btn btn-secondary" style="width: 100%; justify-content: center; font-size: 13px; padding: 9px 14px;">
+                                Sign In to Generate Cover Note
+                            </a>
+                        <% } %>
+                    </div>
+                </div>
+
+                <!-- Context B: Members / Profile Tools -->
+                <div id="aiToolsUsers" style="display: none;">
+                    <div class="ai-tool-card">
+                        <div class="ai-tool-title">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            Networking Outreach Draft
+                        </div>
+                        <div class="ai-tool-desc">
+                            <% if (aiTargetUser) { %>
+                                Generate a polite mentorship or coffee-chat message tailored to <strong><%= aiTargetUser.name %></strong>.
+                            <% } else { %>
+                                Pick any alumni member below to generate a personalized mentorship or coffee-chat message.
+                            <% } %>
+                        </div>
+                        <% if (!aiTargetUser) { %>
+                            <input type="text" id="aiMemberSearch" class="ai-job-search" placeholder="Filter alumni by name or company..." autocomplete="off">
+                            <select id="aiMemberSelect" class="ai-job-select" style="margin-bottom: 9px;">
+                                <option value="">Loading alumni mentors...</option>
+                            </select>
+                        <% } %>
+                        <button type="button" id="btnGlobalAiOutreach" class="btn btn-runway" style="width: 100%; justify-content: center; font-size: 13px; padding: 9px 14px;">
+                            <%= aiTargetUser ? ('Draft Message to ' + aiTargetUser.name) : 'Draft Networking Message' %>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Context C: Announcements Tools -->
+                <div id="aiToolsAnnouncements" style="display: none;">
+                    <div class="ai-tool-card">
+                        <div class="ai-tool-title">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                            Announcement Summary &amp; Action Plan
+                        </div>
+                        <div class="ai-tool-desc">
+                            <% if (aiAnnouncement) { %>
+                                Extract 3 key takeaways and a recommended next step for <strong><%= aiAnnouncement.title %></strong>.
+                            <% } else { %>
+                                Pick any announcement below to get a crisp 3-bullet summary and action tip.
+                            <% } %>
+                        </div>
+                        <% if (!aiAnnouncement) { %>
+                            <input type="text" id="aiAnnSearch" class="ai-job-search" placeholder="Filter 50 announcements by title..." autocomplete="off">
+                            <select id="aiAnnSelect" class="ai-job-select" style="margin-bottom: 9px;">
+                                <option value="">Loading announcements...</option>
+                            </select>
+                        <% } %>
+                        <button type="button" id="btnGlobalAiAnnSummary" class="btn btn-runway" style="width: 100%; justify-content: center; font-size: 13px; padding: 9px 14px;">
+                            <%= aiAnnouncement ? 'Summarize This Announcement' : 'Summarize Selected Announcement' %>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Context D: Admin Panel Tools -->
+                <div id="aiToolsPanel" style="display: none;">
+                    <div class="ai-tool-card">
+                        <div class="ai-tool-title">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                            Official Announcement Drafter
+                        </div>
+                        <div class="ai-tool-desc">
+                            Enter a short topic to draft a polished announcement ready to publish in the Admin Panel.
+                        </div>
+                        <input type="text" id="aiAdminTopic" class="ai-job-search" placeholder="e.g. Spring 2027 Alumni Networking Night in Istanbul..." autocomplete="off">
+                        <div style="display: flex; gap: 7px;">
+                            <select id="aiAdminCategory" class="ai-job-select" style="width: auto; flex: 1;">
+                                <option value="Event">Event</option>
+                                <option value="Career">Career</option>
+                                <option value="General">General</option>
+                                <option value="Academic">Academic</option>
+                            </select>
+                            <button type="button" id="btnGlobalAiAdminDraft" class="btn btn-runway" style="font-size: 12.5px; padding: 8px 14px; white-space: nowrap;">
+                                Draft Notice
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="globalAiToolsPanel" class="ai-result-box"></div>
+            </div>
         </div>
     </div>
 
@@ -342,26 +711,95 @@
         if (!widget) return;
 
         const fixedJobId = widget.dataset.jobId || '';
+        const fixedJobLabel = widget.dataset.jobLabel || '';
+        const targetUserId = widget.dataset.targetUserId || '';
+        const targetUserName = widget.dataset.targetUserName || '';
+        const announcementId = widget.dataset.announcementId || '';
+        const announcementTitle = widget.dataset.announcementTitle || '';
+
+        const pathname = window.location.pathname || '/';
+        const pageMode = pathname.startsWith('/announcements') ? 'announcements'
+            : pathname.startsWith('/users') ? 'users'
+            : pathname.startsWith('/panel') ? 'panel'
+            : 'jobs';
+
+        const tabsBar = document.getElementById('aiTabsBar');
+        const tabMatchBtn = document.getElementById('aiTabMatchBtn');
+        const toolsJobs = document.getElementById('aiToolsJobs');
+        const toolsUsers = document.getElementById('aiToolsUsers');
+        const toolsAnnouncements = document.getElementById('aiToolsAnnouncements');
+        const toolsAdmin = document.getElementById('aiToolsPanel');
+
+        const memberSearch = document.getElementById('aiMemberSearch');
+        const memberSelect = document.getElementById('aiMemberSelect');
+        const annSearch = document.getElementById('aiAnnSearch');
+        const annSelect = document.getElementById('aiAnnSelect');
+        const btnAnnSummary = document.getElementById('btnGlobalAiAnnSummary');
+        const adminTopic = document.getElementById('aiAdminTopic');
+        const adminCategory = document.getElementById('aiAdminCategory');
+        const btnAdminDraft = document.getElementById('btnGlobalAiAdminDraft');
+
+        // Configure tabs & tool cards strictly for the active page context
+        if (pageMode !== 'jobs') {
+            if (tabMatchBtn) tabMatchBtn.style.display = 'none';
+            if (tabsBar) tabsBar.style.gridTemplateColumns = 'repeat(2, 1fr)';
+        }
+        if (toolsJobs) toolsJobs.style.display = pageMode === 'jobs' ? 'block' : 'none';
+        if (toolsUsers) toolsUsers.style.display = pageMode === 'users' ? 'block' : 'none';
+        if (toolsAnnouncements) toolsAnnouncements.style.display = pageMode === 'announcements' ? 'block' : 'none';
+        if (toolsAdmin) toolsAdmin.style.display = pageMode === 'panel' ? 'block' : 'none';
+
+        const subtitleEl = document.getElementById('aiContextSubtitle');
+        const emptyTitleEl = document.getElementById('aiEmptyTitle');
+        const emptyDescEl = document.getElementById('aiEmptyDesc');
+        const quickChipsEl = document.getElementById('aiQuickChips');
+
         const btnToggle = document.getElementById('btnGlobalAiToggle');
         const btnClose = document.getElementById('btnGlobalAiClose');
+        const btnClearChat = document.getElementById('btnAiClearChat');
         const popover = document.getElementById('globalAiPopover');
+
+        const tabBtns = widget.querySelectorAll('.ai-tab-btn');
+        const panes = {
+            chat: document.getElementById('aiPaneChat'),
+            match: document.getElementById('aiPaneMatch'),
+            tools: document.getElementById('aiPaneTools')
+        };
+
+        const jobPickerWrap = document.getElementById('aiJobPickerWrap');
+        const jobSearch = document.getElementById('aiJobSearch');
         const jobSelect = document.getElementById('aiJobSelect');
-        const btnMatch = document.getElementById('btnGlobalAiMatch');
-        const btnInterview = document.getElementById('btnGlobalAiInterview');
-        const btnLogin = document.getElementById('btnGlobalAiLogin');
+
+        const chatScroll = document.getElementById('aiChatScroll');
+        const chatEmpty = document.getElementById('aiChatEmpty');
+        const chatMessages = document.getElementById('aiChatMessages');
         const askForm = document.getElementById('globalAiAskForm');
         const askInput = document.getElementById('globalAiAskInput');
         const btnAsk = document.getElementById('btnGlobalAiAsk');
 
+        const btnMatch = document.getElementById('btnGlobalAiMatch');
+        const btnInterview = document.getElementById('btnGlobalAiInterview');
+        const btnCover = document.getElementById('btnGlobalAiCover');
+        const coverTone = document.getElementById('aiCoverTone');
+        const btnOutreach = document.getElementById('btnGlobalAiOutreach');
+        const btnLogin = document.getElementById('btnGlobalAiLogin');
+        const btnCoverLogin = document.getElementById('btnGlobalAiCoverLogin');
+
         const matchPanel = document.getElementById('globalAiMatchPanel');
-        const interviewPanel = document.getElementById('globalAiInterviewPanel');
-        const askPanel = document.getElementById('globalAiAskPanel');
+        const toolsPanel = document.getElementById('globalAiToolsPanel');
 
+        let allJobs = [];
         let jobsLoaded = false;
+        let allMembers = [];
+        let membersLoaded = false;
+        let allAnnouncements = [];
+        let announcementsLoaded = false;
+        let activeTab = 'chat';
+        let chatHistory = [];
 
-        if (btnLogin) {
-            btnLogin.href = '/login?returnTo=' + encodeURIComponent(window.location.pathname);
-        }
+        const returnHref = '/login?returnTo=' + encodeURIComponent(window.location.pathname);
+        if (btnLogin) btnLogin.href = returnHref;
+        if (btnCoverLogin) btnCoverLogin.href = returnHref;
 
         function escapeHtml(str) {
             return String(str || '')
@@ -372,9 +810,34 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function copyText(text, btnEl) {
+            if (!navigator.clipboard) return;
+            navigator.clipboard.writeText(text).then(() => {
+                if (!btnEl) return;
+                const orig = btnEl.innerHTML;
+                btnEl.textContent = 'Copied';
+                setTimeout(() => { btnEl.innerHTML = orig; }, 1400);
+            }).catch(() => {});
+        }
+
         function getActiveJobId() {
             if (fixedJobId) return fixedJobId;
             return jobSelect ? jobSelect.value : '';
+        }
+
+        function renderJobOptions(filterText) {
+            if (!jobSelect) return;
+            const q = (filterText || '').trim().toLowerCase();
+            const filtered = q
+                ? allJobs.filter(j => (j.title + ' ' + j.company + ' ' + (j.location || '')).toLowerCase().includes(q))
+                : allJobs;
+            if (filtered.length === 0) {
+                jobSelect.innerHTML = '<option value="">No matching opportunities</option>';
+            } else {
+                jobSelect.innerHTML = filtered.map(j =>
+                    `<option value="${j.id}">${escapeHtml(j.title)} — ${escapeHtml(j.company)}</option>`
+                ).join('');
+            }
         }
 
         async function loadJobsIntoSelect() {
@@ -383,45 +846,373 @@
                 const res = await fetch('/api/jobs');
                 const data = await res.json();
                 const list = Array.isArray(data) ? data : (data.data || data.jobs || []);
-                if (list.length === 0) {
-                    jobSelect.innerHTML = '<option value="">No open jobs available</option>';
-                } else {
-                    jobSelect.innerHTML = list.map(j =>
-                        `<option value="${j.id}">${escapeHtml(j.title)} — ${escapeHtml(j.company)}</option>`
-                    ).join('');
-                }
+                allJobs = list.filter(j => (!j.approval_status || j.approval_status === 'Approved') && j.is_active !== false);
+                renderJobOptions('');
                 jobsLoaded = true;
             } catch (e) {
                 jobSelect.innerHTML = '<option value="">Could not load jobs</option>';
             }
         }
 
+        if (jobSearch) {
+            jobSearch.addEventListener('input', () => renderJobOptions(jobSearch.value));
+        }
+
+        function renderMemberOptions(filterText) {
+            if (!memberSelect) return;
+            const q = (filterText || '').trim().toLowerCase();
+            const filtered = q
+                ? allMembers.filter(m => (m.name + ' ' + (m.company || '') + ' ' + (m.department || '')).toLowerCase().includes(q))
+                : allMembers;
+            memberSelect.innerHTML = filtered.length
+                ? filtered.map(m => `<option value="${m.id}">${escapeHtml(m.name)}${m.company ? ' — ' + escapeHtml(m.company) : ''}</option>`).join('')
+                : '<option value="">No matching alumni</option>';
+        }
+
+        async function loadMembersIntoSelect() {
+            if (targetUserId || membersLoaded || !memberSelect) return;
+            try {
+                const res = await fetch('/api/users');
+                const data = await res.json();
+                const list = Array.isArray(data) ? data : (data.data || data.users || []);
+                allMembers = list.filter(u => u.role === 'Alumni');
+                renderMemberOptions('');
+                membersLoaded = true;
+            } catch (e) {
+                memberSelect.innerHTML = '<option value="">Could not load alumni</option>';
+            }
+        }
+        if (memberSearch) memberSearch.addEventListener('input', () => renderMemberOptions(memberSearch.value));
+
+        function renderAnnOptions(filterText) {
+            if (!annSelect) return;
+            const q = (filterText || '').trim().toLowerCase();
+            const filtered = q
+                ? allAnnouncements.filter(a => (a.title + ' ' + (a.category || '')).toLowerCase().includes(q))
+                : allAnnouncements;
+            annSelect.innerHTML = filtered.length
+                ? filtered.map(a => `<option value="${a.id}">${escapeHtml(a.title)}</option>`).join('')
+                : '<option value="">No matching announcements</option>';
+        }
+
+        async function loadAnnouncementsIntoSelect() {
+            if (announcementId || announcementsLoaded || !annSelect) return;
+            try {
+                const res = await fetch('/api/announcements');
+                const data = await res.json();
+                const list = Array.isArray(data) ? data : (data.data || data.announcements || []);
+                allAnnouncements = list.filter(a => !a.approval_status || a.approval_status === 'Approved');
+                renderAnnOptions('');
+                announcementsLoaded = true;
+            } catch (e) {
+                annSelect.innerHTML = '<option value="">Could not load announcements</option>';
+            }
+        }
+        if (annSearch) annSearch.addEventListener('input', () => renderAnnOptions(annSearch.value));
+
+        function ensureContextDataLoaded(tab) {
+            if (tab === 'match' || (tab === 'tools' && pageMode === 'jobs')) loadJobsIntoSelect();
+            if (tab === 'tools' && pageMode === 'users') loadMembersIntoSelect();
+            if (tab === 'tools' && pageMode === 'announcements') loadAnnouncementsIntoSelect();
+        }
+
+        function switchTab(tab) {
+            activeTab = tab;
+            tabBtns.forEach(b => {
+                const isAct = b.dataset.tab === tab;
+                b.classList.toggle('active', isAct);
+                b.setAttribute('aria-selected', String(isAct));
+            });
+            Object.keys(panes).forEach(k => {
+                if (panes[k]) panes[k].classList.toggle('active', k === tab);
+            });
+            // Show job picker ONLY on job-context pages when on Match or Tools (and not locked to /jobs/:id)
+            if (jobPickerWrap) {
+                jobPickerWrap.style.display = (pageMode === 'jobs' && !fixedJobId && (tab === 'match' || tab === 'tools')) ? 'block' : 'none';
+            }
+            ensureContextDataLoaded(tab);
+        }
+
+        tabBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
         function setOpen(isOpen) {
             popover.classList.toggle('open', isOpen);
             btnToggle.classList.toggle('open', isOpen);
             btnToggle.setAttribute('aria-expanded', String(isOpen));
-            if (isOpen) loadJobsIntoSelect();
+            if (isOpen) ensureContextDataLoaded(activeTab);
         }
 
-        btnToggle.addEventListener('click', () => setOpen(!popover.classList.contains('open')));
+        btnToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setOpen(!popover.classList.contains('open'));
+        });
         btnClose.addEventListener('click', () => setOpen(false));
+
+        // Close on Escape or outside click
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && popover.classList.contains('open')) setOpen(false);
         });
+        document.addEventListener('click', (e) => {
+            if (popover.classList.contains('open') && !widget.contains(e.target)) {
+                setOpen(false);
+            }
+        });
 
+        // Clear chat
+        if (btnClearChat) {
+            btnClearChat.addEventListener('click', () => {
+                chatHistory = [];
+                chatMessages.innerHTML = '';
+                chatEmpty.style.display = 'block';
+                switchTab('chat');
+            });
+        }
+
+        function scrollChatBottom() {
+            if (chatScroll) chatScroll.scrollTop = chatScroll.scrollHeight;
+        }
+
+        function appendUserBubble(text) {
+            chatEmpty.style.display = 'none';
+            const div = document.createElement('div');
+            div.className = 'ai-msg ai-msg-user';
+            div.textContent = text;
+            chatMessages.appendChild(div);
+            scrollChatBottom();
+        }
+
+        function appendTypingBubble() {
+            const div = document.createElement('div');
+            div.className = 'ai-msg ai-msg-bot';
+            div.innerHTML = '<div class="ai-typing"><span></span><span></span><span></span></div>';
+            chatMessages.appendChild(div);
+            scrollChatBottom();
+            return div;
+        }
+
+        function fillBotBubble(bubbleEl, data) {
+            const pills = [];
+            (data.recommendedJobs || []).forEach(j => {
+                pills.push(`<a href="/jobs/${j.id}" class="ai-rec-pill">Job: ${escapeHtml(j.title)} @ ${escapeHtml(j.company)} ↗</a>`);
+            });
+            (data.recommendedUsers || []).forEach(u => {
+                pills.push(`<a href="/users/${u.id}" class="ai-rec-pill">Alumni: ${escapeHtml(u.name)}${u.company ? ' @ ' + escapeHtml(u.company) : ''} ↗</a>`);
+            });
+            (data.recommendedAnnouncements || []).forEach(a => {
+                pills.push(`<a href="/announcements/${a.id}" class="ai-rec-pill">Notice: ${escapeHtml(a.title)} ↗</a>`);
+            });
+
+            bubbleEl.innerHTML = `
+                <div style="white-space: pre-line;">${escapeHtml(data.answer)}</div>
+                ${pills.length ? `<div class="ai-rec-list">${pills.join('')}</div>` : ''}
+                <div class="ai-msg-footer">
+                    <span style="font-size: 10.5px; color: #86868b;">Gemini AI</span>
+                    <button type="button" class="ai-copy-mini" data-copy>
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        Copy
+                    </button>
+                </div>
+            `;
+            const copyBtn = bubbleEl.querySelector('[data-copy]');
+            if (copyBtn) {
+                copyBtn.addEventListener('click', () => copyText(data.answer || '', copyBtn));
+            }
+            scrollChatBottom();
+        }
+
+        async function sendChatQuestion(question) {
+            const clean = (question || '').trim();
+            if (!clean) return;
+
+            askInput.value = '';
+            btnAsk.disabled = true;
+            appendUserBubble(clean);
+            const typingEl = appendTypingBubble();
+
+            const prevHistory = chatHistory.slice(-6);
+            chatHistory.push({ role: 'user', text: clean });
+
+            try {
+                const res = await fetch('/api/ai/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: clean, history: prevHistory })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) throw new Error(data.error || 'Could not get an answer.');
+
+                chatHistory.push({ role: 'assistant', text: data.answer });
+                fillBotBubble(typingEl, data);
+            } catch (err) {
+                typingEl.innerHTML = `<div style="color:#d70015;font-size:12.5px;">${escapeHtml(err.message)}</div>`;
+            } finally {
+                btnAsk.disabled = false;
+                askInput.focus();
+            }
+        }
+
+        if (askForm) {
+            askForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                sendChatQuestion(askInput.value);
+            });
+        }
+
+        function renderChips(chips) {
+            if (!quickChipsEl) return;
+            quickChipsEl.innerHTML = '';
+            chips.forEach(item => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'ai-chip';
+                btn.textContent = item.label;
+                if (item.tab) {
+                    btn.addEventListener('click', () => switchTab(item.tab));
+                } else {
+                    btn.addEventListener('click', () => sendChatQuestion(item.prompt || item.label));
+                }
+                quickChipsEl.appendChild(btn);
+            });
+        }
+
+        function applyPageContext() {
+            const path = window.location.pathname || '/';
+
+            if (path.startsWith('/announcements')) {
+                if (announcementTitle) {
+                    if (subtitleEl) subtitleEl.textContent = announcementTitle;
+                    if (emptyTitleEl) emptyTitleEl.textContent = 'Need help with this announcement?';
+                    if (emptyDescEl) emptyDescEl.textContent = 'Get a quick summary, key takeaways, or related opportunities.';
+                    if (askInput) askInput.placeholder = 'Ask about this announcement or related events...';
+                    renderChips([
+                        { label: 'Bu duyuruyu 3 maddede özetle', prompt: `"${announcementTitle}" başlıklı duyuruyu 3 kısa maddede özetler misin?` },
+                        { label: 'Buna nasıl hazırlanmalıyım?', prompt: `"${announcementTitle}" duyurusundan en iyi şekilde faydalanmak için ne yapmalıyım?` },
+                        { label: 'Benzer diğer duyurular', prompt: `"${announcementTitle}" ile ilgili veya benzer başka hangi duyurular var?` }
+                    ]);
+                } else {
+                    if (subtitleEl) subtitleEl.textContent = 'Announcements & Campus Updates';
+                    if (emptyTitleEl) emptyTitleEl.textContent = 'Explore announcements with AI';
+                    if (emptyDescEl) emptyDescEl.textContent = 'Filter upcoming events, scholarships, workshops, and alumni notices.';
+                    if (askInput) askInput.placeholder = 'Ask about announcements, events, or scholarships...';
+                    renderChips([
+                        { label: 'Yaklaşan etkinlikler', prompt: 'Yaklaşan mezun buluşmaları ve kampüs etkinlikleri hangileri?' },
+                        { label: 'Burs & Erasmus duyuruları', prompt: 'Burs, hibe veya Erasmus ile ilgili güncel duyurular neler?' },
+                        { label: 'Kariyer atölyeleri', prompt: 'Kariyer, CV veya teknik atölye duyurularını listeler misin?' },
+                        { label: 'Önemli duyuruları özetle', prompt: 'Platformdaki en önemli güncel duyuruları kısaca özetler misin?' }
+                    ]);
+                }
+                return;
+            }
+
+            if (path.startsWith('/jobs')) {
+                if (fixedJobId && fixedJobLabel) {
+                    if (subtitleEl) subtitleEl.textContent = fixedJobLabel;
+                    if (emptyTitleEl) emptyTitleEl.textContent = 'Focused on this role';
+                    if (emptyDescEl) emptyDescEl.textContent = 'Ask about requirements, check your match score, or draft a cover note.';
+                    if (askInput) askInput.placeholder = 'Ask about this role, skills, or interview prep...';
+                    renderChips([
+                        { label: 'Check Match Score →', tab: 'match' },
+                        { label: 'Interview & Cover Note →', tab: 'tools' },
+                        { label: 'Kritik yetkinlikler neler?', prompt: `"${fixedJobLabel}" pozisyonu için öne çıkmamı sağlayacak en kritik yetkinlikler neler?` },
+                        { label: 'Benzer açık ilanlar', prompt: `"${fixedJobLabel}" ilanına benzer başka hangi açık pozisyonlar var?` }
+                    ]);
+                } else {
+                    if (subtitleEl) subtitleEl.textContent = 'Open Career Opportunities';
+                    if (emptyTitleEl) emptyTitleEl.textContent = 'Find the right opportunity';
+                    if (emptyDescEl) emptyDescEl.textContent = 'Search across all 50 open roles, filter by location/type, or check match scores.';
+                    if (askInput) askInput.placeholder = 'Ask about jobs, remote roles, or companies...';
+                    renderChips([
+                        { label: 'Bana en uygun ilanlar', prompt: 'Profilime ve bölümüme en uygun açık iş ilanları hangileri?' },
+                        { label: 'Remote iş ilanları', prompt: 'Remote çalışabileceğim güncel iş ilanlarını önerir misin?' },
+                        { label: 'Yeni mezun / Entry-level', prompt: 'Yeni mezun veya Entry-level seviyedeki iş ilanları hangileri?' },
+                        { label: 'Avrupa / yurt dışı ilanlar', prompt: 'Berlin, Londra, Amsterdam gibi yurt dışı lokasyonlu iş ilanları neler?' }
+                    ]);
+                }
+                return;
+            }
+
+            if (path.startsWith('/users')) {
+                if (targetUserId && targetUserName) {
+                    if (subtitleEl) subtitleEl.textContent = 'Viewing ' + targetUserName;
+                    if (emptyTitleEl) emptyTitleEl.textContent = 'Connect with ' + targetUserName;
+                    if (emptyDescEl) emptyDescEl.textContent = 'Ask networking tips or generate a tailored outreach message.';
+                    if (askInput) askInput.placeholder = 'Ask how to connect or prepare for a coffee chat...';
+                    renderChips([
+                        { label: 'Draft Outreach Message →', tab: 'tools' },
+                        { label: 'Nasıl iletişime geçebilirim?', prompt: `${targetUserName} ile mentorluk veya kariyer sohbeti için nasıl iletişime geçebilirim?` },
+                        { label: 'Sorabileceğim 3 soru', prompt: `${targetUserName} ile yapacağım kısa bir coffee chat görüşmesinde sorabileceğim 3 etkili soru öner.` }
+                    ]);
+                } else {
+                    if (subtitleEl) subtitleEl.textContent = 'Alumni & Member Directory';
+                    if (emptyTitleEl) emptyTitleEl.textContent = 'Discover alumni mentors';
+                    if (emptyDescEl) emptyDescEl.textContent = 'Find graduates by company, department, or career path.';
+                    if (askInput) askInput.placeholder = 'Ask about alumni mentors or companies...';
+                    renderChips([
+                        { label: 'Bölümümden mezun öner', prompt: 'Bölümümden mezun olup mentorluk alabileceğim kişileri önerir misin?' },
+                        { label: 'Global şirketlerdeki mezunlar', prompt: 'Google, Microsoft, Stripe veya Figma gibi şirketlerde çalışan mezunlar kimler?' },
+                        { label: 'Türkiye teknoloji mezunları', prompt: 'Trendyol, Getir, Insider veya Peak Games gibi şirketlerde çalışan mezunlar kimler?' },
+                        { label: 'Mentorluk mesajı ipuçları', prompt: 'Bir mezuna ilk kez mentorluk mesajı atarken nelere dikkat etmeliyim?' }
+                    ]);
+                }
+                return;
+            }
+
+            if (path.startsWith('/applications')) {
+                if (subtitleEl) subtitleEl.textContent = 'Your Job Applications';
+                if (emptyTitleEl) emptyTitleEl.textContent = 'Prepare for your next step';
+                if (emptyDescEl) emptyDescEl.textContent = 'Get interview tips, follow-up message advice, or similar open roles.';
+                if (askInput) askInput.placeholder = 'Ask about interviews, follow-ups, or new roles...';
+                renderChips([
+                    { label: 'Mülakat hazırlık planı', prompt: 'İş başvurum sonrası teknik ve davranışsal mülakata nasıl hazırlanmalıyım?' },
+                    { label: 'Follow-up maili nasıl yazılır?', prompt: 'Başvurudan 1 hafta sonra gönderilebilecek kibar bir takip (follow-up) mesajı örneği yazar mısın?' },
+                    { label: 'Benzer başka ilan öner', prompt: 'Başvurabileceğim bana uygun başka hangi açık ilanlar var?' },
+                    { label: 'Interview Prep →', tab: 'tools' }
+                ]);
+                return;
+            }
+
+            if (path.startsWith('/panel')) {
+                if (subtitleEl) subtitleEl.textContent = 'Admin & Governance Assistant';
+                if (emptyTitleEl) emptyTitleEl.textContent = 'Manage the alumni network';
+                if (emptyDescEl) emptyDescEl.textContent = 'Draft official announcements, review criteria, or community engagement ideas.';
+                if (askInput) askInput.placeholder = 'Ask to draft an announcement or admin tip...';
+                renderChips([
+                    { label: 'Mezun duyurusu taslağı yaz', prompt: 'Mezun ve öğrencilere yönelik yeni bir networking etkinliği duyuru taslağı yazar mısın?' },
+                    { label: 'İlan onay kriterleri', prompt: 'Mezunların gönderdiği iş ilanlarını onaylarken dikkat etmem gereken 4 temel kriter nedir?' },
+                    { label: 'Etkileşim artırma fikirleri', prompt: 'Mezun platformunda aktif katılımı artıracak 3 pratik fikir önerir misin?' }
+                ]);
+                return;
+            }
+
+            // Default (Home, About, etc.)
+            if (subtitleEl) subtitleEl.textContent = 'Jobs, alumni mentors, announcements & career prep';
+            if (emptyTitleEl) emptyTitleEl.textContent = 'How can I help your career today?';
+            if (emptyDescEl) emptyDescEl.textContent = 'Ask in Turkish or English about all 50 open jobs, alumni mentors, or platform announcements.';
+            if (askInput) askInput.placeholder = 'Ask about jobs, mentors, or announcements...';
+            renderChips([
+                { label: 'Bana uygun ilanlar', prompt: 'Bana en uygun iş ilanları hangileri?' },
+                { label: 'Remote fırsatlar', prompt: 'Remote çalışabileceğim güncel iş ilanları neler?' },
+                { label: 'Mentor mezun öner', prompt: 'Teknoloji şirketlerinde çalışan mezun mentor önerir misin?' },
+                { label: 'Yaklaşan duyurular', prompt: 'Yaklaşan etkinlik, burs veya kariyer duyuruları neler?' }
+            ]);
+        }
+
+        applyPageContext();
+
+        // MATCH SCORE
         if (btnMatch) {
             btnMatch.addEventListener('click', async () => {
                 const jobId = getActiveJobId();
                 if (!jobId) {
                     matchPanel.style.display = 'block';
-                    matchPanel.innerHTML = '<div style="color:#d70015;font-size:13px;">Please select a job opportunity first.</div>';
+                    matchPanel.innerHTML = '<div style="color:#d70015;font-size:12.5px;">Please select a job opportunity first.</div>';
                     return;
                 }
                 btnMatch.disabled = true;
                 const origHtml = btnMatch.innerHTML;
-                btnMatch.textContent = 'Analyzing your profile...';
+                btnMatch.textContent = 'Analyzing profile...';
                 matchPanel.style.display = 'block';
-                matchPanel.innerHTML = '<div style="font-size:13px;color:#6e6e73;">Comparing your department, bio, and background with this role...</div>';
+                matchPanel.innerHTML = '<div class="ai-typing"><span></span><span></span><span></span></div>';
 
                 try {
                     const res = await fetch(`/api/jobs/${jobId}/ai-match`, { method: 'POST' });
@@ -429,32 +1220,32 @@
                     if (!res.ok || !data.success) throw new Error(data.error || 'Could not analyze match.');
                     const a = data.analysis;
                     const scoreColor = a.score >= 75 ? '#248a3d' : a.score >= 50 ? '#b64400' : '#d70015';
-                    const strengthsHtml = (a.strengths || []).map(s => `<li style="margin-bottom:4px;">${escapeHtml(s)}</li>`).join('');
-                    const gapsHtml = (a.gaps || []).map(g => `<li style="margin-bottom:4px;">${escapeHtml(g)}</li>`).join('');
+                    const strengthsHtml = (a.strengths || []).map(s => `<li style="margin-bottom:3px;">${escapeHtml(s)}</li>`).join('');
+                    const gapsHtml = (a.gaps || []).map(g => `<li style="margin-bottom:3px;">${escapeHtml(g)}</li>`).join('');
 
                     matchPanel.innerHTML = `
                         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
-                            <div style="font-size:14px;font-weight:700;color:#1d1d1f;">Profile–Job Match</div>
-                            <div style="font-size:23px;font-weight:700;color:${scoreColor};letter-spacing:-0.02em;">${a.score}%</div>
+                            <div style="font-size:13.5px;font-weight:700;color:#1d1d1f;">Profile–Job Match</div>
+                            <div style="font-size:22px;font-weight:700;color:${scoreColor};letter-spacing:-0.02em;">${a.score}%</div>
                         </div>
                         <div class="ai-score-bar-track">
                             <div class="ai-score-bar-fill" style="width:${a.score}%;background:${scoreColor};"></div>
                         </div>
-                        <p style="font-size:13px;color:#1d1d1f;margin:0 0 10px;line-height:1.5;">${escapeHtml(a.summary)}</p>
-                        <div class="ai-columns">
-                            <div style="background:#ffffff;padding:11px 13px;border-radius:12px;border:1px solid rgba(0,0,0,0.05);">
-                                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#248a3d;margin-bottom:5px;">Key Strengths</div>
-                                <ul style="margin:0;padding-left:16px;font-size:12.5px;color:#1d1d1f;line-height:1.45;">${strengthsHtml}</ul>
+                        <p style="font-size:12.5px;color:#1d1d1f;margin:0 0 10px;line-height:1.5;">${escapeHtml(a.summary)}</p>
+                        <div style="display:grid;gap:8px;">
+                            <div style="background:#ffffff;padding:10px 12px;border-radius:12px;border:1px solid rgba(0,0,0,0.05);">
+                                <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#248a3d;margin-bottom:4px;">Key Strengths</div>
+                                <ul style="margin:0;padding-left:16px;font-size:12px;color:#1d1d1f;line-height:1.45;">${strengthsHtml}</ul>
                             </div>
-                            <div style="background:#ffffff;padding:11px 13px;border-radius:12px;border:1px solid rgba(0,0,0,0.05);">
-                                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#b64400;margin-bottom:5px;">Skills to Strengthen</div>
-                                <ul style="margin:0;padding-left:16px;font-size:12.5px;color:#1d1d1f;line-height:1.45;">${gapsHtml}</ul>
+                            <div style="background:#ffffff;padding:10px 12px;border-radius:12px;border:1px solid rgba(0,0,0,0.05);">
+                                <div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#b64400;margin-bottom:4px;">Skills to Strengthen</div>
+                                <ul style="margin:0;padding-left:16px;font-size:12px;color:#1d1d1f;line-height:1.45;">${gapsHtml}</ul>
                             </div>
                         </div>
-                        ${a.tip ? `<div style="margin-top:10px;padding:10px 12px;background:rgba(0,113,227,0.07);border-radius:10px;font-size:12.5px;color:#1d1d1f;"><strong>Tip:</strong> ${escapeHtml(a.tip)}</div>` : ''}
+                        ${a.tip ? `<div style="margin-top:8px;padding:9px 11px;background:rgba(0,113,227,0.07);border-radius:10px;font-size:12px;color:#1d1d1f;"><strong>Tip:</strong> ${escapeHtml(a.tip)}</div>` : ''}
                     `;
                 } catch (err) {
-                    matchPanel.innerHTML = `<div style="color:#d70015;font-size:13px;">${escapeHtml(err.message)}</div>`;
+                    matchPanel.innerHTML = `<div style="color:#d70015;font-size:12.5px;">${escapeHtml(err.message)}</div>`;
                 } finally {
                     btnMatch.disabled = false;
                     btnMatch.innerHTML = origHtml;
@@ -462,19 +1253,20 @@
             });
         }
 
+        // INTERVIEW QUESTIONS
         if (btnInterview) {
             btnInterview.addEventListener('click', async () => {
                 const jobId = getActiveJobId();
                 if (!jobId) {
-                    interviewPanel.style.display = 'block';
-                    interviewPanel.innerHTML = '<div style="color:#d70015;font-size:13px;">Please select a job opportunity first.</div>';
+                    toolsPanel.style.display = 'block';
+                    toolsPanel.innerHTML = '<div style="color:#d70015;font-size:12.5px;">Please select a job opportunity first.</div>';
                     return;
                 }
                 btnInterview.disabled = true;
                 const origHtml = btnInterview.innerHTML;
                 btnInterview.textContent = 'Generating questions...';
-                interviewPanel.style.display = 'block';
-                interviewPanel.innerHTML = '<div style="font-size:13px;color:#6e6e73;">Preparing 5 tailored technical &amp; behavioral interview questions...</div>';
+                toolsPanel.style.display = 'block';
+                toolsPanel.innerHTML = '<div class="ai-typing"><span></span><span></span><span></span></div>';
 
                 try {
                     const res = await fetch(`/api/jobs/${jobId}/ai-interview`, { method: 'POST' });
@@ -485,18 +1277,18 @@
                         return `
                             <div class="ai-q-item">
                                 <span class="ai-tag ${isTech ? 'ai-tag-tech' : 'ai-tag-behav'}">${escapeHtml(q.type || 'Interview')} #${idx + 1}</span>
-                                <div style="font-size:13px;font-weight:600;color:#1d1d1f;margin-bottom:4px;line-height:1.45;">${escapeHtml(q.question)}</div>
-                                <div style="font-size:12px;color:#6e6e73;line-height:1.45;"><strong>Tip:</strong> ${escapeHtml(q.tip)}</div>
+                                <div style="font-size:12.5px;font-weight:600;color:#1d1d1f;margin-bottom:4px;line-height:1.45;">${escapeHtml(q.question)}</div>
+                                <div style="font-size:11.5px;color:#6e6e73;line-height:1.45;"><strong>Tip:</strong> ${escapeHtml(q.tip)}</div>
                             </div>
                         `;
                     }).join('');
 
-                    interviewPanel.innerHTML = `
-                        <div style="font-size:14px;font-weight:700;color:#1d1d1f;margin-bottom:10px;">Tailored Interview Questions</div>
+                    toolsPanel.innerHTML = `
+                        <div style="font-size:13.5px;font-weight:700;color:#1d1d1f;margin-bottom:9px;">Tailored Interview Questions</div>
                         ${itemsHtml}
                     `;
                 } catch (err) {
-                    interviewPanel.innerHTML = `<div style="color:#d70015;font-size:13px;">${escapeHtml(err.message)}</div>`;
+                    toolsPanel.innerHTML = `<div style="color:#d70015;font-size:12.5px;">${escapeHtml(err.message)}</div>`;
                 } finally {
                     btnInterview.disabled = false;
                     btnInterview.innerHTML = origHtml;
@@ -504,37 +1296,163 @@
             });
         }
 
-        if (askForm) {
-            askForm.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const question = (askInput.value || '').trim();
-                if (!question) return;
+        function renderDraftResult(heading, subject, message) {
+            const fullCopy = (subject ? 'Subject: ' + subject + '\n\n' : '') + (message || '');
+            toolsPanel.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                    <div style="font-size:13.5px;font-weight:700;color:#1d1d1f;">${escapeHtml(heading)}</div>
+                    <button type="button" class="ai-copy-mini" id="btnCopyDraftResult">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        Copy Draft
+                    </button>
+                </div>
+                ${subject ? `<div style="font-size:12px;color:#6e6e73;margin-bottom:7px;"><strong>Subject:</strong> ${escapeHtml(subject)}</div>` : ''}
+                <div class="ai-draft-pre">${escapeHtml(message)}</div>
+            `;
+            const copyBtn = document.getElementById('btnCopyDraftResult');
+            if (copyBtn) copyBtn.addEventListener('click', () => copyText(fullCopy, copyBtn));
+        }
 
-                btnAsk.disabled = true;
-                askPanel.style.display = 'block';
-                askPanel.innerHTML = '<div style="font-size:13px;color:#6e6e73;">Thinking...</div>';
+        // COVER LETTER
+        if (btnCover) {
+            btnCover.addEventListener('click', async () => {
+                const jobId = getActiveJobId();
+                if (!jobId) {
+                    toolsPanel.style.display = 'block';
+                    toolsPanel.innerHTML = '<div style="color:#d70015;font-size:12.5px;">Please select a job opportunity first.</div>';
+                    return;
+                }
+                btnCover.disabled = true;
+                const orig = btnCover.textContent;
+                btnCover.textContent = 'Writing...';
+                toolsPanel.style.display = 'block';
+                toolsPanel.innerHTML = '<div class="ai-typing"><span></span><span></span><span></span></div>';
 
                 try {
-                    const res = await fetch('/api/ai/ask', {
+                    const res = await fetch(`/api/jobs/${jobId}/ai-cover-letter`, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ question })
+                        body: JSON.stringify({ tone: coverTone ? coverTone.value : 'professional' })
                     });
                     const data = await res.json();
-                    if (!res.ok || !data.success) throw new Error(data.error || 'Could not get an answer.');
-
-                    const recLinks = (data.recommendedJobs || []).map(j =>
-                        `<a href="/jobs/${j.id}" style="display:inline-block;margin:6px 6px 0 0;padding:4px 10px;border-radius:999px;background:#ffffff;border:1px solid rgba(0,0,0,0.12);font-size:12px;font-weight:600;color:#1d1d1f;text-decoration:none;">${escapeHtml(j.title)} @ ${escapeHtml(j.company)} ↗</a>`
-                    ).join('');
-
-                    askPanel.innerHTML = `
-                        <div style="font-size:13.5px;color:#1d1d1f;line-height:1.55;white-space:pre-line;">${escapeHtml(data.answer)}</div>
-                        ${recLinks ? `<div style="margin-top:8px;">${recLinks}</div>` : ''}
-                    `;
+                    if (!res.ok || !data.success) throw new Error(data.error || 'Could not generate cover note.');
+                    renderDraftResult('Application Cover Note', data.subject, data.message);
                 } catch (err) {
-                    askPanel.innerHTML = `<div style="color:#d70015;font-size:13px;">${escapeHtml(err.message)}</div>`;
+                    toolsPanel.innerHTML = `<div style="color:#d70015;font-size:12.5px;">${escapeHtml(err.message)}</div>`;
                 } finally {
-                    btnAsk.disabled = false;
+                    btnCover.disabled = false;
+                    btnCover.textContent = orig;
+                }
+            });
+        }
+
+        // ALUMNI OUTREACH DRAFT (on /users and /users/:id)
+        if (btnOutreach) {
+            btnOutreach.addEventListener('click', async () => {
+                const uid = targetUserId || (memberSelect ? memberSelect.value : '');
+                if (!uid) {
+                    toolsPanel.style.display = 'block';
+                    toolsPanel.innerHTML = '<div style="color:#d70015;font-size:12.5px;">Please select an alumni member first.</div>';
+                    return;
+                }
+                btnOutreach.disabled = true;
+                const orig = btnOutreach.textContent;
+                btnOutreach.textContent = 'Drafting message...';
+                toolsPanel.style.display = 'block';
+                toolsPanel.innerHTML = '<div class="ai-typing"><span></span><span></span><span></span></div>';
+
+                try {
+                    const res = await fetch(`/api/users/${uid}/ai-outreach`, { method: 'POST' });
+                    const data = await res.json();
+                    if (!res.ok || !data.success) throw new Error(data.error || 'Could not generate outreach message.');
+                    renderDraftResult('Networking Outreach Draft', data.subject, data.message);
+                } catch (err) {
+                    toolsPanel.innerHTML = `<div style="color:#d70015;font-size:12.5px;">${escapeHtml(err.message)}</div>`;
+                } finally {
+                    btnOutreach.disabled = false;
+                    btnOutreach.textContent = orig;
+                }
+            });
+        }
+
+        // ANNOUNCEMENT SUMMARY (on /announcements and /announcements/:id)
+        if (btnAnnSummary) {
+            btnAnnSummary.addEventListener('click', async () => {
+                const aid = announcementId || (annSelect ? annSelect.value : '');
+                if (!aid) {
+                    toolsPanel.style.display = 'block';
+                    toolsPanel.innerHTML = '<div style="color:#d70015;font-size:12.5px;">Please select an announcement first.</div>';
+                    return;
+                }
+                btnAnnSummary.disabled = true;
+                const orig = btnAnnSummary.textContent;
+                btnAnnSummary.textContent = 'Summarizing...';
+                toolsPanel.style.display = 'block';
+                toolsPanel.innerHTML = '<div class="ai-typing"><span></span><span></span><span></span></div>';
+
+                try {
+                    const res = await fetch(`/api/announcements/${aid}/ai-summary`, { method: 'POST' });
+                    const data = await res.json();
+                    if (!res.ok || !data.success) throw new Error(data.error || 'Could not summarize announcement.');
+                    const s = data.summary;
+                    const pointsHtml = (s.keyPoints || []).map(p => `<li style="margin-bottom:4px;">${escapeHtml(p)}</li>`).join('');
+                    const copyPayload = s.headline + '\n\n' + (s.keyPoints || []).map(p => '- ' + p).join('\n') + (s.actionTip ? '\n\nNext Step: ' + s.actionTip : '');
+
+                    toolsPanel.innerHTML = `
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                            <div style="font-size:13.5px;font-weight:700;color:#1d1d1f;">Key Takeaways</div>
+                            <button type="button" class="ai-copy-mini" id="btnCopyAnnSummary">
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                Copy
+                            </button>
+                        </div>
+                        <p style="font-size:12.5px;font-weight:600;color:#1d1d1f;margin:0 0 9px;line-height:1.45;">${escapeHtml(s.headline)}</p>
+                        <div style="background:#ffffff;padding:10px 12px;border-radius:12px;border:1px solid rgba(0,0,0,0.05);">
+                            <ul style="margin:0;padding-left:16px;font-size:12px;color:#1d1d1f;line-height:1.45;">${pointsHtml}</ul>
+                        </div>
+                        ${s.actionTip ? `<div style="margin-top:8px;padding:9px 11px;background:rgba(0,113,227,0.07);border-radius:10px;font-size:12px;color:#1d1d1f;"><strong>Next Step:</strong> ${escapeHtml(s.actionTip)}</div>` : ''}
+                    `;
+                    const cBtn = document.getElementById('btnCopyAnnSummary');
+                    if (cBtn) cBtn.addEventListener('click', () => copyText(copyPayload, cBtn));
+                } catch (err) {
+                    toolsPanel.innerHTML = `<div style="color:#d70015;font-size:12.5px;">${escapeHtml(err.message)}</div>`;
+                } finally {
+                    btnAnnSummary.disabled = false;
+                    btnAnnSummary.textContent = orig;
+                }
+            });
+        }
+
+        // ADMIN ANNOUNCEMENT DRAFT (on /panel)
+        if (btnAdminDraft) {
+            btnAdminDraft.addEventListener('click', async () => {
+                const topic = (adminTopic ? adminTopic.value : '').trim();
+                const category = adminCategory ? adminCategory.value : 'General';
+                if (!topic) {
+                    toolsPanel.style.display = 'block';
+                    toolsPanel.innerHTML = '<div style="color:#d70015;font-size:12.5px;">Please enter a topic first.</div>';
+                    return;
+                }
+                btnAdminDraft.disabled = true;
+                const orig = btnAdminDraft.textContent;
+                btnAdminDraft.textContent = 'Drafting...';
+                toolsPanel.style.display = 'block';
+                toolsPanel.innerHTML = '<div class="ai-typing"><span></span><span></span><span></span></div>';
+
+                try {
+                    const res = await fetch('/api/ai/announcement-draft', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ topic, category })
+                    });
+                    const data = await res.json();
+                    if (!res.ok || !data.success) throw new Error(data.error || 'Could not draft announcement.');
+                    renderDraftResult('Announcement Draft (' + (data.draft.category || category) + ')', data.draft.title, data.draft.content);
+                } catch (err) {
+                    toolsPanel.innerHTML = `<div style="color:#d70015;font-size:12.5px;">${escapeHtml(err.message)}</div>`;
+                } finally {
+                    btnAdminDraft.disabled = false;
+                    btnAdminDraft.textContent = orig;
                 }
             });
         }

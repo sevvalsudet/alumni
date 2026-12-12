@@ -12,8 +12,8 @@ router.get('/', ApiUserController.getAll);
 // GET /api/users/:id -> Belirli bir kullanıcıyı JSON olarak getir
 router.get('/:id', ApiUserController.getById);
 
-// POST /api/users -> Yeni kullanıcı ekle
-router.post('/', ApiUserController.create);
+// POST /api/users -> Yeni kullanıcı ekle (Sadece Admin; normal kayıt /api/auth/register üzerinden yapılır)
+router.post('/', requireAuth, requireAdmin, ApiUserController.create);
 
 // PUT /api/users/:id -> Kullanıcıyı tamamen güncelle (Kendi profili veya Admin)
 router.put('/:id', requireAuth, requireSelfOrAdmin('id'), ApiUserController.update);

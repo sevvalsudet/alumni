@@ -10,7 +10,9 @@
                 <a href="/jobs">Jobs</a>
                 <a href="/applications">Applications</a>
                 <a href="/announcements">Announcements</a>
-                <a href="/api/swagger" target="_blank">Swagger API</a>
+                <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
+                    <a href="/api/swagger" target="_blank">Swagger API</a>
+                <% } %>
                 <a href="https://github.com/sevvalsudet/alumni" target="_blank">GitHub</a>
             </div>
         </div>

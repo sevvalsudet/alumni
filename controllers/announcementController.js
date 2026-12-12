@@ -5,14 +5,25 @@ const AnnouncementModel = require('../models/announcementModel');
 
 const announcementController = {
 
-    // GET /announcements → Tüm duyuruları listele + oluşturma formu
+    // GET /announcements → Onaylı duyuruları (ve Alumni'nin kendi onay bekleyenlerini) listele
     getAll: async (req, res) => {
         try {
-            const announcements = await AnnouncementModel.findAll();
-            res.render('announcements', { announcements });
+            let announcements = await AnnouncementModel.findAll();
+            const isAdmin = req.user && req.user.role === 'Admin';
+            if (!isAdmin) {
+                announcements = announcements.filter(a => {
+                    const status = a.approval_status || 'Approved';
+                    if (status === 'Approved') return true;
+                    return req.user && Number(a.author_id) === Number(req.user.id);
+                });
+            }
+            res.render('announcements', {
+                announcements,
+                pendingNotice: req.query.pending === 'true'
+            });
         } catch (err) {
             console.error('Error fetching announcements:', err);
-            res.status(500).send('<h1>500 - Duyurular yüklenirken hata oluştu</h1>');
+            res.status(500).render('500', { error: err });
         }
     },
 
@@ -30,18 +41,27 @@ const announcementController = {
         }
     },
 
-    // POST /announcements → Yeni duyuru oluştur (form submit)
+    // POST /announcements → Yeni duyuru oluştur (Admin direkt yayınlar, Alumni onaya gönderir)
     create: async (req, res) => {
         try {
             const { title, content, author, date, category } = req.body;
             if (!title || !content) {
                 return res.status(400).send('<h1>Error: title and content are required!</h1><a href="/announcements">← Back</a>');
             }
-            await AnnouncementModel.create({ title, content, author, date, category });
-            res.redirect('/announcements');
+            const isAdmin = req.user && req.user.role === 'Admin';
+            await AnnouncementModel.create({
+                title,
+                content,
+                author_id: req.user ? req.user.id : 1,
+                author: author || (req.user ? req.user.name : 'Office of Alumni Relations'),
+                date,
+                category,
+                approval_status: isAdmin ? 'Approved' : 'Pending'
+            });
+            res.redirect(isAdmin ? '/announcements' : '/announcements?pending=true');
         } catch (err) {
             console.error('Error creating announcement:', err);
-            res.status(500).send('<h1>500 - Duyuru oluşturulamadı</h1>');
+            res.status(500).render('500', { error: err });
         }
     },
 

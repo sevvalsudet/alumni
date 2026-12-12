@@ -6,13 +6,13 @@
 const express = require('express');
 const router = express.Router();
 const announcementController = require('../controllers/announcementController');
-const { requireAuth, requireAdmin } = require('../middlewares/authMiddleware');
+const { requireAuth, requireAdmin, requireAlumniOrAdmin } = require('../middlewares/authMiddleware');
 
 // GET  /announcements           → Tüm duyuruları listele + oluşturma formu
 router.get('/', announcementController.getAll);
 
-// POST /announcements           → Yeni duyuru oluştur (Sadece Admin)
-router.post('/', requireAuth, requireAdmin, announcementController.create);
+// POST /announcements           → Yeni duyuru oluştur (Admin direkt yayınlar, Alumni Admin onayına gönderir)
+router.post('/', requireAuth, requireAlumniOrAdmin, announcementController.create);
 
 // GET  /announcements/:id/edit  → Düzenleme formunu göster (Sadece Admin)
 router.get('/:id/edit', requireAuth, requireAdmin, announcementController.editForm);

@@ -246,6 +246,39 @@ const mailService = {
         });
 
         return mailService.sendMail({ to: user.email, subject, text, html });
+    },
+
+    /**
+     * 6. Moderation decision email when an Admin approves or rejects an Alumni submission
+     */
+    sendSubmissionApprovalEmail: async ({ user, itemType, title, status }) => {
+        if (!user || !user.email) return { sent: false, skipped: true };
+
+        const isApproved = status === 'Approved';
+        const subject = `${itemType} ${isApproved ? 'Approved & Published' : 'Not Approved'}: ${title}`;
+        const text = isApproved
+            ? `Hi ${user.name},\n\nGreat news! Your ${itemType.toLowerCase()} "${title}" has been approved by an administrator and is now live on Alumni Platform.\n\nBest regards,\nAlumni Platform`
+            : `Hi ${user.name},\n\nYour ${itemType.toLowerCase()} submission "${title}" was reviewed by an administrator and was not approved for publication.\n\nBest regards,\nAlumni Platform`;
+
+        const badgeColor = isApproved ? '#248a3d' : '#d70015';
+        const html = wrapEmailTemplate({
+            title: isApproved ? `${itemType} Approved` : `${itemType} Not Approved`,
+            badge: 'Moderation Update',
+            bodyHtml: `
+                <p style="margin-top:0;">Hi <strong>${user.name}</strong>,</p>
+                <p>${isApproved
+                    ? `Your ${itemType.toLowerCase()} submission has been reviewed and <strong>approved</strong> by an administrator. It is now live on the platform.`
+                    : `Your ${itemType.toLowerCase()} submission was reviewed by an administrator and was <strong>not approved</strong> for publication.`}</p>
+                <div style="background:#f5f5f7;border-radius:12px;padding:14px 18px;margin:18px 0;font-size:14px;">
+                    <div><strong>Type:</strong> ${itemType}</div>
+                    <div><strong>Title:</strong> ${title}</div>
+                    <div><strong>Decision:</strong> <span style="display:inline-block;padding:2px 10px;border-radius:999px;background:${badgeColor};color:#ffffff;font-size:12px;font-weight:600;">${status}</span></div>
+                </div>
+                <p style="margin-bottom:0;">Thank you for contributing to the Alumni community.</p>
+            `
+        });
+
+        return mailService.sendMail({ to: user.email, subject, text, html });
     }
 };
 

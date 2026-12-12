@@ -6,14 +6,14 @@ const router = express.Router();
 const applicationController = require('../controllers/applicationController');
 const { requireAuth, requireAlumniOrAdmin } = require('../middlewares/authMiddleware');
 
-// 📖 [DIRECT] GET /applications -> Tüm başvuruları listeleyen View
-router.get('/', applicationController.getAll);
+// 📖 [DIRECT] GET /applications -> Başvuruları listeleyen View (Oturum zorunlu; role göre filtrelenir)
+router.get('/', requireAuth, applicationController.getAll);
 
 // ➕ [DIRECT] POST /applications -> Formdan yeni başvuru ekleyen rota (Oturum zorunlu)
 router.post('/', requireAuth, applicationController.create);
 
-// 🔍 [DIRECT] GET /applications/:id -> Tek bir başvurunun detay View'ı
-router.get('/:id', applicationController.getById);
+// 🔍 [DIRECT] GET /applications/:id -> Tek bir başvurunun detay View'ı (Sahibi, ilan sahibi veya Admin)
+router.get('/:id', requireAuth, applicationController.getById);
 
 // 🩹 [DIRECT] POST /applications/:id/status -> Başvuru durumunu güncelleyen rota (Alumni veya Admin)
 router.post('/:id/status', requireAuth, requireAlumniOrAdmin, applicationController.updateStatus);

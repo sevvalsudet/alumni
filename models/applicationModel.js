@@ -3,9 +3,12 @@
 // Migration dosyasına (005_create_applications_table.sql) dayalı veri modeli ve ilişkileri (Relationships).
 
 const { pool } = require('../config/db');
+const fs = require('fs');
+const path = require('path');
+const SEED_PATH = path.join(__dirname, '..', 'data', 'seedData.json');
 
 // In-memory fallback veri kümesi (DB bağlantısı olmadan veya çevrimdışıyken arayüzün kesintisiz çalışması için)
-let fallbackApplications = [
+let defaultFallbackApplications = [
     {
         id: 1,
         job_id: 1,
@@ -49,6 +52,33 @@ let fallbackApplications = [
         updated_at: new Date().toISOString()
     }
 ];
+
+function loadFallbackApplications() {
+    if (fs.existsSync(SEED_PATH)) {
+        try {
+            const data = JSON.parse(fs.readFileSync(SEED_PATH, 'utf8'));
+            if (Array.isArray(data.applications) && data.applications.length > 0) {
+                return data.applications;
+            }
+        } catch (e) {}
+    }
+    return defaultFallbackApplications;
+}
+
+function persistFallbackApplications() {
+    try {
+        let data = {};
+        if (fs.existsSync(SEED_PATH)) {
+            data = JSON.parse(fs.readFileSync(SEED_PATH, 'utf8'));
+        }
+        data.applications = fallbackApplications;
+        fs.writeFileSync(SEED_PATH, JSON.stringify(data, null, 2), 'utf8');
+    } catch (e) {
+        console.error('Failed to persist fallback applications:', e.message);
+    }
+}
+
+let fallbackApplications = loadFallbackApplications();
 
 const ApplicationModel = {
     // ==========================================
@@ -194,6 +224,7 @@ const ApplicationModel = {
                 updated_at: new Date().toISOString()
             };
             fallbackApplications.unshift(newApp);
+            persistFallbackApplications();
             return newApp;
         }
     },
@@ -222,6 +253,7 @@ const ApplicationModel = {
                 id: Number(id),
                 updated_at: new Date().toISOString()
             };
+            persistFallbackApplications();
             return fallbackApplications[index];
         }
     },
@@ -236,6 +268,7 @@ const ApplicationModel = {
             if (!app) return null;
             app.status = status;
             app.updated_at = new Date().toISOString();
+            persistFallbackApplications();
             return app;
         }
     },
@@ -250,7 +283,9 @@ const ApplicationModel = {
         } catch (err) {
             const index = fallbackApplications.findIndex(a => a.id === Number(id));
             if (index === -1) return null;
-            return fallbackApplications.splice(index, 1)[0];
+            const deleted = fallbackApplications.splice(index, 1)[0];
+            persistFallbackApplications();
+            return deleted;
         }
     },
 

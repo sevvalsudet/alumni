@@ -3,53 +3,111 @@
 <head>
     <%- include('partials/head', { title: job.title + ' • ' + job.company }) %>
     <style>
-        .job-detail-card {
-            padding: 22px 26px !important;
+        .detail-shell {
+            max-width: 920px;
+            margin: 24px auto 72px;
         }
-        .detail-meta-bar {
-            background: #ffffff;
-            border: 1px solid rgba(0, 0, 0, 0.05);
-            border-radius: 12px;
-            padding: 10px 16px;
-            margin: 14px 0;
+        .detail-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--ink-secondary);
+            text-decoration: none;
+            margin-bottom: 16px;
+            transition: color 0.15s ease;
+        }
+        .detail-back:hover { color: var(--ink); }
+        .detail-surface {
+            background: #f5f5f7;
+            border: none;
+            border-radius: 28px;
+            padding: 32px 36px;
+            box-shadow: none;
+            margin-bottom: 20px;
+        }
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding-bottom: 18px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            margin-bottom: 18px;
+        }
+        .detail-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1d1d1f;
+            letter-spacing: -0.025em;
+            margin: 0 0 6px;
+        }
+        .detail-meta {
+            font-size: 13.5px;
+            color: var(--ink-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .meta-strip {
+            background: rgb(245, 245, 247);
+            border-radius: 14px;
+            padding: 12px 18px;
+            margin-bottom: 18px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 12px 24px;
+            gap: 10px 24px;
             font-size: 13.5px;
+        }
+        .meta-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--ink-muted);
+            margin-right: 6px;
         }
         .job-body-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 14px;
-            margin-top: 12px;
         }
         .job-body-grid.single-col {
             grid-template-columns: 1fr;
         }
-        @media (max-width: 760px) {
-            .job-body-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-        .content-box {
-            background: var(--canvas-card);
-            border: 1px solid var(--hairline-soft);
-            border-radius: 14px;
-            padding: 14px 16px;
+        .detail-text-box {
+            background: rgb(245, 245, 247);
+            border-radius: 16px;
+            padding: 16px 18px;
             margin-top: 6px;
-            color: var(--ink);
-            line-height: 1.55;
+            color: #1d1d1f;
+            line-height: 1.6;
             white-space: pre-line;
             font-size: 14px;
         }
-        .apply-box {
-            background: #fbfdff;
-            border: 1px dashed var(--apple-blue);
-            border-radius: var(--radius-lg);
-            padding: 28px;
-            margin-top: 32px;
+        .detail-footer-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid rgba(0, 0, 0, 0.06);
+        }
+        .apply-form-panel {
+            margin-top: 18px;
+            padding: 20px 22px;
+            background: rgb(245, 245, 247);
+            border-radius: 18px;
+        }
+        @media (max-width: 720px) {
+            .detail-surface { padding: 24px 20px; }
+            .job-body-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -57,176 +115,182 @@
     <%- include('partials/navbar', { active: 'jobs' }) %>
 
     <main class="container">
-        <div style="margin: 20px 0 16px;">
-            <a href="/jobs" class="link-chevron" style="font-weight: 600;">← Back to Job Opportunities</a>
-        </div>
-
-        <div class="card job-detail-card">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--hairline-soft);">
-                <div>
-                    <h1 style="font-size: 24px; font-weight: 700; color: var(--ink); margin-bottom: 4px; letter-spacing: -0.02em;"><%= job.title %></h1>
-                    <div style="font-size: 14px; color: var(--ink-secondary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                        <span style="display: inline-flex; align-items: center; gap: 5px; color: var(--ink); font-weight: 600;">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/></svg>
-                            <%= job.company %>
-                        </span>
-                        <span>&bull;</span>
-                        <span style="display: inline-flex; align-items: center; gap: 4px;">
-                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                            <%= job.location || 'Location unspecified' %>
-                        </span>
-                        <span>&bull;</span>
-                        <span style="font-family: monospace; font-size: 12.5px;">#<%= job.id %></span>
-                    </div>
-                </div>
-                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                    <span class="badge badge-jobs"><%= job.employment_type %></span>
-                    <span class="badge badge-users"><%= job.experience_level %></span>
-                    <% if (job.salary) { %>
-                        <span class="badge badge-announcements">$<%= Number(job.salary).toLocaleString() %></span>
-                    <% } %>
-                </div>
-            </div>
-
-            <div class="detail-meta-bar">
-                <div style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-                    <span style="font-size: 11px; color: var(--ink-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Posted By</span>
-                    <a href="/users/<%= job.posted_by %>" class="link-chevron" style="font-weight: 600; display: inline-flex; align-items: center; gap: 4px;">
-                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                        <%= job.posted_by_name || 'Member #' + job.posted_by %>
-                    </a>
-                    <% if (job.posted_by_email) { %><span style="color: var(--ink-muted); font-size: 12.5px;">(<%= job.posted_by_email %>)</span><% } %>
-                </div>
-                <div style="display: inline-flex; align-items: center; gap: 6px;">
-                    <span style="font-size: 11px; color: var(--ink-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">Deadline</span>
-                    <span style="font-weight: 600; color: var(--ink);">
-                        <%= job.application_deadline ? String(job.application_deadline).split('T')[0] : 'Open / Ongoing' %>
-                    </span>
-                </div>
-            </div>
-
-            <div class="job-body-grid <%= job.requirements ? '' : 'single-col' %>">
-                <div>
-                    <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-muted);">
-                        Job Description &amp; Scope
-                    </div>
-                    <div class="content-box"><%= job.description %></div>
-                </div>
-                <% if (job.requirements) { %>
-                    <div>
-                        <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-muted);">
-                            Requirements &amp; Qualifications
-                        </div>
-                        <div class="content-box"><%= job.requirements %></div>
-                    </div>
-                <% } %>
-            </div>
-
-            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--hairline-soft); align-items: center;">
-                <a href="/jobs/<%= job.id %>/applications" class="btn btn-outline" style="padding: 8px 16px; font-size: 13px;">
-                    View Applications (<%= applicants ? applicants.length : 0 %>)
-                </a>
-                <% if (job.application_url) { %>
-                    <a href="<%= job.application_url %>" target="_blank" class="btn btn-apple" style="padding: 8px 16px; font-size: 13px;">
-                        Apply via External Portal ↗
-                    </a>
-                <% } %>
-                <% if (job.contact_email) { %>
-                    <a href="mailto:<%= job.contact_email %>" class="btn btn-secondary" style="padding: 8px 16px; font-size: 13px;">
-                        Contact Hiring Team
-                    </a>
-                <% } %>
-                <form action="/jobs/<%= job.id %>/delete" method="POST" style="margin-left: auto;"
-                      onsubmit="return confirm('Are you sure you want to delete this job posting?')">
-                    <button type="submit" class="btn btn-danger" style="padding: 8px 16px; font-size: 13px;">Delete Opportunity</button>
-                </form>
-            </div>
-        </div>
-
-        <!-- M:N APPLICANTS THROUGH APPLICATIONS TABLE -->
-        <div class="card">
-            <h2>
-                <span>Candidates Applied for this Position (<%= applicants ? applicants.length : 0 %>)</span>
-                <span class="badge badge-apps">M:N Relation</span>
-            </h2>
-
-            <% if (!applicants || applicants.length === 0) { %>
-                <div style="text-align: center; color: var(--ink-muted); padding: 35px 20px;">
-                    No candidates have applied for this position yet. You can submit an application using the quick form below.
-                </div>
-            <% } else { %>
-                <div class="table-responsive">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Application ID</th>
-                                <th>Candidate Name</th>
-                                <th>Role / Major</th>
-                                <th>Recruitment Stage</th>
-                                <th style="white-space: nowrap;">Applied Date</th>
-                                <th style="text-align: right; white-space: nowrap;">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <% applicants.forEach(app => { %>
-                                <tr>
-                                    <td><strong style="color: var(--ink);">#<%= app.application_id %></strong></td>
-                                    <td>
-                                        <a href="/users/<%= app.id %>" class="link-chevron" style="font-weight: 600;">
-                                            <%= app.name %>
-                                        </a>
-                                    </td>
-                                    <td><%= app.role %> &bull; <%= app.department || '—' %></td>
-                                    <td>
-                                        <span class="badge badge-apps">
-                                            <%= app.application_status %>
-                                        </span>
-                                    </td>
-                                    <td style="white-space: nowrap; font-variant-numeric: tabular-nums;"><%= String(app.applied_at).split('T')[0] %></td>
-                                    <td style="text-align: right; white-space: nowrap;">
-                                        <a href="/applications/<%= app.application_id %>" class="action-pill action-view">
-                                            Review
-                                        </a>
-                                    </td>
-                                </tr>
-                            <% }) %>
-                        </tbody>
-                    </table>
+        <div class="detail-shell">
+            <% if (typeof appliedSuccess !== 'undefined' && appliedSuccess) { %>
+                <div style="background: rgba(52, 199, 89, 0.1); border: 1px solid rgba(52, 199, 89, 0.25); color: #248a3d; padding: 13px 18px; border-radius: 14px; margin-bottom: 18px; font-size: 13.5px;">
+                    <strong>Application Submitted:</strong> Your application has been recorded and a confirmation email has been sent.
                 </div>
             <% } %>
+            <a href="/jobs" class="detail-back">← Back to Jobs</a>
 
-            <!-- QUICK APPLY FORM -->
-            <div class="apply-box">
-                <h3 style="font-size: 18px; font-weight: 700; color: var(--ink); margin-bottom: 14px;">
-                    Submit Quick Application for this Role
-                </h3>
-                <form action="/applications" method="POST">
-                    <input type="hidden" name="job_id" value="<%= job.id %>">
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label for="user_id">Select Applying Member *</label>
-                            <select id="user_id" name="user_id" required>
-                                <% users.forEach(u => { %>
-                                    <option value="<%= u.id %>"><%= u.name %> (<%= u.role %> - <%= u.department || 'General' %>)</option>
-                                <% }) %>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="resume_url">Resume / Portfolio URL</label>
-                            <input type="url" id="resume_url" name="resume_url" placeholder="https://example.com/cv.pdf">
-                        </div>
-                        <div class="form-group full">
-                            <label for="cover_letter">Cover Letter / Motivation Statement</label>
-                            <textarea id="cover_letter" name="cover_letter" placeholder="Explain your background, key strengths, and motivation for this role..."></textarea>
-                        </div>
-                        <div class="form-group full" style="margin-top: 8px;">
-                            <button type="submit" class="btn btn-runway" style="width: 100%;">
-                                Submit Application
-                            </button>
+            <!-- Main Job Detail Surface -->
+            <div class="detail-surface">
+                <div class="detail-header">
+                    <div>
+                        <h1 class="detail-title"><%= job.title %></h1>
+                        <div class="detail-meta">
+                            <strong style="color: #1d1d1f;"><%= job.company %></strong>
+                            <span>&bull;</span>
+                            <span><%= job.location || 'Location unspecified' %></span>
+                            <span>&bull;</span>
+                            <span style="font-family: monospace; font-size: 12.5px;">#<%= job.id %></span>
                         </div>
                     </div>
-                </form>
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                        <span class="badge badge-jobs"><%= job.employment_type %></span>
+                        <span class="badge badge-jobs"><%= job.experience_level %></span>
+                        <% if (job.salary) { %>
+                            <span class="badge badge-announcements">$<%= Number(job.salary).toLocaleString() %></span>
+                        <% } %>
+                    </div>
+                </div>
+
+                <div class="meta-strip">
+                    <div>
+                        <span class="meta-label">Posted By</span>
+                        <a href="/users/<%= job.posted_by %>" style="color: #1d1d1f; font-weight: 600; text-decoration: none;">
+                            <%= job.posted_by_name || 'Member #' + job.posted_by %>
+                        </a>
+                    </div>
+                    <div>
+                        <span class="meta-label">Deadline</span>
+                        <strong style="color: #1d1d1f;"><%= job.application_deadline ? String(job.application_deadline).split('T')[0] : 'Open / Ongoing' %></strong>
+                    </div>
+                </div>
+
+                <div class="job-body-grid <%= job.requirements ? '' : 'single-col' %>">
+                    <div>
+                        <div class="meta-label">Description</div>
+                        <div class="detail-text-box"><%= job.description %></div>
+                    </div>
+                    <% if (job.requirements) { %>
+                        <div>
+                            <div class="meta-label">Requirements</div>
+                            <div class="detail-text-box"><%= job.requirements %></div>
+                        </div>
+                    <% } %>
+                </div>
+
+                <div class="detail-footer-bar">
+                    <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+                        <button type="button" class="btn btn-runway" style="padding: 9px 18px; font-size: 13.5px;" onclick="const f=document.getElementById('quickApplyFormWrap'); const h=f.style.display==='none'; f.style.display=h?'block':'none'; this.textContent=h?'Close Application Form':'+ Apply Now';">
+                            + Apply Now
+                        </button>
+                    <% } else { %>
+                        <a href="/login?returnTo=/jobs/<%= job.id %>" class="btn btn-runway" style="padding: 9px 18px; font-size: 13.5px;">
+                            Sign In to Apply →
+                        </a>
+                    <% } %>
+
+                    <% if (job.application_url) { %>
+                        <a href="<%= job.application_url %>" target="_blank" class="btn btn-secondary" style="padding: 9px 16px; font-size: 13px;">
+                            External Portal ↗
+                        </a>
+                    <% } %>
+                    <% if (job.contact_email) { %>
+                        <a href="mailto:<%= job.contact_email %>" class="btn btn-secondary" style="padding: 9px 16px; font-size: 13px;">
+                            Contact Team
+                        </a>
+                    <% } %>
+
+                    <% if (typeof canManageJob !== 'undefined' && canManageJob) { %>
+                        <a href="/jobs/<%= job.id %>/applications" class="btn btn-outline" style="padding: 9px 16px; font-size: 13px;">
+                            Applicants (<%= applicants ? applicants.length : 0 %>)
+                        </a>
+                        <form action="/jobs/<%= job.id %>/delete" method="POST" style="margin-left: auto;"
+                              onsubmit="return confirm('Are you sure you want to delete this job posting?')">
+                            <button type="submit" class="btn btn-danger" style="padding: 9px 16px; font-size: 13px;">Delete</button>
+                        </form>
+                    <% } %>
+                </div>
+
+                <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+                <div class="apply-form-panel" id="quickApplyFormWrap" style="display: none;">
+                    <div class="meta-label" style="margin-bottom: 12px;">Submit Application</div>
+                    <form action="/applications" method="POST">
+                        <input type="hidden" name="job_id" value="<%= job.id %>">
+                        <div class="form-grid">
+                            <% if (typeof isAdmin !== 'undefined' && isAdmin && users && users.length > 0) { %>
+                            <div class="form-group">
+                                <label for="user_id">Applying Member *</label>
+                                <select id="user_id" name="user_id" required>
+                                    <% users.forEach(u => { %>
+                                        <option value="<%= u.id %>" <%= Number(currentUser.id) === Number(u.id) ? 'selected' : '' %>><%= u.name %> (<%= u.role %>)</option>
+                                    <% }) %>
+                                </select>
+                            </div>
+                            <% } else { %>
+                            <div class="form-group">
+                                <label>Applying As</label>
+                                <input type="text" value="<%= currentUser.name %> (<%= currentUser.role %>)" disabled style="opacity: 0.75;">
+                            </div>
+                            <% } %>
+                            <div class="form-group">
+                                <label for="resume_url">Resume / Portfolio URL</label>
+                                <input type="url" id="resume_url" name="resume_url" placeholder="https://example.com/cv.pdf">
+                            </div>
+                            <div class="form-group full">
+                                <label for="cover_letter">Cover Letter</label>
+                                <textarea id="cover_letter" name="cover_letter" rows="3" placeholder="Briefly explain your fit and motivation for this role..."></textarea>
+                            </div>
+                            <div class="form-group full" style="margin-top: 4px;">
+                                <button type="submit" class="btn btn-runway" style="width: 100%;">
+                                    Submit Application
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <% } %>
             </div>
+
+            <!-- Applicants Table (Sadece ilan sahibi Alumni veya Admin görür) -->
+            <% if (typeof canManageJob !== 'undefined' && canManageJob) { %>
+            <div class="detail-surface">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+                    <h2 style="margin: 0; font-size: 18px; font-weight: 700; color: #1d1d1f; letter-spacing: -0.02em;">
+                        Applicants (<%= applicants ? applicants.length : 0 %>)
+                    </h2>
+                </div>
+
+                <% if (!applicants || applicants.length === 0) { %>
+                    <div style="text-align: center; color: var(--ink-muted); padding: 24px 16px; font-size: 14px;">
+                        No candidates have applied for this position yet.
+                    </div>
+                <% } else { %>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Candidate</th>
+                                    <th>Department</th>
+                                    <th>Stage</th>
+                                    <th>Applied</th>
+                                    <th style="text-align: right;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% applicants.forEach(app => { %>
+                                    <tr>
+                                        <td>
+                                            <a href="/users/<%= app.id %>" style="font-weight: 600; color: #1d1d1f; text-decoration: none;">
+                                                <%= app.name %>
+                                            </a>
+                                        </td>
+                                        <td><%= app.department || '—' %></td>
+                                        <td><span class="badge badge-apps"><%= app.application_status %></span></td>
+                                        <td style="white-space: nowrap; font-variant-numeric: tabular-nums;"><%= String(app.applied_at).split('T')[0] %></td>
+                                        <td style="text-align: right;">
+                                            <a href="/applications/<%= app.application_id %>" class="action-pill action-view">View</a>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% } %>
+            </div>
+            <% } %>
         </div>
     </main>
 

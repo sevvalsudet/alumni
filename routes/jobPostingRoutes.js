@@ -24,7 +24,7 @@ router.get('/:id', jobPostingController.getById);
 
 const applicationController = require('../controllers/applicationController');
 
-// 📝 [NESTED] GET /jobs/:id/applications -> Bu ilana gelen başvuruları gösteren sayfa
-router.get('/:id/applications', applicationController.getJobApplications);
+// 📝 [NESTED] GET /jobs/:id/applications -> Bu ilana gelen başvuruları gösteren sayfa (İlan sahibi Alumni veya Admin)
+router.get('/:id/applications', requireAuth, requireAlumniOrAdmin, applicationController.getJobApplications);
 
 module.exports = router;

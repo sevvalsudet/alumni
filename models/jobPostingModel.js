@@ -3,9 +3,12 @@
 // Migration dosyasına (004_create_job_postings_table.sql) dayalı veri modeli ve ilişkileri (Relationships).
 
 const { pool } = require('../config/db');
+const fs = require('fs');
+const path = require('path');
+const SEED_PATH = path.join(__dirname, '..', 'data', 'seedData.json');
 
 // In-memory fallback veri kümesi (DB çevrimdışıyken arayüzün kesintisiz çalışması için)
-let fallbackJobPostings = [
+let defaultFallbackJobPostings = [
     {
         id: 1,
         posted_by: 2,
@@ -236,6 +239,33 @@ let fallbackJobPostings = [
     }
 ];
 
+function loadFallbackJobPostings() {
+    if (fs.existsSync(SEED_PATH)) {
+        try {
+            const data = JSON.parse(fs.readFileSync(SEED_PATH, 'utf8'));
+            if (Array.isArray(data.jobPostings) && data.jobPostings.length > 0) {
+                return data.jobPostings;
+            }
+        } catch (e) {}
+    }
+    return defaultFallbackJobPostings;
+}
+
+function persistFallbackJobPostings() {
+    try {
+        let data = {};
+        if (fs.existsSync(SEED_PATH)) {
+            data = JSON.parse(fs.readFileSync(SEED_PATH, 'utf8'));
+        }
+        data.jobPostings = fallbackJobPostings;
+        fs.writeFileSync(SEED_PATH, JSON.stringify(data, null, 2), 'utf8');
+    } catch (e) {
+        console.error('Failed to persist fallback jobs:', e.message);
+    }
+}
+
+let fallbackJobPostings = loadFallbackJobPostings();
+
 const JobPostingModel = {
     // ==========================================
     // 📖 CRUD METOTLARI
@@ -348,10 +378,12 @@ const JobPostingModel = {
                 application_url: data.application_url || null,
                 application_deadline: data.application_deadline || null,
                 is_active: isActive,
+                approval_status: data.approval_status || 'Approved',
                 created_at: new Date().toISOString(),
                 updated_at: new Date().toISOString()
             };
             fallbackJobPostings.unshift(newJob);
+            persistFallbackJobPostings();
             return newJob;
         }
     },
@@ -392,6 +424,7 @@ const JobPostingModel = {
                 id: Number(id),
                 updated_at: new Date().toISOString()
             };
+            persistFallbackJobPostings();
             return fallbackJobPostings[index];
         }
     },
@@ -402,7 +435,7 @@ const JobPostingModel = {
             const allowed = [
                 'title', 'company', 'location', 'employment_type', 'experience_level',
                 'salary', 'description', 'requirements', 'contact_email', 'application_url',
-                'application_deadline', 'is_active'
+                'application_deadline', 'is_active', 'approval_status'
             ];
             const fields = Object.keys(partialData).filter(k => allowed.includes(k));
             if (fields.length === 0) return await JobPostingModel.findById(id);
@@ -417,6 +450,7 @@ const JobPostingModel = {
             const job = fallbackJobPostings.find(j => j.id === Number(id));
             if (!job) return null;
             Object.assign(job, partialData, { updated_at: new Date().toISOString() });
+            persistFallbackJobPostings();
             return job;
         }
     },
@@ -431,7 +465,9 @@ const JobPostingModel = {
         } catch (err) {
             const index = fallbackJobPostings.findIndex(j => j.id === Number(id));
             if (index === -1) return null;
-            return fallbackJobPostings.splice(index, 1)[0];
+            const deleted = fallbackJobPostings.splice(index, 1)[0];
+            persistFallbackJobPostings();
+            return deleted;
         }
     },
 

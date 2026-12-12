@@ -9,8 +9,8 @@ const { requireAuth, requireAdmin, requireSelfOrAdmin } = require('../middleware
 // 📖 1. [READ ALL] GET /users -> Tüm kullanıcıları listeleyen View
 router.get('/', userController.getAll);
 
-// ➕ 2. [CREATE] POST /users -> Formdan gelen yeni kullanıcıyı oluşturan rota
-router.post('/', userController.create);
+// ➕ 2. [CREATE] POST /users -> Formdan gelen yeni kullanıcıyı oluşturan rota (Sadece Admin)
+router.post('/', requireAuth, requireAdmin, userController.create);
 
 // ✏️ 3. [UPDATE VIEW] GET /users/:id/edit -> Kullanıcıyı düzenleme formunu gösteren View (Kendi profili veya Admin)
 router.get('/:id/edit', requireAuth, requireSelfOrAdmin('id'), userController.editForm);

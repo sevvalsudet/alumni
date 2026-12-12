@@ -16,17 +16,19 @@
         }
 
         .metric-card {
-            background: rgb(245, 245, 247);
-            border: 1px solid rgba(0, 0, 0, 0.05);
-            border-radius: 20px;
+            background: #f5f5f7;
+            border: none;
+            border-radius: 24px;
             padding: 22px 24px;
             position: relative;
-            transition: all 0.2s ease;
+            box-shadow: none;
+            transition: transform 0.2s ease, background 0.2s ease;
         }
 
         .metric-card:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+            background: #efeff2;
+            box-shadow: none;
         }
 
         .metric-label {
@@ -113,11 +115,11 @@
 
         /* Tables & Lists */
         .data-card {
-            background: #ffffff;
-            border: 1px solid rgba(0, 0, 0, 0.08);
-            border-radius: 22px;
+            background: #f5f5f7;
+            border: none;
+            border-radius: 28px;
             overflow: hidden;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+            box-shadow: none;
             margin-bottom: 30px;
         }
 
@@ -320,6 +322,9 @@
                         Career Openings
                     </span>
                     <span class="tab-count"><%= jobs.length %></span>
+                    <% if (metrics.pendingJobsCount > 0) { %>
+                        <span style="font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(255,149,0,0.16); color: rgb(182,68,0);"><%= metrics.pendingJobsCount %> Pending</span>
+                    <% } %>
                 </button>
                 <button class="tab-btn" data-tab="applications">
                     <span style="display: inline-flex; align-items: center; gap: 6px;">
@@ -334,6 +339,9 @@
                         Announcements
                     </span>
                     <span class="tab-count"><%= announcements.length %></span>
+                    <% if (metrics.pendingAnnouncementsCount > 0) { %>
+                        <span style="font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(255,149,0,0.16); color: rgb(182,68,0);"><%= metrics.pendingAnnouncementsCount %> Pending</span>
+                    <% } %>
                 </button>
             </div>
 
@@ -457,18 +465,31 @@
                                             <span style="font-size: 12.5px; color: var(--ink-secondary);"><%= job.employment_type %> / <%= job.experience_level %></span>
                                         </td>
                                         <td>
-                                            <form action="/panel/jobs/<%= job.id %>/toggle" method="POST" style="display: inline;">
-                                                <button type="submit" class="btn-action-sm <%= job.is_active ? 'btn-toggle-active' : 'btn-toggle-inactive' %>">
-                                                    <%= job.is_active ? '● Active' : '○ Inactive' %>
-                                                </button>
-                                            </form>
+                                            <% if (job.approval_status === 'Pending') { %>
+                                                <span class="badge-role role-student" style="font-size: 11.5px;">Pending Approval</span>
+                                            <% } else { %>
+                                                <form action="/panel/jobs/<%= job.id %>/toggle" method="POST" style="display: inline;">
+                                                    <button type="submit" class="btn-action-sm <%= job.is_active ? 'btn-toggle-active' : 'btn-toggle-inactive' %>">
+                                                        <%= job.is_active ? '● Active' : '○ Inactive' %>
+                                                    </button>
+                                                </form>
+                                            <% } %>
                                         </td>
                                         <td style="text-align: right;">
                                             <div style="display: inline-flex; gap: 8px;">
-                                                <a href="/jobs/<%= job.id %>/applications" class="btn-action-sm" style="border: 1px solid var(--apple-blue); color: var(--apple-blue);">Applicants</a>
-                                                <form action="/panel/jobs/<%= job.id %>/delete" method="POST" onsubmit="return confirm('Permanently remove listing: <%= job.title %>?');" style="display: inline;">
-                                                    <button type="submit" class="btn-action-sm btn-danger-sm">Delete</button>
-                                                </form>
+                                                <% if (job.approval_status === 'Pending') { %>
+                                                    <form action="/panel/jobs/<%= job.id %>/approve" method="POST" style="display: inline;">
+                                                        <button type="submit" class="btn-action-sm btn-toggle-active">Approve</button>
+                                                    </form>
+                                                    <form action="/panel/jobs/<%= job.id %>/reject" method="POST" onsubmit="return confirm('Reject and remove job: <%= job.title %>?');" style="display: inline;">
+                                                        <button type="submit" class="btn-action-sm btn-danger-sm">Reject</button>
+                                                    </form>
+                                                <% } else { %>
+                                                    <a href="/jobs/<%= job.id %>/applications" class="btn-action-sm" style="border: 1px solid var(--apple-blue); color: var(--apple-blue);">Applicants</a>
+                                                    <form action="/panel/jobs/<%= job.id %>/delete" method="POST" onsubmit="return confirm('Permanently remove listing: <%= job.title %>?');" style="display: inline;">
+                                                        <button type="submit" class="btn-action-sm btn-danger-sm">Delete</button>
+                                                    </form>
+                                                <% } %>
                                             </div>
                                         </td>
                                     </tr>
@@ -620,6 +641,9 @@
                                             <a href="/announcements/<%= ann.id %>" style="font-weight: 600; color: #1d1d1f; text-decoration: none;">
                                                 <%= ann.title %>
                                             </a>
+                                            <% if (ann.approval_status === 'Pending') { %>
+                                                <span class="badge-role role-student" style="margin-left: 6px; font-size: 11px;">Pending Approval</span>
+                                            <% } %>
                                         </td>
                                         <td>
                                             <span style="font-size: 12px; background: rgba(0,0,0,0.05); padding: 3px 8px; border-radius: 6px;"><%= ann.category %></span>
@@ -632,10 +656,19 @@
                                         <td style="color: var(--ink-secondary); font-size: 12.5px;"><%= ann.date %></td>
                                         <td style="text-align: right;">
                                             <div style="display: inline-flex; gap: 8px;">
-                                                <a href="/announcements/<%= ann.id %>/edit" class="btn-action-sm" style="border: 1px solid rgba(0,0,0,0.15); color: #1d1d1f;">Edit</a>
-                                                <form action="/panel/announcements/<%= ann.id %>/delete" method="POST" onsubmit="return confirm('Delete announcement: <%= ann.title %>?');" style="display: inline;">
-                                                    <button type="submit" class="btn-action-sm btn-danger-sm">Delete</button>
-                                                </form>
+                                                <% if (ann.approval_status === 'Pending') { %>
+                                                    <form action="/panel/announcements/<%= ann.id %>/approve" method="POST" style="display: inline;">
+                                                        <button type="submit" class="btn-action-sm btn-toggle-active">Approve</button>
+                                                    </form>
+                                                    <form action="/panel/announcements/<%= ann.id %>/reject" method="POST" onsubmit="return confirm('Reject and remove announcement: <%= ann.title %>?');" style="display: inline;">
+                                                        <button type="submit" class="btn-action-sm btn-danger-sm">Reject</button>
+                                                    </form>
+                                                <% } else { %>
+                                                    <a href="/announcements/<%= ann.id %>/edit" class="btn-action-sm" style="border: 1px solid rgba(0,0,0,0.15); color: #1d1d1f;">Edit</a>
+                                                    <form action="/panel/announcements/<%= ann.id %>/delete" method="POST" onsubmit="return confirm('Delete announcement: <%= ann.title %>?');" style="display: inline;">
+                                                        <button type="submit" class="btn-action-sm btn-danger-sm">Delete</button>
+                                                    </form>
+                                                <% } %>
                                             </div>
                                         </td>
                                     </tr>

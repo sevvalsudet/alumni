@@ -1,47 +1,112 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <%- include('partials/head', { title: 'Application Dossier #' + application.id + ' • Alumni.io' }) %>
+    <%- include('partials/head', { title: 'Application #' + application.id + ' • Alumni.io' }) %>
     <style>
-        .split-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin: 24px 0;
+        .detail-shell {
+            max-width: 920px;
+            margin: 24px auto 72px;
         }
-        .box-panel {
-            background: var(--canvas-parchment);
-            border: 1px solid rgba(0, 0, 0, 0.05);
-            border-radius: var(--radius-md);
-            padding: 20px;
-        }
-        .box-panel h3 {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--ink);
-            margin-bottom: 14px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid var(--hairline-soft);
-        }
-        .box-panel p {
-            font-size: 14px;
+        .detail-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13.5px;
+            font-weight: 600;
             color: var(--ink-secondary);
-            margin-bottom: 8px;
+            text-decoration: none;
+            margin-bottom: 16px;
+            transition: color 0.15s ease;
         }
-        .box-panel p strong {
-            color: var(--ink);
+        .detail-back:hover { color: var(--ink); }
+        .detail-surface {
+            background: #f5f5f7;
+            border: none;
+            border-radius: 28px;
+            padding: 32px 36px;
+            box-shadow: none;
+            margin-bottom: 20px;
         }
-        .status-update-card {
-            background: #fffbeb;
-            border: 1px solid #fde68a;
-            border-radius: var(--radius-md);
-            padding: 22px;
-            margin-top: 26px;
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            flex-wrap: wrap;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            margin-bottom: 22px;
         }
-        @media (max-width: 768px) {
-            .split-grid {
-                grid-template-columns: 1fr;
-            }
+        .detail-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1d1d1f;
+            letter-spacing: -0.025em;
+            margin: 0 0 6px;
+        }
+        .detail-meta {
+            font-size: 13.5px;
+            color: var(--ink-secondary);
+        }
+        .detail-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .detail-tile {
+            background: rgb(245, 245, 247);
+            border-radius: 16px;
+            padding: 18px 20px;
+        }
+        .detail-tile-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--ink-muted);
+            margin-bottom: 10px;
+        }
+        .detail-kv {
+            font-size: 13.5px;
+            color: var(--ink-secondary);
+            margin: 0 0 6px;
+            line-height: 1.5;
+        }
+        .detail-kv strong { color: #1d1d1f; font-weight: 600; }
+        .detail-text-box {
+            background: rgb(245, 245, 247);
+            border-radius: 16px;
+            padding: 18px 20px;
+            font-size: 14.5px;
+            line-height: 1.65;
+            color: #1d1d1f;
+            white-space: pre-wrap;
+        }
+        .stage-bar {
+            margin-top: 20px;
+            background: rgb(245, 245, 247);
+            border-radius: 16px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .detail-footer-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(0, 0, 0, 0.06);
+        }
+        @media (max-width: 720px) {
+            .detail-surface { padding: 24px 20px; }
+            .detail-grid-2 { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -49,115 +114,103 @@
     <%- include('partials/navbar', { active: 'applications' }) %>
 
     <main class="container">
-        <div style="margin: 20px 0 16px;">
-            <a href="/applications" class="link-chevron" style="font-weight: 600;">← Back to Applications Pipeline</a>
-        </div>
+        <div class="detail-shell">
+            <a href="/applications" class="detail-back">← Back to Applications</a>
 
-        <div class="card">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 14px; padding-bottom: 20px; border-bottom: 1px solid var(--hairline-soft);">
-                <div>
-                    <h1 style="font-size: 26px; font-weight: 800; color: var(--ink); margin-bottom: 6px; letter-spacing: -0.02em;">
-                        Application Dossier #<%= application.id %>
-                    </h1>
-                    <div style="font-size: 15px; color: var(--ink-secondary);">
-                        Target: <strong style="color: var(--ink);"><%= application.job_title %></strong> &bull; <%= application.job_company %>
+            <div class="detail-surface">
+                <div class="detail-header">
+                    <div>
+                        <h1 class="detail-title"><%= application.job_title %></h1>
+                        <div class="detail-meta">
+                            <strong style="color: #1d1d1f;"><%= application.job_company %></strong>
+                            &bull; Applicant: <a href="/users/<%= application.user_id %>" style="color: #1d1d1f; font-weight: 600; text-decoration: none;"><%= application.applicant_name %></a>
+                            &bull; <span style="font-family: monospace;">#<%= application.id %></span>
+                        </div>
                     </div>
-                </div>
-                <div>
-                    <% 
+                    <%
                         let badgeStyle = 'badge-announcements';
                         if (application.status === 'Reviewed') badgeStyle = 'badge-stage-reviewed';
                         else if (application.status === 'Interviewing') badgeStyle = 'badge-apps';
                         else if (application.status === 'Accepted') badgeStyle = 'badge-jobs';
                         else if (application.status === 'Rejected') badgeStyle = 'badge-danger';
                     %>
-                    <span class="badge <%= badgeStyle %>" style="font-size: 13.5px; padding: 6px 14px;">
+                    <span class="badge <%= badgeStyle %>" style="font-size: 13px; padding: 6px 14px;">
                         <%= application.status %>
                     </span>
                 </div>
-            </div>
 
-            <div class="split-grid">
-                <div class="box-panel">
-                    <h3>Opportunity Overview</h3>
-                    <p><strong>Position:</strong> <%= application.job_title %></p>
-                    <p><strong>Company:</strong> <%= application.job_company %></p>
-                    <p><strong>Location:</strong> <%= application.job_location || 'Unspecified' %></p>
-                    <p><strong>Employment Type:</strong> <%= application.job_employment_type || 'Full-time' %></p>
-                    <div style="margin-top: 16px;">
-                        <a href="/jobs/<%= application.job_id %>" class="btn btn-secondary" style="font-size: 13px; padding: 6px 14px;">
-                            View Opportunity Details →
-                        </a>
+                <div class="detail-grid-2">
+                    <div class="detail-tile">
+                        <div class="detail-tile-label">Opportunity</div>
+                        <p class="detail-kv"><strong>Role:</strong> <%= application.job_title %></p>
+                        <p class="detail-kv"><strong>Company:</strong> <%= application.job_company %></p>
+                        <p class="detail-kv"><strong>Location:</strong> <%= application.job_location || 'Unspecified' %> &bull; <%= application.job_employment_type || 'Full-time' %></p>
+                        <div style="margin-top: 12px;">
+                            <a href="/jobs/<%= application.job_id %>" class="link-chevron" style="font-size: 13px; font-weight: 600;">View Job Posting ›</a>
+                        </div>
+                    </div>
+
+                    <div class="detail-tile">
+                        <div class="detail-tile-label">Candidate</div>
+                        <p class="detail-kv"><strong>Name:</strong> <%= application.applicant_name %></p>
+                        <p class="detail-kv"><strong>Email:</strong> <%= application.applicant_email %></p>
+                        <p class="detail-kv"><strong>Department:</strong> <%= application.applicant_department || '—' %></p>
+                        <div style="margin-top: 12px;">
+                            <a href="/users/<%= application.user_id %>" class="link-chevron" style="font-size: 13px; font-weight: 600;">View Member Profile ›</a>
+                        </div>
                     </div>
                 </div>
 
-                <div class="box-panel">
-                    <h3>Candidate Dossier</h3>
-                    <p><strong>Full Name:</strong> <%= application.applicant_name %></p>
-                    <p><strong>Email:</strong> <%= application.applicant_email %></p>
-                    <p><strong>Department / Major:</strong> <%= application.applicant_department || '—' %></p>
-                    <% if (application.applicant_current_company) { %>
-                        <p><strong>Current Company:</strong> <%= application.applicant_current_company %></p>
-                    <% } %>
-                    <div style="margin-top: 16px;">
-                        <a href="/users/<%= application.user_id %>" class="btn btn-secondary" style="font-size: 13px; padding: 6px 14px;">
-                            View Member Profile →
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); margin-top: 20px;">
-                Resume / Portfolio
-            </div>
-            <div style="margin-top: 8px;">
                 <% if (application.resume_url) { %>
-                    <a href="<%= application.resume_url %>" target="_blank" class="btn btn-apple">
-                        View Resume & Portfolio ↗
+                <div style="margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 14px 18px; background: rgb(245, 245, 247); border-radius: 14px;">
+                    <div>
+                        <div class="detail-tile-label" style="margin-bottom: 2px;">Resume / Portfolio</div>
+                        <div style="font-size: 13px; color: var(--ink-secondary); word-break: break-all;"><%= application.resume_url %></div>
+                    </div>
+                    <a href="<%= application.resume_url %>" target="_blank" class="btn btn-secondary" style="padding: 7px 14px; font-size: 13px;">
+                        Open Link ↗
                     </a>
-                    <span style="font-size: 13px; color: var(--ink-muted); margin-left: 10px;">(<%= application.resume_url %>)</span>
-                <% } else { %>
-                    <span style="color: var(--ink-muted); font-style: italic; font-size: 14px;">No resume link submitted.</span>
-                <% } %>
-            </div>
-
-            <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); margin-top: 24px;">
-                Cover Letter / Motivation Statement
-            </div>
-            <div style="background: var(--canvas-parchment); border: 1px solid rgba(0, 0, 0, 0.05); border-radius: var(--radius-md); padding: 18px; margin-top: 8px; color: var(--ink); line-height: 1.6; white-space: pre-wrap;">
-                <%= application.cover_letter || 'No cover letter provided.' %>
-            </div>
-
-            <div class="status-update-card">
-                <h3 style="font-size: 15px; font-weight: 700; color: #b45309; margin-bottom: 10px;">
-                    Update Recruitment Stage
-                </h3>
-                <form action="/applications/<%= application.id %>/status" method="POST" style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <select name="status" style="flex: 1; min-width: 220px;">
-                        <option value="Pending" <%= application.status === 'Pending' ? 'selected' : '' %>>Pending</option>
-                        <option value="Reviewed" <%= application.status === 'Reviewed' ? 'selected' : '' %>>Reviewed</option>
-                        <option value="Interviewing" <%= application.status === 'Interviewing' ? 'selected' : '' %>>Interviewing</option>
-                        <option value="Accepted" <%= application.status === 'Accepted' ? 'selected' : '' %>>Accepted</option>
-                        <option value="Rejected" <%= application.status === 'Rejected' ? 'selected' : '' %>>Rejected</option>
-                    </select>
-                    <button type="submit" class="btn btn-runway">
-                        Update Stage
-                    </button>
-                </form>
-            </div>
-
-            <div style="display: flex; gap: 10px; margin-top: 25px; padding-top: 18px; border-top: 1px solid var(--hairline-soft); align-items: center; justify-content: space-between; flex-wrap: wrap;">
-                <div style="font-size: 13px; color: var(--ink-muted);">
-                    <span style="display: inline-flex; align-items: center; gap: 5px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> Submitted: <%= new Date(application.applied_at).toLocaleString() %></span>
                 </div>
-                <div style="display: flex; gap: 10px;">
-                    <a href="/jobs/<%= application.job_id %>/applications" class="btn btn-secondary">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Other Applicants for this Role
-                    </a>
-                    <form action="/applications/<%= application.id %>/delete" method="POST"
-                          onsubmit="return confirm('Are you sure you want to delete this application dossier?')">
-                        <button type="submit" class="btn btn-danger">Delete Application</button>
+                <% } %>
+
+                <div class="detail-tile-label" style="margin-bottom: 8px;">Cover Letter</div>
+                <div class="detail-text-box"><%= application.cover_letter || 'No cover letter provided.' %></div>
+
+                <% if (typeof canReview !== 'undefined' && canReview) { %>
+                <div class="stage-bar">
+                    <div class="detail-tile-label" style="margin: 0;">Recruitment Stage</div>
+                    <form action="/applications/<%= application.id %>/status" method="POST" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; flex: 1; justify-content: flex-end;">
+                        <select name="status" style="max-width: 220px; padding: 8px 12px; border-radius: 10px; font-size: 13.5px;">
+                            <option value="Pending" <%= application.status === 'Pending' ? 'selected' : '' %>>Pending</option>
+                            <option value="Reviewed" <%= application.status === 'Reviewed' ? 'selected' : '' %>>Reviewed</option>
+                            <option value="Interviewing" <%= application.status === 'Interviewing' ? 'selected' : '' %>>Interviewing</option>
+                            <option value="Accepted" <%= application.status === 'Accepted' ? 'selected' : '' %>>Accepted</option>
+                            <option value="Rejected" <%= application.status === 'Rejected' ? 'selected' : '' %>>Rejected</option>
+                        </select>
+                        <button type="submit" class="btn btn-runway" style="padding: 8px 18px; font-size: 13px;">
+                            Update Stage
+                        </button>
                     </form>
+                </div>
+                <% } %>
+
+                <div class="detail-footer-bar">
+                    <span style="font-size: 12.5px; color: var(--ink-muted);">
+                        Submitted <%= String(application.applied_at).split('T')[0] %>
+                    </span>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <% if (typeof canReview !== 'undefined' && canReview) { %>
+                            <a href="/jobs/<%= application.job_id %>/applications" class="btn btn-secondary" style="padding: 8px 16px; font-size: 13px;">
+                                All Applicants
+                            </a>
+                        <% } %>
+                        <% if (typeof canDelete !== 'undefined' && canDelete) { %>
+                            <form action="/applications/<%= application.id %>/delete" method="POST"
+                                  onsubmit="return confirm('Are you sure you want to delete this application?')">
+                                <button type="submit" class="btn btn-danger" style="padding: 8px 16px; font-size: 13px;">Delete Application</button>
+                            </form>
+                        <% } %>
+                    </div>
                 </div>
             </div>
         </div>
