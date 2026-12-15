@@ -589,8 +589,10 @@ const authController = {
         });
     },
 
-    // Helper: Token çözümleme
+    // Helper: Token çözümleme & şifre yardımcıları
     verifyAuthToken,
+    hashPassword,
+    verifyPassword,
     COOKIE_NAME
 };
 

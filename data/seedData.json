@@ -9,20 +9,22 @@
       "name": "Şevval Sude",
       "email": "sevvalsude@alumni.edu",
       "password_hash": "$2b$10$hashedPasswordSamplePlaceholder12345",
-      "role": "Admin",
+      "role": "Alumni",
       "department": "Computer Engineering",
-      "company": null,
-      "graduation_year": null,
-      "bio": "entrepreneur, public speaker, founder",
+      "company": "Apple",
+      "graduation_year": 2022,
+      "bio": "As a 2022 Istanbul University Computer Engineering graduate now working at Apple, I am passionate about building innovative technology and solving complex engineering challenges. I truly value the foundation my alma mater provided and am always eager to connect with fellow alumni. I am warmly open to mentoring current students and graduates as they navigate their careers in tech.",
       "phone": "(437) 864-7981 x609",
       "linkedin_url": "https://linkedin.com/in/bridie-weimann",
-      "github_url": "https://github.com/bridieweimann"
+      "github_url": "https://github.com/bridieweimann",
+      "avatar_url": "/uploads/avatars/user-1-1797357316112.jpg",
+      "open_to_mentoring": true
     },
     {
       "id": 2,
       "name": "Sude Toprak",
       "email": "sude@alumni.edu",
-      "password_hash": "$2b$10$hashedPasswordSamplePlaceholder12345",
+      "password_hash": "b20af7de59c402de1b37b88bf47dabc3:c7aabe71f9569c90847b713bbc6b0f2b6f2efc8137e4f86eec2203be1b63e43edca2cc1c9cfb2ad150958f6275d94ab80589f21d4aab5ede7e67372658f0ccb1",
       "role": "Alumni",
       "department": "Computer Engineering",
       "company": "Google",
@@ -30,11 +32,12 @@
       "bio": null,
       "phone": "750-340-3006",
       "linkedin_url": "https://linkedin.com/in/stanford-morar",
-      "github_url": "https://github.com/stanfordmorar"
+      "github_url": "https://github.com/stanfordmorar",
+      "open_to_mentoring": true
     },
     {
       "id": 3,
-      "name": "Şevval Çelik",
+      "name": "Berru Tiryaki",
       "email": "sevval@alumni.edu",
       "password_hash": "$2b$10$hashedPasswordSamplePlaceholder12345",
       "role": "Alumni",
@@ -44,7 +47,8 @@
       "bio": null,
       "phone": "(698) 560-0982 x393",
       "linkedin_url": "https://linkedin.com/in/justine-koelpin",
-      "github_url": "https://github.com/justinekoelpin"
+      "github_url": "https://github.com/justinekoelpin",
+      "open_to_mentoring": true
     },
     {
       "id": 4,
@@ -58,7 +62,8 @@
       "bio": "public speaker, artist",
       "phone": "353.249.8893 x96381",
       "linkedin_url": "https://linkedin.com/in/rafaela-nader",
-      "github_url": "https://github.com/rafaelanader"
+      "github_url": "https://github.com/rafaelanader",
+      "open_to_mentoring": false
     },
     {
       "id": 5,
@@ -72,7 +77,8 @@
       "bio": "interior advocate, inventor",
       "phone": "1-759-820-9204 x92084",
       "linkedin_url": "https://linkedin.com/in/rigoberto-kuphal",
-      "github_url": "https://github.com/rigobertokuphal"
+      "github_url": "https://github.com/rigobertokuphal",
+      "open_to_mentoring": false
     },
     {
       "id": 6,
@@ -86,7 +92,8 @@
       "bio": "designer",
       "phone": "1-916-969-8523 x65507",
       "linkedin_url": "https://linkedin.com/in/americo-satterfield",
-      "github_url": "https://github.com/americosatterfield"
+      "github_url": "https://github.com/americosatterfield",
+      "open_to_mentoring": false
     },
     {
       "id": 7,
@@ -100,7 +107,8 @@
       "bio": "creator, musician, student 🌎",
       "phone": "585-417-3134 x3388",
       "linkedin_url": "https://linkedin.com/in/raphael-ratke",
-      "github_url": "https://github.com/raphaelratke"
+      "github_url": "https://github.com/raphaelratke",
+      "open_to_mentoring": false
     },
     {
       "id": 8,
@@ -114,7 +122,8 @@
       "bio": "patriot, environmentalist, leader 💔",
       "phone": "1-868-360-2434 x8906",
       "linkedin_url": "https://linkedin.com/in/roel-christiansen",
-      "github_url": "https://github.com/roelchristiansen"
+      "github_url": "https://github.com/roelchristiansen",
+      "open_to_mentoring": false
     },
     {
       "id": 9,
@@ -128,7 +137,8 @@
       "bio": "founder",
       "phone": "391.490.2043 x27729",
       "linkedin_url": "https://linkedin.com/in/janice-mcclure",
-      "github_url": "https://github.com/janicemcclure"
+      "github_url": "https://github.com/janicemcclure",
+      "open_to_mentoring": false
     },
     {
       "id": 10,
@@ -142,7 +152,8 @@
       "bio": "feather enthusiast  💧",
       "phone": "217.625.9375 x0557",
       "linkedin_url": "https://linkedin.com/in/consuelo-wintheiser",
-      "github_url": "https://github.com/consuelowintheiser"
+      "github_url": "https://github.com/consuelowintheiser",
+      "open_to_mentoring": false
     },
     {
       "id": 11,
@@ -156,7 +167,8 @@
       "bio": "writer, traveler",
       "phone": "(663) 992-6693",
       "linkedin_url": "https://linkedin.com/in/miller-wilderman",
-      "github_url": "https://github.com/millerwilderman"
+      "github_url": "https://github.com/millerwilderman",
+      "open_to_mentoring": true
     },
     {
       "id": 12,
@@ -170,7 +182,8 @@
       "bio": "teacher, grad",
       "phone": "(820) 788-1925 x918",
       "linkedin_url": "https://linkedin.com/in/jesse-douglas",
-      "github_url": "https://github.com/jessedouglas"
+      "github_url": "https://github.com/jessedouglas",
+      "open_to_mentoring": false
     },
     {
       "id": 13,
@@ -184,7 +197,8 @@
       "bio": "cross-contamination lover  🥍",
       "phone": "1-396-747-6716",
       "linkedin_url": "https://linkedin.com/in/germaine-steuber",
-      "github_url": "https://github.com/germainesteuber"
+      "github_url": "https://github.com/germainesteuber",
+      "open_to_mentoring": false
     },
     {
       "id": 14,
@@ -198,7 +212,8 @@
       "bio": "patriot, person, entrepreneur 🇦🇴",
       "phone": "604-271-1732",
       "linkedin_url": "https://linkedin.com/in/morris-dietrich",
-      "github_url": "https://github.com/morrisdietrich"
+      "github_url": "https://github.com/morrisdietrich",
+      "open_to_mentoring": false
     },
     {
       "id": 15,
@@ -212,7 +227,8 @@
       "bio": "scientist",
       "phone": "(400) 547-5005 x421",
       "linkedin_url": "https://linkedin.com/in/jeramy-bernier",
-      "github_url": "https://github.com/jeramybernier"
+      "github_url": "https://github.com/jeramybernier",
+      "open_to_mentoring": false
     },
     {
       "id": 16,
@@ -226,7 +242,8 @@
       "bio": "public speaker, scientist, traveler",
       "phone": "623-692-3181 x54578",
       "linkedin_url": "https://linkedin.com/in/ted-homenick",
-      "github_url": "https://github.com/tedhomenick"
+      "github_url": "https://github.com/tedhomenick",
+      "open_to_mentoring": false
     },
     {
       "id": 17,
@@ -240,7 +257,8 @@
       "bio": "secret junkie",
       "phone": "865-937-3849 x3751",
       "linkedin_url": "https://linkedin.com/in/korey-swift",
-      "github_url": "https://github.com/koreyswift"
+      "github_url": "https://github.com/koreyswift",
+      "open_to_mentoring": false
     },
     {
       "id": 18,
@@ -254,7 +272,8 @@
       "bio": "whack fan",
       "phone": "1-666-277-8874 x91177",
       "linkedin_url": "https://linkedin.com/in/raina-lesch-pouros",
-      "github_url": "https://github.com/rainalesch-pouros"
+      "github_url": "https://github.com/rainalesch-pouros",
+      "open_to_mentoring": false
     },
     {
       "id": 19,
@@ -268,7 +287,8 @@
       "bio": "overcoat junkie",
       "phone": "1-695-670-5948 x9092",
       "linkedin_url": "https://linkedin.com/in/pete-kirlin",
-      "github_url": "https://github.com/petekirlin"
+      "github_url": "https://github.com/petekirlin",
+      "open_to_mentoring": false
     },
     {
       "id": 20,
@@ -282,7 +302,8 @@
       "bio": "coil enthusiast",
       "phone": "(651) 414-3901 x84030",
       "linkedin_url": "https://linkedin.com/in/kirstin-douglas",
-      "github_url": "https://github.com/kirstindouglas"
+      "github_url": "https://github.com/kirstindouglas",
+      "open_to_mentoring": false
     },
     {
       "id": 21,
@@ -296,7 +317,8 @@
       "bio": "public speaker",
       "phone": "229-847-3352 x97593",
       "linkedin_url": "https://linkedin.com/in/rachel-buckridge",
-      "github_url": "https://github.com/rachelbuckridge"
+      "github_url": "https://github.com/rachelbuckridge",
+      "open_to_mentoring": false
     },
     {
       "id": 22,
@@ -310,7 +332,8 @@
       "bio": "entrepreneur, photographer, veteran 🦈",
       "phone": "1-881-886-2004 x216",
       "linkedin_url": "https://linkedin.com/in/jayson-kassulke",
-      "github_url": "https://github.com/jaysonkassulke"
+      "github_url": "https://github.com/jaysonkassulke",
+      "open_to_mentoring": false
     },
     {
       "id": 23,
@@ -324,7 +347,8 @@
       "bio": "friend",
       "phone": "(381) 682-0599",
       "linkedin_url": "https://linkedin.com/in/niko-huels",
-      "github_url": "https://github.com/nikohuels"
+      "github_url": "https://github.com/nikohuels",
+      "open_to_mentoring": false
     },
     {
       "id": 24,
@@ -338,7 +362,8 @@
       "bio": "marimba advocate, streamer 🥺",
       "phone": "(275) 451-0064",
       "linkedin_url": "https://linkedin.com/in/deja-kihn",
-      "github_url": "https://github.com/dejakihn"
+      "github_url": "https://github.com/dejakihn",
+      "open_to_mentoring": false
     },
     {
       "id": 25,
@@ -352,22 +377,24 @@
       "bio": "model",
       "phone": "639-361-8353 x754",
       "linkedin_url": "https://linkedin.com/in/zetta-johns",
-      "github_url": "https://github.com/zettajohns"
+      "github_url": "https://github.com/zettajohns",
+      "open_to_mentoring": false
     },
     {
       "id": 26,
-      "name": "Şevval Sude Tan",
+      "name": "Şevval Sude T",
       "email": "sevvalsude34@gmail.com",
       "password_hash": "32ee22526ed5cfd9ed35111695467d58:1385ff563fc99f5afae21fba51e32d280951e92b275f776e6a2f5adf1e8e11392f6da511d937105b0d7c6f02ecb92cf46518089f55f0a0c8fd1cb8db89b3af2d",
       "role": "Admin",
-      "department": "Economics",
-      "company": "Trendyol Tech",
+      "department": "Management Information Systems",
+      "company": "Apple",
       "graduation_year": 2029,
       "bio": "Software Engineering alumna focused on full-stack web platforms and alumni mentorship.",
       "phone": "551 131 81 68",
       "linkedin_url": null,
-      "github_url": null,
-      "job_title": "Software Engineer"
+      "github_url": "https://github.com/sevvalsudet",
+      "job_title": "Software Engineer",
+      "open_to_mentoring": false
     },
     {
       "id": 27,
@@ -382,7 +409,8 @@
       "phone": null,
       "linkedin_url": "https://linkedin.com/in/cemre.karakas",
       "github_url": null,
-      "job_title": "Undergraduate Student"
+      "job_title": "Undergraduate Student",
+      "open_to_mentoring": false
     },
     {
       "id": 28,
@@ -397,7 +425,8 @@
       "github_url": "https://github.com/sarahjenkins",
       "password_hash": "$2b$10$hashedPasswordSamplePlaceholder12345",
       "phone": null,
-      "featured": true
+      "featured": true,
+      "open_to_mentoring": true
     },
     {
       "id": 29,
@@ -411,7 +440,8 @@
       "linkedin_url": "https://linkedin.com/in/mehmet-tan",
       "password_hash": "$2b$10$hashedPasswordSamplePlaceholder12345",
       "phone": null,
-      "featured": true
+      "featured": true,
+      "open_to_mentoring": false
     },
     {
       "id": 30,
@@ -426,7 +456,8 @@
       "github_url": "https://github.com/davidchen",
       "password_hash": "$2b$10$hashedPasswordSamplePlaceholder12345",
       "phone": null,
-      "featured": true
+      "featured": true,
+      "open_to_mentoring": false
     },
     {
       "id": 31,
@@ -440,7 +471,8 @@
       "linkedin_url": "https://linkedin.com/in/elena-rostova",
       "password_hash": "$2b$10$hashedPasswordSamplePlaceholder12345",
       "phone": null,
-      "featured": true
+      "featured": true,
+      "open_to_mentoring": true
     },
     {
       "id": 32,
@@ -455,7 +487,8 @@
       "github_url": "https://github.com/canarslan",
       "password_hash": "$2b$10$hashedPasswordSamplePlaceholder12345",
       "phone": null,
-      "featured": true
+      "featured": true,
+      "open_to_mentoring": false
     },
     {
       "id": 33,
@@ -469,7 +502,8 @@
       "linkedin_url": "https://linkedin.com/in/marcus-vance",
       "password_hash": "$2b$10$hashedPasswordSamplePlaceholder12345",
       "phone": null,
-      "featured": true
+      "featured": true,
+      "open_to_mentoring": false
     },
     {
       "id": 34,
@@ -483,7 +517,8 @@
       "bio": "Computer Engineering student graduating in 2026. Interested in internships, mentorship, and applied research.",
       "linkedin_url": "https://linkedin.com/in/zeynep.karahan",
       "created_at": "2026-09-13T16:54:15.785Z",
-      "updated_at": "2026-09-13T16:54:15.785Z"
+      "updated_at": "2026-09-13T16:54:15.785Z",
+      "open_to_mentoring": false
     },
     {
       "id": 35,
@@ -497,7 +532,8 @@
       "bio": "Senior Backend Engineer at Microsoft. Software Engineering Class of 2017 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/clara.lindqvist",
       "created_at": "2026-09-14T16:54:15.786Z",
-      "updated_at": "2026-09-14T16:54:15.786Z"
+      "updated_at": "2026-09-14T16:54:15.786Z",
+      "open_to_mentoring": true
     },
     {
       "id": 36,
@@ -511,7 +547,8 @@
       "bio": "Product Manager at Insider. Industrial Engineering Class of 2018 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/kerem.soylu",
       "created_at": "2026-09-15T16:54:15.786Z",
-      "updated_at": "2026-09-15T16:54:15.786Z"
+      "updated_at": "2026-09-15T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 37,
@@ -525,7 +562,8 @@
       "bio": "Electrical & Electronics Engineering student graduating in 2026. Interested in internships, mentorship, and applied research.",
       "linkedin_url": "https://linkedin.com/in/liam.henderson",
       "created_at": "2026-09-16T16:54:15.786Z",
-      "updated_at": "2026-09-16T16:54:15.786Z"
+      "updated_at": "2026-09-16T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 38,
@@ -539,7 +577,8 @@
       "bio": "Machine Learning Engineer at Dream Games. Data Science & AI Class of 2020 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/elif.demirtas",
       "created_at": "2026-09-17T16:54:15.786Z",
-      "updated_at": "2026-09-17T16:54:15.786Z"
+      "updated_at": "2026-09-17T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 39,
@@ -553,7 +592,8 @@
       "bio": "Frontend Engineer at Meta. Management Information Systems Class of 2021 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/hannah.brooks",
       "created_at": "2026-09-18T16:54:15.786Z",
-      "updated_at": "2026-09-18T16:54:15.786Z"
+      "updated_at": "2026-09-18T16:54:15.786Z",
+      "open_to_mentoring": true
     },
     {
       "id": 40,
@@ -567,7 +607,8 @@
       "bio": "Business Administration student graduating in 2026. Interested in internships, mentorship, and applied research.",
       "linkedin_url": "https://linkedin.com/in/mertcan.gurbuz",
       "created_at": "2026-09-19T16:54:15.786Z",
-      "updated_at": "2026-09-19T16:54:15.786Z"
+      "updated_at": "2026-09-19T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 41,
@@ -581,7 +622,8 @@
       "bio": "UX Researcher at Databricks. Economics Class of 2023 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/noah.zimmermann",
       "created_at": "2026-09-20T16:54:15.786Z",
-      "updated_at": "2026-09-20T16:54:15.786Z"
+      "updated_at": "2026-09-20T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 42,
@@ -595,7 +637,8 @@
       "bio": "Security Engineer at Garanti BBVA Teknoloji. Computer Engineering Class of 2024 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/defne.aksoy",
       "created_at": "2026-09-21T16:54:15.786Z",
-      "updated_at": "2026-09-21T16:54:15.786Z"
+      "updated_at": "2026-09-21T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 43,
@@ -609,7 +652,8 @@
       "bio": "Software Engineering student graduating in 2026. Interested in internships, mentorship, and applied research.",
       "linkedin_url": "https://linkedin.com/in/sofia.morales",
       "created_at": "2026-09-22T16:54:15.786Z",
-      "updated_at": "2026-09-22T16:54:15.786Z"
+      "updated_at": "2026-09-22T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 44,
@@ -623,7 +667,8 @@
       "bio": "Engineering Manager at Baykar Tech. Industrial Engineering Class of 2016 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/emirhan.doganer",
       "created_at": "2026-09-23T16:54:15.786Z",
-      "updated_at": "2026-09-23T16:54:15.786Z"
+      "updated_at": "2026-09-23T16:54:15.786Z",
+      "open_to_mentoring": true
     },
     {
       "id": 45,
@@ -637,7 +682,8 @@
       "bio": "Solutions Architect at Cloudflare. Electrical & Electronics Engineering Class of 2017 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/lucas.ferreira",
       "created_at": "2026-09-24T16:54:15.786Z",
-      "updated_at": "2026-09-24T16:54:15.786Z"
+      "updated_at": "2026-09-24T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 46,
@@ -651,7 +697,8 @@
       "bio": "Data Science & AI student graduating in 2026. Interested in internships, mentorship, and applied research.",
       "linkedin_url": "https://linkedin.com/in/selin.yilmazer",
       "created_at": "2026-09-25T16:54:15.786Z",
-      "updated_at": "2026-09-25T16:54:15.786Z"
+      "updated_at": "2026-09-25T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 47,
@@ -665,7 +712,8 @@
       "bio": "Full-Stack Developer at Atlassian. Management Information Systems Class of 2019 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/priya.nair",
       "created_at": "2026-09-26T16:54:15.786Z",
-      "updated_at": "2026-09-26T16:54:15.786Z"
+      "updated_at": "2026-09-26T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 48,
@@ -679,7 +727,8 @@
       "bio": "Analytics Engineer at Trendyol Tech. Business Administration Class of 2020 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/burakcan.kayaalp",
       "created_at": "2026-09-27T16:54:15.786Z",
-      "updated_at": "2026-09-27T16:54:15.786Z"
+      "updated_at": "2026-09-27T16:54:15.786Z",
+      "open_to_mentoring": true
     },
     {
       "id": 49,
@@ -693,7 +742,8 @@
       "bio": "Economics student graduating in 2026. Interested in internships, mentorship, and applied research.",
       "linkedin_url": "https://linkedin.com/in/mateo.herrera",
       "created_at": "2026-09-28T16:54:15.786Z",
-      "updated_at": "2026-09-28T16:54:15.786Z"
+      "updated_at": "2026-09-28T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 50,
@@ -707,7 +757,8 @@
       "bio": "Senior Backend Engineer at Insider. Computer Engineering Class of 2022 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/buse.ozdemir",
       "created_at": "2026-09-29T16:54:15.786Z",
-      "updated_at": "2026-09-29T16:54:15.786Z"
+      "updated_at": "2026-09-29T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 51,
@@ -721,7 +772,8 @@
       "bio": "Product Manager at Stripe. Software Engineering Class of 2023 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/amelie.laurent",
       "created_at": "2026-09-30T16:54:15.786Z",
-      "updated_at": "2026-09-30T16:54:15.786Z"
+      "updated_at": "2026-09-30T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 52,
@@ -735,7 +787,8 @@
       "bio": "Industrial Engineering student graduating in 2026. Interested in internships, mentorship, and applied research.",
       "linkedin_url": "https://linkedin.com/in/kaan.tekinoglu",
       "created_at": "2026-10-01T16:54:15.786Z",
-      "updated_at": "2026-10-01T16:54:15.786Z"
+      "updated_at": "2026-10-01T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 53,
@@ -749,7 +802,8 @@
       "bio": "Machine Learning Engineer at Amazon. Electrical & Electronics Engineering Class of 2025 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/julian.petrov",
       "created_at": "2026-10-02T16:54:15.786Z",
-      "updated_at": "2026-10-02T16:54:15.786Z"
+      "updated_at": "2026-10-02T16:54:15.786Z",
+      "open_to_mentoring": true
     },
     {
       "id": 54,
@@ -763,7 +817,8 @@
       "bio": "Frontend Engineer at Aselsan. Data Science & AI Class of 2016 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/i.rem.kilicarslan",
       "created_at": "2026-10-03T16:54:15.786Z",
-      "updated_at": "2026-10-03T16:54:15.786Z"
+      "updated_at": "2026-10-03T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 55,
@@ -777,7 +832,8 @@
       "bio": "Management Information Systems student graduating in 2026. Interested in internships, mentorship, and applied research.",
       "linkedin_url": "https://linkedin.com/in/freya.novak",
       "created_at": "2026-10-04T16:54:15.786Z",
-      "updated_at": "2026-10-04T16:54:15.786Z"
+      "updated_at": "2026-10-04T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 56,
@@ -791,7 +847,8 @@
       "bio": "UX Researcher at Garanti BBVA Teknoloji. Business Administration Class of 2018 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/arda.cetinkaya",
       "created_at": "2026-10-05T16:54:15.786Z",
-      "updated_at": "2026-10-05T16:54:15.786Z"
+      "updated_at": "2026-10-05T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 57,
@@ -805,7 +862,8 @@
       "bio": "Security Engineer at Figma. Economics Class of 2019 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/haruto.sato",
       "created_at": "2026-10-06T16:54:15.786Z",
-      "updated_at": "2026-10-06T16:54:15.786Z"
+      "updated_at": "2026-10-06T16:54:15.786Z",
+      "open_to_mentoring": true
     },
     {
       "id": 58,
@@ -819,7 +877,8 @@
       "bio": "Computer Engineering student graduating in 2026. Interested in internships, mentorship, and applied research.",
       "linkedin_url": "https://linkedin.com/in/melis.sahinoz",
       "created_at": "2026-10-07T16:54:15.786Z",
-      "updated_at": "2026-10-07T16:54:15.786Z"
+      "updated_at": "2026-10-07T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 59,
@@ -833,7 +892,8 @@
       "bio": "Engineering Manager at OpenAI. Software Engineering Class of 2021 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/mei.ling.zhou",
       "created_at": "2026-10-08T16:54:15.786Z",
-      "updated_at": "2026-10-08T16:54:15.786Z"
+      "updated_at": "2026-10-08T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 60,
@@ -847,7 +907,8 @@
       "bio": "Solutions Architect at Iyzico. Industrial Engineering Class of 2022 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/oguzhan.yavuzer",
       "created_at": "2026-10-09T16:54:15.786Z",
-      "updated_at": "2026-10-09T16:54:15.786Z"
+      "updated_at": "2026-10-09T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 61,
@@ -861,7 +922,8 @@
       "bio": "Electrical & Electronics Engineering student graduating in 2026. Interested in internships, mentorship, and applied research.",
       "linkedin_url": "https://linkedin.com/in/oliver.thornton",
       "created_at": "2026-10-10T16:54:15.786Z",
-      "updated_at": "2026-10-10T16:54:15.786Z"
+      "updated_at": "2026-10-10T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 62,
@@ -875,7 +937,8 @@
       "bio": "Full-Stack Developer at Trendyol Tech. Data Science & AI Class of 2024 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/ece.aydinli",
       "created_at": "2026-10-11T16:54:15.786Z",
-      "updated_at": "2026-10-11T16:54:15.786Z"
+      "updated_at": "2026-10-11T16:54:15.786Z",
+      "open_to_mentoring": true
     },
     {
       "id": 63,
@@ -889,7 +952,8 @@
       "bio": "Analytics Engineer at Booking.com. Management Information Systems Class of 2025 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/giulia.conti",
       "created_at": "2026-10-12T16:54:15.786Z",
-      "updated_at": "2026-10-12T16:54:15.786Z"
+      "updated_at": "2026-10-12T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 64,
@@ -903,7 +967,8 @@
       "bio": "Business Administration student graduating in 2026. Interested in internships, mentorship, and applied research.",
       "linkedin_url": "https://linkedin.com/in/furkan.bayraktar",
       "created_at": "2026-10-13T16:54:15.786Z",
-      "updated_at": "2026-10-13T16:54:15.786Z"
+      "updated_at": "2026-10-13T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 65,
@@ -917,7 +982,8 @@
       "bio": "Senior Backend Engineer at Microsoft. Economics Class of 2017 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/daniel.kowalski",
       "created_at": "2026-10-14T16:54:15.786Z",
-      "updated_at": "2026-10-14T16:54:15.786Z"
+      "updated_at": "2026-10-14T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 66,
@@ -931,7 +997,8 @@
       "bio": "Product Manager at Dream Games. Computer Engineering Class of 2018 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/ceren.kocak",
       "created_at": "2026-10-15T16:54:15.786Z",
-      "updated_at": "2026-10-15T16:54:15.786Z"
+      "updated_at": "2026-10-15T16:54:15.786Z",
+      "open_to_mentoring": true
     },
     {
       "id": 67,
@@ -945,7 +1012,8 @@
       "bio": "Software Engineering student graduating in 2026. Interested in internships, mentorship, and applied research.",
       "linkedin_url": "https://linkedin.com/in/nadia.benali",
       "created_at": "2026-10-16T16:54:15.786Z",
-      "updated_at": "2026-10-16T16:54:15.786Z"
+      "updated_at": "2026-10-16T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 68,
@@ -959,7 +1027,8 @@
       "bio": "Machine Learning Engineer at Aselsan. Industrial Engineering Class of 2020 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/berkay.sengul",
       "created_at": "2026-10-17T16:54:15.786Z",
-      "updated_at": "2026-10-17T16:54:15.786Z"
+      "updated_at": "2026-10-17T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 69,
@@ -973,7 +1042,8 @@
       "bio": "Frontend Engineer at Meta. Electrical & Electronics Engineering Class of 2021 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/rohan.kulkarni",
       "created_at": "2026-10-18T16:54:15.786Z",
-      "updated_at": "2026-10-18T16:54:15.786Z"
+      "updated_at": "2026-10-18T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 70,
@@ -987,7 +1057,8 @@
       "bio": "Data Science & AI student graduating in 2026. Interested in internships, mentorship, and applied research.",
       "linkedin_url": "https://linkedin.com/in/dilara.erdogan",
       "created_at": "2026-10-19T16:54:15.786Z",
-      "updated_at": "2026-10-19T16:54:15.786Z"
+      "updated_at": "2026-10-19T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 71,
@@ -1001,7 +1072,8 @@
       "bio": "UX Researcher at Databricks. Management Information Systems Class of 2023 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/chloe.takahashi",
       "created_at": "2026-10-20T16:54:15.786Z",
-      "updated_at": "2026-10-20T16:54:15.786Z"
+      "updated_at": "2026-10-20T16:54:15.786Z",
+      "open_to_mentoring": true
     },
     {
       "id": 72,
@@ -1015,7 +1087,8 @@
       "bio": "Security Engineer at Baykar Tech. Business Administration Class of 2024 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/eren.sarikaya",
       "created_at": "2026-10-21T16:54:15.786Z",
-      "updated_at": "2026-10-21T16:54:15.786Z"
+      "updated_at": "2026-10-21T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 73,
@@ -1029,7 +1102,8 @@
       "bio": "Economics student graduating in 2026. Interested in internships, mentorship, and applied research.",
       "linkedin_url": "https://linkedin.com/in/sebastian.lindner",
       "created_at": "2026-10-22T16:54:15.786Z",
-      "updated_at": "2026-10-22T16:54:15.786Z"
+      "updated_at": "2026-10-22T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 74,
@@ -1043,7 +1117,8 @@
       "bio": "Engineering Manager at Iyzico. Computer Engineering Class of 2016 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/aslihan.ozturk",
       "created_at": "2026-10-23T16:54:15.786Z",
-      "updated_at": "2026-10-23T16:54:15.786Z"
+      "updated_at": "2026-10-23T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 75,
@@ -1057,7 +1132,8 @@
       "bio": "Solutions Architect at Cloudflare. Software Engineering Class of 2017 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/isabella.duarte",
       "created_at": "2026-10-24T16:54:15.786Z",
-      "updated_at": "2026-10-24T16:54:15.786Z"
+      "updated_at": "2026-10-24T16:54:15.786Z",
+      "open_to_mentoring": true
     },
     {
       "id": 76,
@@ -1071,7 +1147,8 @@
       "bio": "Industrial Engineering student graduating in 2026. Interested in internships, mentorship, and applied research.",
       "linkedin_url": "https://linkedin.com/in/umutcan.erenler",
       "created_at": "2026-10-25T16:54:15.786Z",
-      "updated_at": "2026-10-25T16:54:15.786Z"
+      "updated_at": "2026-10-25T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 77,
@@ -1085,7 +1162,8 @@
       "bio": "Full-Stack Developer at Atlassian. Electrical & Electronics Engineering Class of 2019 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/ethan.morales.cruz",
       "created_at": "2026-10-26T16:54:15.786Z",
-      "updated_at": "2026-10-26T16:54:15.786Z"
+      "updated_at": "2026-10-26T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 78,
@@ -1099,7 +1177,8 @@
       "bio": "Analytics Engineer at Insider. Data Science & AI Class of 2020 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/nisa.polatli",
       "created_at": "2026-10-27T16:54:15.786Z",
-      "updated_at": "2026-10-27T16:54:15.786Z"
+      "updated_at": "2026-10-27T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 79,
@@ -1113,7 +1192,8 @@
       "bio": "Management Information Systems student graduating in 2026. Interested in internships, mentorship, and applied research.",
       "linkedin_url": "https://linkedin.com/in/ananya.deshmukh",
       "created_at": "2026-10-28T16:54:15.786Z",
-      "updated_at": "2026-10-28T16:54:15.786Z"
+      "updated_at": "2026-10-28T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 80,
@@ -1127,7 +1207,8 @@
       "bio": "Senior Backend Engineer at Dream Games. Business Administration Class of 2022 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/taha.bozkurt",
       "created_at": "2026-10-29T16:54:15.786Z",
-      "updated_at": "2026-10-29T16:54:15.786Z"
+      "updated_at": "2026-10-29T16:54:15.786Z",
+      "open_to_mentoring": true
     },
     {
       "id": 81,
@@ -1141,7 +1222,8 @@
       "bio": "Product Manager at Stripe. Economics Class of 2023 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/gabriel.moreau",
       "created_at": "2026-10-30T16:54:15.786Z",
-      "updated_at": "2026-10-30T16:54:15.786Z"
+      "updated_at": "2026-10-30T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 82,
@@ -1155,7 +1237,8 @@
       "bio": "Computer Engineering student graduating in 2026. Interested in internships, mentorship, and applied research.",
       "linkedin_url": "https://linkedin.com/in/sude.nur.yalcin",
       "created_at": "2026-10-31T16:54:15.786Z",
-      "updated_at": "2026-10-31T16:54:15.786Z"
+      "updated_at": "2026-10-31T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 83,
@@ -1169,7 +1252,8 @@
       "bio": "Machine Learning Engineer at Amazon. Software Engineering Class of 2025 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/sienna.gallagher",
       "created_at": "2026-11-01T16:54:15.786Z",
-      "updated_at": "2026-11-01T16:54:15.786Z"
+      "updated_at": "2026-11-01T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 84,
@@ -1183,7 +1267,8 @@
       "bio": "Frontend Engineer at Garanti BBVA Teknoloji. Industrial Engineering Class of 2016 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/yigit.alp.sezer",
       "created_at": "2026-11-02T16:54:15.786Z",
-      "updated_at": "2026-11-02T16:54:15.786Z"
+      "updated_at": "2026-11-02T16:54:15.786Z",
+      "open_to_mentoring": true
     },
     {
       "id": 85,
@@ -1197,7 +1282,8 @@
       "bio": "Electrical & Electronics Engineering student graduating in 2026. Interested in internships, mentorship, and applied research.",
       "linkedin_url": "https://linkedin.com/in/min.jun.park",
       "created_at": "2026-11-03T16:54:15.786Z",
-      "updated_at": "2026-11-03T16:54:15.786Z"
+      "updated_at": "2026-11-03T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 86,
@@ -1211,7 +1297,8 @@
       "bio": "UX Researcher at Baykar Tech. Data Science & AI Class of 2018 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/yagmur.guneser",
       "created_at": "2026-11-04T16:54:15.786Z",
-      "updated_at": "2026-11-04T16:54:15.786Z"
+      "updated_at": "2026-11-04T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 87,
@@ -1225,7 +1312,8 @@
       "bio": "Security Engineer at Figma. Management Information Systems Class of 2019 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/lina.bergstrom",
       "created_at": "2026-11-05T16:54:15.786Z",
-      "updated_at": "2026-11-05T16:54:15.786Z"
+      "updated_at": "2026-11-05T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 88,
@@ -1239,7 +1327,8 @@
       "bio": "Business Administration student graduating in 2026. Interested in internships, mentorship, and applied research.",
       "linkedin_url": "https://linkedin.com/in/onurcan.duman",
       "created_at": "2026-11-06T16:54:15.786Z",
-      "updated_at": "2026-11-06T16:54:15.786Z"
+      "updated_at": "2026-11-06T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 89,
@@ -1253,7 +1342,8 @@
       "bio": "Engineering Manager at OpenAI. Economics Class of 2021 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/henrik.solberg",
       "created_at": "2026-11-07T16:54:15.786Z",
-      "updated_at": "2026-11-07T16:54:15.786Z"
+      "updated_at": "2026-11-07T16:54:15.786Z",
+      "open_to_mentoring": true
     },
     {
       "id": 90,
@@ -1267,7 +1357,8 @@
       "bio": "Solutions Architect at Trendyol Tech. Computer Engineering Class of 2022 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/basak.cakiroglu",
       "created_at": "2026-11-08T16:54:15.786Z",
-      "updated_at": "2026-11-08T16:54:15.786Z"
+      "updated_at": "2026-11-08T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 91,
@@ -1281,7 +1372,8 @@
       "bio": "Software Engineering student graduating in 2026. Interested in internships, mentorship, and applied research.",
       "linkedin_url": "https://linkedin.com/in/maya.okafor",
       "created_at": "2026-11-09T16:54:15.786Z",
-      "updated_at": "2026-11-09T16:54:15.786Z"
+      "updated_at": "2026-11-09T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 92,
@@ -1295,7 +1387,8 @@
       "bio": "Full-Stack Developer at Insider. Industrial Engineering Class of 2024 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/baris.ozkanli",
       "created_at": "2026-11-10T16:54:15.786Z",
-      "updated_at": "2026-11-10T16:54:15.786Z"
+      "updated_at": "2026-11-10T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 93,
@@ -1309,7 +1402,8 @@
       "bio": "Analytics Engineer at Booking.com. Electrical & Electronics Engineering Class of 2025 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/adrian.castellanos",
       "created_at": "2026-11-11T16:54:15.786Z",
-      "updated_at": "2026-11-11T16:54:15.786Z"
+      "updated_at": "2026-11-11T16:54:15.786Z",
+      "open_to_mentoring": true
     },
     {
       "id": 94,
@@ -1323,7 +1417,8 @@
       "bio": "Data Science & AI student graduating in 2026. Interested in internships, mentorship, and applied research.",
       "linkedin_url": "https://linkedin.com/in/hande.korkmazel",
       "created_at": "2026-11-12T16:54:15.786Z",
-      "updated_at": "2026-11-12T16:54:15.786Z"
+      "updated_at": "2026-11-12T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 95,
@@ -1337,7 +1432,8 @@
       "bio": "Senior Backend Engineer at Microsoft. Management Information Systems Class of 2017 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/astrid.hofmann",
       "created_at": "2026-11-13T16:54:15.786Z",
-      "updated_at": "2026-11-13T16:54:15.786Z"
+      "updated_at": "2026-11-13T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 96,
@@ -1351,7 +1447,8 @@
       "bio": "Product Manager at Aselsan. Business Administration Class of 2018 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/alperen.unalmis",
       "created_at": "2026-11-14T16:54:15.786Z",
-      "updated_at": "2026-11-14T16:54:15.786Z"
+      "updated_at": "2026-11-14T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 97,
@@ -1365,7 +1462,8 @@
       "bio": "Economics student graduating in 2026. Interested in internships, mentorship, and applied research.",
       "linkedin_url": "https://linkedin.com/in/deniz.albayrak",
       "created_at": "2026-11-15T16:54:15.786Z",
-      "updated_at": "2026-11-15T16:54:15.786Z"
+      "updated_at": "2026-11-15T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 98,
@@ -1379,7 +1477,8 @@
       "bio": "Machine Learning Engineer at Garanti BBVA Teknoloji. Computer Engineering Class of 2020 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/dorukhan.turan",
       "created_at": "2026-11-16T16:54:15.786Z",
-      "updated_at": "2026-11-16T16:54:15.786Z"
+      "updated_at": "2026-11-16T16:54:15.786Z",
+      "open_to_mentoring": true
     },
     {
       "id": 99,
@@ -1393,7 +1492,8 @@
       "bio": "Frontend Engineer at Yapı Kredi Teknoloji. Software Engineering Class of 2021 graduate active in alumni mentorship and hiring.",
       "linkedin_url": "https://linkedin.com/in/gizem.taskiran",
       "created_at": "2026-11-17T16:54:15.786Z",
-      "updated_at": "2026-11-17T16:54:15.786Z"
+      "updated_at": "2026-11-17T16:54:15.786Z",
+      "open_to_mentoring": false
     },
     {
       "id": 100,
@@ -1407,7 +1507,8 @@
       "bio": "Industrial Engineering student graduating in 2026. Interested in internships, mentorship, and applied research.",
       "linkedin_url": "https://linkedin.com/in/nazlican.bulut",
       "created_at": "2026-11-18T16:54:15.786Z",
-      "updated_at": "2026-11-18T16:54:15.786Z"
+      "updated_at": "2026-11-18T16:54:15.786Z",
+      "open_to_mentoring": false
     }
   ],
   "announcements": [
@@ -2172,6 +2273,20 @@
     }
   ],
   "applications": [
+    {
+      "id": 4,
+      "job_id": 13,
+      "job_title": "Staff Cloud Infrastructure Engineer",
+      "job_company": "Google",
+      "user_id": 7,
+      "applicant_name": "Raphael Ratke",
+      "applicant_email": "raphael_ratke39@yahoo.com",
+      "resume_url": null,
+      "cover_letter": null,
+      "status": "Pending",
+      "applied_at": "2026-12-15T18:23:04.600Z",
+      "updated_at": "2026-12-15T18:23:04.600Z"
+    },
     {
       "id": 2,
       "job_id": 2,

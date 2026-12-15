@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <%- include('partials/head', { title: user.name + ' • Profile • Alumni.io' }) %>
+    <%- include('partials/head', { title: user.name + ' • Profile • Istanbul University Alumni' }) %>
     <style>
         .detail-shell {
-            max-width: 920px;
+            max-width: 1120px;
             margin: 24px auto 72px;
         }
         .detail-back {
@@ -57,7 +57,7 @@
             margin-bottom: 18px;
         }
         .info-cell {
-            background: rgb(245, 245, 247);
+            background: #ffffff;
             border-radius: 14px;
             padding: 14px 16px;
         }
@@ -108,6 +108,80 @@
         @media (max-width: 480px) {
             .info-grid { grid-template-columns: 1fr; }
         }
+        /* Apple-style Centered Change Password Modal */
+        .pw-modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: rgba(0, 0, 0, 0.42);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .pw-modal-overlay.open {
+            display: flex;
+        }
+        .pw-modal-dialog {
+            width: 100%;
+            max-width: 430px;
+            background: #ffffff;
+            border-radius: 26px;
+            padding: 28px 28px 24px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.22);
+            animation: pwModalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes pwModalIn {
+            from { opacity: 0; transform: translateY(10px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .pw-modal-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .pw-modal-close {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
+            background: #f5f5f7;
+            color: #1d1d1f;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.15s ease;
+        }
+        .pw-modal-close:hover { background: #e5e5ea; }
+        .profile-item-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .profile-item-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 15px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            cursor: pointer;
+            transition: transform 0.16s ease, background 0.16s ease;
+        }
+        .profile-item-card:hover {
+            transform: translateY(-1px);
+            background: #fcfcfd;
+        }
+        @media (max-width: 640px) {
+            .profile-item-card { flex-direction: column; align-items: stretch; }
+        }
     </style>
 </head>
 <body>
@@ -125,6 +199,16 @@
                     <strong>Profile Updated:</strong> Your changes have been saved.
                 </div>
             <% } %>
+            <% if (typeof passwordChanged !== 'undefined' && passwordChanged) { %>
+                <div class="alert-pill">
+                    <strong>Password Updated:</strong> Your password has been changed successfully and a confirmation email was sent.
+                </div>
+            <% } %>
+            <% if (typeof passwordError !== 'undefined' && passwordError) { %>
+                <div class="alert-pill" style="background: rgba(255, 59, 48, 0.1); border-color: rgba(255, 59, 48, 0.25); color: #d70015;">
+                    <strong>Password Error:</strong> <%= passwordError %>
+                </div>
+            <% } %>
 
             <a href="/users" class="detail-back">← Back to Members</a>
 
@@ -132,27 +216,60 @@
             <div class="detail-surface">
                 <div class="profile-header">
                     <div style="display: flex; align-items: center; gap: 16px;">
-                        <div class="avatar-monogram"><%= user.name ? user.name.charAt(0).toUpperCase() : 'U' %></div>
+                        <%
+                            const _avatarPalette = [
+                                { bg: '#e8edf2', fg: '#2c4356' },
+                                { bg: '#e6efe9', fg: '#264d36' },
+                                { bg: '#f3ebe1', fg: '#6b4c2a' },
+                                { bg: '#ece9f5', fg: '#44386e' },
+                                { bg: '#f4e8e8', fg: '#6e3535' },
+                                { bg: '#e4eff0', fg: '#245258' },
+                                { bg: '#f2efe2', fg: '#5e5122' },
+                                { bg: '#e9e9ec', fg: '#2c2c2e' }
+                            ];
+                            const _initial = user.name ? user.name.trim().charAt(0).toUpperCase() : 'U';
+                            const _tone = _avatarPalette[_initial.charCodeAt(0) % _avatarPalette.length];
+                        %>
+                        <div class="avatar-monogram" style="overflow: hidden; background: <%= _tone.bg %>; color: <%= _tone.fg %>;">
+                            <% if (user.avatar_url) { %>
+                                <img src="<%= user.avatar_url %>" alt="<%= user.name %>" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                            <% } else { %>
+                                <%= _initial %>
+                            <% } %>
+                        </div>
                         <div>
-                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 3px;">
                                 <h1 style="font-size: 24px; font-weight: 700; color: #1d1d1f; margin: 0; letter-spacing: -0.025em;"><%= user.name %></h1>
                                 <% if (user.role === 'Student') { %>
-                                    <span class="badge" style="background: rgb(245,245,247); color: rgb(182,68,0);">Student</span>
+                                    <span class="badge" style="background: #ffffff; color: rgb(182,68,0);">Student</span>
                                 <% } else if (user.role === 'Admin') { %>
-                                    <span class="badge" style="background: rgb(245,245,247); color: #5856d6;">Admin</span>
+                                    <span class="badge" style="background: #ffffff; color: #5856d6;">Admin</span>
                                 <% } else { %>
-                                    <span class="badge" style="background: rgb(245,245,247); color: #324035;">Alumni</span>
+                                    <span class="badge" style="background: #ffffff; color: #324035;">Alumni</span>
+                                <% } %>
+                                <% if (user.open_to_mentoring) { %>
+                                    <span class="badge" style="background: #e6efe9; color: #264d36;">Open to Mentoring</span>
                                 <% } %>
                             </div>
-                            <div style="font-size: 13.5px; color: var(--ink-secondary);">
-                                <%= user.email %> &bull; <span style="font-family: monospace;">#<%= user.id %></span>
+                            <% if (user.job_title || user.company) { %>
+                                <div style="font-size: 14px; font-weight: 500; color: #1d1d1f; margin-bottom: 2px;">
+                                    <%= user.job_title ? user.job_title : user.role %><% if (user.company) { %> &middot; <%= user.company %><% } %>
+                                </div>
+                            <% } %>
+                            <div style="font-size: 13px; color: var(--ink-secondary);">
+                                <%= user.email %><% if (user.phone && typeof canEdit !== 'undefined' && canEdit) { %> &bull; <%= user.phone %><% } %>
                             </div>
                         </div>
                     </div>
 
                     <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                        <% if (typeof isSelf === 'undefined' || !isSelf) { %>
+                            <a href="mailto:<%= user.email %>?subject=Connecting%20via%20Istanbul%20University%20Alumni%20Network" class="btn btn-runway" style="padding: 8px 16px; font-size: 13px;">Send Email</a>
+                        <% } %>
+                        <a href="/users/<%= user.id %>/cv.pdf" class="btn btn-secondary" style="padding: 8px 16px; font-size: 13px;">Download CV</a>
                         <% if (typeof canEdit !== 'undefined' && canEdit) { %>
                             <a href="/users/<%= user.id %>/edit" class="btn btn-secondary" style="padding: 8px 16px; font-size: 13px;">Edit Profile</a>
+                            <button type="button" class="btn btn-secondary" onclick="openPasswordModal()" style="padding: 8px 16px; font-size: 13px;">Change Password</button>
                         <% } %>
                         <% if (typeof isAdmin !== 'undefined' && isAdmin && user.role === 'Admin') { %>
                             <a href="/panel" class="btn btn-runway" style="padding: 8px 16px; font-size: 13px;">Open Panel</a>
@@ -175,17 +292,17 @@
                         <div class="info-value"><%= user.company || '—' %></div>
                     </div>
                     <div class="info-cell">
-                        <div class="info-label"><%= user.role === 'Student' ? 'Expected Grad' : 'Graduation' %></div>
-                        <div class="info-value"><%= user.graduation_year || '—' %></div>
+                        <div class="info-label">Title</div>
+                        <div class="info-value"><%= user.job_title || user.role %></div>
                     </div>
                     <div class="info-cell">
-                        <div class="info-label">Phone</div>
-                        <div class="info-value"><%= user.phone || '—' %></div>
+                        <div class="info-label"><%= user.role === 'Student' ? 'Expected Grad' : 'Graduation' %></div>
+                        <div class="info-value"><%= user.graduation_year || '—' %></div>
                     </div>
                 </div>
 
                 <% if (user.bio) { %>
-                    <div style="padding: 16px 18px; background: rgb(245, 245, 247); border-radius: 14px; margin-bottom: 16px;">
+                    <div style="padding: 16px 18px; background: #ffffff; border-radius: 14px; margin-bottom: 16px;">
                         <div class="info-label" style="margin-bottom: 6px;">About</div>
                         <div style="font-size: 14.5px; color: #1d1d1f; line-height: 1.6;"><%= user.bio %></div>
                     </div>
@@ -201,7 +318,128 @@
                         <% } %>
                     </div>
                 <% } %>
+
+                <% if (user.github_url) { %>
+                    <div id="githubSummaryCard" style="display: none; margin-top: 16px; padding: 18px 20px; background: #ffffff; border-radius: 16px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+                            <div style="display: inline-flex; align-items: center; gap: 8px;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="#1d1d1f" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                                <span style="font-size: 14px; font-weight: 700; color: #1d1d1f;">GitHub Activity</span>
+                                <span id="ghUsernameTag" style="font-size: 12px; color: var(--ink-muted);"></span>
+                            </div>
+                            <div id="ghStatsRow" style="display: flex; align-items: center; gap: 12px; font-size: 12.5px; color: var(--ink-secondary); flex-wrap: wrap;"></div>
+                        </div>
+                        <div id="ghLangsRow" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;"></div>
+                        <div id="ghReposGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px;"></div>
+                    </div>
+                    <script>
+                        (function() {
+                            const card = document.getElementById('githubSummaryCard');
+                            if (!card) return;
+                            function esc(s) {
+                                return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+                            }
+                            fetch('/api/users/<%= user.id %>/github')
+                                .then(r => r.json())
+                                .then(data => {
+                                    if (!data || !data.success || !data.available) return;
+                                    document.getElementById('ghUsernameTag').textContent = '@' + data.username;
+                                    document.getElementById('ghStatsRow').innerHTML =
+                                        `<span><strong style="color:#1d1d1f;">${data.publicRepos}</strong> Repos</span>` +
+                                        `<span><strong style="color:#1d1d1f;">${data.followers}</strong> Followers</span>` +
+                                        (data.totalStars > 0 ? `<span><strong style="color:#1d1d1f;">${data.totalStars}</strong> Stars</span>` : '');
+
+                                    const langsEl = document.getElementById('ghLangsRow');
+                                    if (data.topLanguages && data.topLanguages.length > 0) {
+                                        langsEl.innerHTML = data.topLanguages.map(l =>
+                                            `<span style="font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:#f5f5f7;color:#1d1d1f;">${esc(l)}</span>`
+                                        ).join('');
+                                    } else {
+                                        langsEl.style.display = 'none';
+                                    }
+
+                                    const reposEl = document.getElementById('ghReposGrid');
+                                    if (data.featuredRepos && data.featuredRepos.length > 0) {
+                                        reposEl.innerHTML = data.featuredRepos.map(repo => `
+                                            <a href="${esc(repo.url)}" target="_blank" style="display:block;padding:12px 14px;border-radius:12px;background:#f5f5f7;text-decoration:none;color:inherit;">
+                                                <div style="font-size:13.5px;font-weight:700;color:#1d1d1f;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(repo.name)}</div>
+                                                <div style="font-size:12px;color:#515154;line-height:1.4;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(repo.description || 'Public repository')}</div>
+                                                <div style="font-size:11.5px;color:#86868b;display:flex;justify-content:space-between;align-items:center;">
+                                                    <span>${esc(repo.language || 'Code')}</span>
+                                                    ${repo.stars > 0 ? `<span>★ ${repo.stars}</span>` : ''}
+                                                </div>
+                                            </a>
+                                        `).join('');
+                                    } else {
+                                        reposEl.style.display = 'none';
+                                    }
+                                    card.style.display = 'block';
+                                })
+                                .catch(() => {});
+                        })();
+                    </script>
+                <% } %>
             </div>
+
+            <!-- Change Password Modal (Self or Admin) -->
+            <% if (typeof canEdit !== 'undefined' && canEdit) { %>
+            <div class="pw-modal-overlay <%= (typeof passwordError !== 'undefined' && passwordError) ? 'open' : '' %>" id="passwordModalOverlay" role="dialog" aria-modal="true" aria-labelledby="pwModalTitle" onclick="if(event.target === this) closePasswordModal()">
+                <div class="pw-modal-dialog">
+                    <div class="pw-modal-header">
+                        <div>
+                            <h2 id="pwModalTitle" style="font-size: 19px; font-weight: 700; color: #1d1d1f; margin: 0 0 4px; letter-spacing: -0.02em;">Change Password</h2>
+                            <p style="font-size: 13px; color: var(--ink-secondary); margin: 0;">Update your account password securely.</p>
+                        </div>
+                        <button type="button" class="pw-modal-close" onclick="closePasswordModal()" aria-label="Close">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                    </div>
+
+                    <% if (typeof passwordError !== 'undefined' && passwordError) { %>
+                        <div style="background: rgba(255, 59, 48, 0.1); border: 1px solid rgba(255, 59, 48, 0.25); color: #d70015; padding: 10px 14px; border-radius: 12px; font-size: 13px; margin-bottom: 16px;">
+                            <%= passwordError %>
+                        </div>
+                    <% } %>
+
+                    <form action="/users/<%= user.id %>/change-password" method="POST">
+                        <% if (typeof isSelf !== 'undefined' && isSelf) { %>
+                        <div class="form-group" style="margin-bottom: 14px;">
+                            <label for="current_password">Current Password</label>
+                            <input type="password" id="current_password" name="current_password" placeholder="Enter current password" required autocomplete="current-password">
+                        </div>
+                        <% } %>
+                        <div class="form-group" style="margin-bottom: 14px;">
+                            <label for="new_password">New Password</label>
+                            <input type="password" id="new_password" name="new_password" placeholder="At least 6 characters" required minlength="6" autocomplete="new-password">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 22px;">
+                            <label for="confirm_password">Confirm New Password</label>
+                            <input type="password" id="confirm_password" name="confirm_password" placeholder="Re-enter new password" required minlength="6" autocomplete="new-password">
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button type="button" class="btn btn-secondary" onclick="closePasswordModal()" style="flex: 1; justify-content: center; padding: 10px 16px; font-size: 13.5px;">Cancel</button>
+                            <button type="submit" class="btn btn-outline" style="flex: 1; justify-content: center; padding: 10px 16px; font-size: 13.5px;">Update Password</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <script>
+                function openPasswordModal() {
+                    const modal = document.getElementById('passwordModalOverlay');
+                    if (!modal) return;
+                    modal.classList.add('open');
+                    const firstInput = modal.querySelector('input[type="password"]');
+                    if (firstInput) setTimeout(() => firstInput.focus(), 60);
+                }
+                function closePasswordModal() {
+                    const modal = document.getElementById('passwordModalOverlay');
+                    if (modal) modal.classList.remove('open');
+                }
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') closePasswordModal();
+                });
+            </script>
+            <% } %>
 
             <!-- Role-Specific Section: Student Applications (only self or Admin) -->
             <% if (user.role === 'Student' && typeof isSelf !== 'undefined' && (isSelf || isAdmin)) { %>
@@ -211,27 +449,19 @@
                     <a href="/jobs" class="btn btn-runway" style="padding: 7px 16px; font-size: 13px;">Browse Jobs</a>
                 </div>
                 <% if (typeof userApplications !== 'undefined' && userApplications && userApplications.length > 0) { %>
-                    <div class="table-responsive">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Position</th>
-                                    <th>Company</th>
-                                    <th>Stage</th>
-                                    <th style="text-align: right;">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <% userApplications.forEach(function(app) { %>
-                                    <tr>
-                                        <td><a href="/jobs/<%= app.job_id %>" style="font-weight: 600; color: #1d1d1f; text-decoration: none;"><%= app.job_title %></a></td>
-                                        <td><%= app.job_company %></td>
-                                        <td><span class="badge badge-apps"><%= app.status %></span></td>
-                                        <td style="text-align: right;"><a href="/applications/<%= app.id %>" class="action-pill action-view">View</a></td>
-                                    </tr>
-                                <% }); %>
-                            </tbody>
-                        </table>
+                    <div class="profile-item-list">
+                        <% userApplications.forEach(function(app) { %>
+                            <div class="profile-item-card" onclick="window.location.href='/applications/<%= app.id %>'">
+                                <div style="min-width: 0;">
+                                    <div style="font-size: 15px; font-weight: 700; color: #1d1d1f;"><%= app.job_title %></div>
+                                    <div style="font-size: 13px; color: var(--ink-secondary); margin-top: 2px;"><%= app.job_company %></div>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;" onclick="event.stopPropagation();">
+                                    <span class="badge badge-apps"><%= app.status %></span>
+                                    <a href="/applications/<%= app.id %>" class="action-pill action-view">View</a>
+                                </div>
+                            </div>
+                        <% }); %>
                     </div>
                 <% } else { %>
                     <div style="text-align: center; color: var(--ink-muted); padding: 24px 16px; font-size: 14px;">
@@ -251,33 +481,25 @@
                     <% } %>
                 </div>
                 <% if (typeof postedJobs !== 'undefined' && postedJobs && postedJobs.length > 0) { %>
-                    <div class="table-responsive">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Position</th>
-                                    <th>Company</th>
-                                    <th>Type</th>
-                                    <th style="text-align: right;">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <% postedJobs.forEach(function(job) { %>
-                                    <tr>
-                                        <td><a href="/jobs/<%= job.id %>" style="font-weight: 600; color: #1d1d1f; text-decoration: none;"><%= job.title %></a></td>
-                                        <td><%= job.company %></td>
-                                        <td><span class="badge badge-jobs"><%= job.employment_type %></span></td>
-                                        <td style="text-align: right;">
-                                            <% if (typeof canEdit !== 'undefined' && canEdit) { %>
-                                                <a href="/jobs/<%= job.id %>/applications" class="action-pill action-edit">Applicants (<%= job.applicantCount || 0 %>)</a>
-                                            <% } else { %>
-                                                <a href="/jobs/<%= job.id %>" class="action-pill action-view">Details</a>
-                                            <% } %>
-                                        </td>
-                                    </tr>
-                                <% }); %>
-                            </tbody>
-                        </table>
+                    <div class="profile-item-list">
+                        <% postedJobs.forEach(function(job) { %>
+                            <div class="profile-item-card" onclick="window.location.href='/jobs/<%= job.id %>'">
+                                <div style="min-width: 0;">
+                                    <div style="font-size: 15px; font-weight: 700; color: #1d1d1f;"><%= job.title %></div>
+                                    <div style="font-size: 13px; color: var(--ink-secondary); margin-top: 2px;">
+                                        <%= job.company %><% if (job.location) { %> &middot; <%= job.location %><% } %>
+                                    </div>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;" onclick="event.stopPropagation();">
+                                    <span class="badge badge-jobs"><%= job.employment_type %></span>
+                                    <% if (typeof canEdit !== 'undefined' && canEdit) { %>
+                                        <a href="/jobs/<%= job.id %>/applications" class="action-pill action-edit">Applicants (<%= job.applicantCount || 0 %>)</a>
+                                    <% } else { %>
+                                        <a href="/jobs/<%= job.id %>" class="action-pill action-view">Details</a>
+                                    <% } %>
+                                </div>
+                            </div>
+                        <% }); %>
                     </div>
                 <% } else { %>
                     <div style="text-align: center; color: var(--ink-muted); padding: 24px 16px; font-size: 14px;">
@@ -296,27 +518,20 @@
                     <% } %>
                 </div>
                 <% if (typeof postedAnnouncements !== 'undefined' && postedAnnouncements && postedAnnouncements.length > 0) { %>
-                    <div class="table-responsive">
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Title</th>
-                                    <th>Category</th>
-                                    <th>Status</th>
-                                    <th style="text-align: right;">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <% postedAnnouncements.forEach(function(item) { %>
-                                    <tr>
-                                        <td><a href="/announcements/<%= item.id %>" style="font-weight: 600; color: #1d1d1f; text-decoration: none;"><%= item.title %></a></td>
-                                        <td><span class="badge badge-announ"><%= item.category || 'General' %></span></td>
-                                        <td><span class="badge" style="background: rgb(245,245,247); color: #1d1d1f;"><%= item.approval_status || 'Approved' %></span></td>
-                                        <td style="text-align: right;"><a href="/announcements/<%= item.id %>" class="action-pill action-view">View</a></td>
-                                    </tr>
-                                <% }); %>
-                            </tbody>
-                        </table>
+                    <div class="profile-item-list">
+                        <% postedAnnouncements.forEach(function(item) { %>
+                            <div class="profile-item-card" onclick="window.location.href='/announcements/<%= item.id %>'">
+                                <div style="min-width: 0;">
+                                    <div style="font-size: 15px; font-weight: 700; color: #1d1d1f;"><%= item.title %></div>
+                                    <div style="font-size: 12.5px; color: var(--ink-secondary); margin-top: 2px;"><%= item.date || '—' %></div>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;" onclick="event.stopPropagation();">
+                                    <span class="badge badge-announcements"><%= item.category || 'General' %></span>
+                                    <span class="badge" style="background: #f5f5f7; color: #1d1d1f;"><%= item.approval_status || 'Approved' %></span>
+                                    <a href="/announcements/<%= item.id %>" class="action-pill action-view">View</a>
+                                </div>
+                            </div>
+                        <% }); %>
                     </div>
                 <% } else { %>
                     <div style="text-align: center; color: var(--ink-muted); padding: 24px 16px; font-size: 14px;">

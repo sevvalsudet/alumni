@@ -1,6 +1,6 @@
 <!-- views/partials/navbar.ejs -->
 <%
-    const isSubpage = (typeof active !== 'undefined' && active && active !== 'home' && active !== 'login');
+    const isSubpage = (typeof active !== 'undefined' && active && active !== 'home' && active !== 'login' && active !== 'register');
     const navThemeClass = isSubpage ? 'apple-nav-light' : 'apple-nav-dark';
 
     // Kullanıcı bilgisi ve rol kontrolü
@@ -28,12 +28,11 @@
             <div class="nav-items">
 
                 <!-- ════════════════════════════════════════
-                     HERKES İÇİN: Members, Jobs, Announcements, About
+                     HERKES İÇİN: Members, Jobs, Announcements
                      ════════════════════════════════════════ -->
                 <a href="/users"         class="nav-item <%= navActive('users') %>">Members</a>
                 <a href="/jobs"          class="nav-item <%= navActive('jobs') %>">Jobs</a>
                 <a href="/announcements" class="nav-item <%= navActive('announcements') %>">Announcements</a>
-                <a href="/about"         class="nav-item <%= navActive('about') %>">About</a>
 
                 <!-- ════════════════════════════════════════
                      STUDENT & ALUMNI & ADMIN: Applications (kendi başvuruları)
@@ -49,6 +48,8 @@
                     <a href="/users/<%= _user.id %>/jobs" class="nav-item <%= navActive('my-jobs') %>"
                        title="Manage your job listings">My Postings</a>
                 <% } %>
+
+                <a href="/about"         class="nav-item <%= navActive('about') %>">About</a>
 
                 <!-- ════════════════════════════════════════
                      ADMIN ONLY: API Docs erişimi

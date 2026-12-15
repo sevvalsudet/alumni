@@ -19,8 +19,8 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Gelen JSON ve HTML Form verilerini (body) okuyabilmek için middleware'ler
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '5mb' }));
+app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 
 // 🍪 [COOKIE PARSER & AUTH SESSION] Çerezleri okur ve oturum bilgilerini EJS görünümlerine aktarır
 const cookieParser = require('cookie-parser');
@@ -146,6 +146,41 @@ app.post('/api/mail/test', requireAuth, requireAdmin, async (req, res) => {
 
 // 🤖 [OUTSERVICE: GEMINI AI] İlan–Profil Uyum Analizi, Mülakat Soruları, Sohbet ve Mesaj Taslakları
 const geminiService = require('./services/geminiService');
+const githubService = require('./services/githubService');
+const pdfService = require('./services/pdfService');
+
+// Live GitHub Developer Summary API (for Member Profiles)
+app.get('/api/users/:id/github', async (req, res) => {
+    try {
+        const user = await UserModel.findById(req.params.id);
+        if (!user) return res.status(404).json({ success: false, error: 'Member not found.' });
+        if (!user.github_url) return res.json({ success: true, available: false });
+
+        const summary = await githubService.fetchGitHubProfileSummary(user.github_url);
+        return res.json({ success: true, ...summary });
+    } catch (err) {
+        console.error('🐙 [GitHubService] error:', err.message);
+        return res.status(502).json({ success: false, available: false, error: err.message });
+    }
+});
+
+// Download Member CV as PDF (PDFKit with Unicode Turkish font support)
+app.get('/users/:id/cv.pdf', async (req, res) => {
+    try {
+        const user = await UserModel.findById(req.params.id);
+        if (!user) return res.status(404).render('404', { url: req.originalUrl, method: 'GET' });
+
+        const [postedJobs, announcements] = await Promise.all([
+            UserModel.getJobPostings(user.id).catch(() => []),
+            UserModel.getAnnouncements(user.id).catch(() => [])
+        ]);
+
+        pdfService.streamUserCvPdf(res, { user, postedJobs, announcements });
+    } catch (err) {
+        console.error('📄 [PdfService] error:', err.message);
+        res.status(500).render('500', { error: err });
+    }
+});
 const JobPostingModel = require('./models/jobPostingModel');
 const UserModel = require('./models/userModel');
 const AnnouncementModel = require('./models/announcementModel');
@@ -237,6 +272,43 @@ app.post('/api/ai/announcement-draft', requireAuth, requireAdmin, async (req, re
         return res.json({ success: true, draft });
     } catch (err) {
         console.error('🤖 [GeminiService] ai-announcement-draft error:', err.message);
+        return res.status(502).json({ success: false, error: err.message });
+    }
+});
+
+app.post('/api/ai/generate-bio', requireAuth, async (req, res) => {
+    try {
+        const { name, role, department, graduation_year, company, job_title, open_to_mentoring } = req.body || {};
+        const result = await geminiService.generateProfileBio({
+            name: name || req.user.name,
+            role: role || req.user.role,
+            department,
+            graduation_year,
+            company,
+            job_title,
+            open_to_mentoring: Boolean(open_to_mentoring)
+        });
+        return res.json({ success: true, bio: result.bio });
+    } catch (err) {
+        console.error('🤖 [GeminiService] ai-generate-bio error:', err.message);
+        return res.status(502).json({ success: false, error: err.message });
+    }
+});
+
+app.post('/api/jobs/:id/ai-skill-gap', requireAuth, async (req, res) => {
+    try {
+        const [job, user] = await Promise.all([
+            JobPostingModel.findById(req.params.id),
+            UserModel.findById(req.user.id)
+        ]);
+        if (!job) return res.status(404).json({ success: false, error: 'Job posting not found.' });
+        if (!user) return res.status(404).json({ success: false, error: 'User profile not found.' });
+
+        const resumeText = (req.body && req.body.resumeText) ? String(req.body.resumeText) : '';
+        const analysis = await geminiService.analyzeSkillGap({ user, job, resumeText });
+        return res.json({ success: true, analysis, jobTitle: job.title, company: job.company });
+    } catch (err) {
+        console.error('🤖 [GeminiService] ai-skill-gap error:', err.message);
         return res.status(502).json({ success: false, error: err.message });
     }
 });

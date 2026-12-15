@@ -18,6 +18,9 @@ router.get('/:id/edit', requireAuth, requireSelfOrAdmin('id'), userController.ed
 // ✏️ 4. [UPDATE ACTION] POST /users/:id/update -> Güncellenen veriyi işleyen rota (Kendi profili veya Admin)
 router.post('/:id/update', requireAuth, requireSelfOrAdmin('id'), userController.update);
 
+// 🔐 4b. [SECURITY] POST /users/:id/change-password -> Profilden şifre değiştirme (Kendi profili veya Admin)
+router.post('/:id/change-password', requireAuth, requireSelfOrAdmin('id'), userController.changePassword);
+
 // 🗑️ 5. [DELETE ACTION] POST /users/:id/delete -> Kullanıcıyı silen rota (Sadece Admin)
 router.post('/:id/delete', requireAuth, requireAdmin, userController.delete);
 

@@ -1,6 +1,6 @@
-# 🎓 Alumni Tracking & Networking Platform
+# 🎓 Istanbul University Alumni Tracking & Networking Platform
 
-A scalable, modern web application designed to bridge the gap between academic institutions, active students, and graduates. The platform enables alumni to maintain lifelong connections, track professional growth, share career opportunities, manage job applications, and foster community mentorship.
+A scalable, modern web application built for **Istanbul University** to bridge the gap between active students, graduates, and institutional administrators. The platform enables alumni and students to maintain lifelong connections, discover mentors, share verified career opportunities, manage job applications, download PDF CVs, and leverage an integrated **Google Gemini AI Career Assistant**.
 
 > 🚀 **Live Demo (DigitalOcean + Coolify):** [http://pesfqb26xyl62o55xejsqxfv.159.223.4.83.sslip.io](http://pesfqb26xyl62o55xejsqxfv.159.223.4.83.sslip.io)  
 > 📖 **Live Swagger API Docs:** [http://pesfqb26xyl62o55xejsqxfv.159.223.4.83.sslip.io/api/swagger](http://pesfqb26xyl62o55xejsqxfv.159.223.4.83.sslip.io/api/swagger)  
@@ -26,13 +26,14 @@ The project is governed by three primary source-of-truth documents:
 
 ### 1. Profile & Member Directory
 - **Multi-Role System:** Distinct permission levels and experiences for Administrators, Alumni, and Students.
-- **Academic & Professional Data:** Record degrees, graduation years, departments, companies, and roles.
-- **Search & Exploration:** Browse members with direct links to published notices and opportunities.
+- **Open to Mentoring:** Alumni can toggle **Open to Mentoring** on their profile; students can filter mentors in one click (`Mentors` tab) on `/users`.
+- **Profile Customization & Security:** Client-side compressed profile photo uploads (`256×256` JPEG), pastel-neutral monogram avatars, in-profile **Change Password** modal with email confirmation, and **AI Bio Generator** (`POST /api/ai/generate-bio`).
+- **Live GitHub Activity & PDF CV:** Automatic live GitHub developer summary (repos, followers, languages, top repositories) via GitHub REST API and one-click **Download CV (PDF)** (`GET /users/:id/cv.pdf`) with Unicode Turkish character support.
 
 ### 2. Career Hub & Job Postings
-- **Job & Internship Board:** Alumni and admins can post career opportunities with salary, employment type, and seniority levels.
-- **Validation Rules:** Title (required, max 120 chars), company (required), city/location (optional), description (optional).
-- **Relational Ownership:** Postings belong to alumni users and receive candidate applications.
+- **Job & Internship Board:** Alumni and admins can publish career opportunities with salary, employment type, seniority levels, and official company logos.
+- **Alumni → Admin Approval Flow:** Alumni-submitted listings enter `Pending` review and trigger automated Mailtrap emails upon Admin approval or rejection.
+- **Filtering, Sorting & Bookmarks:** Search, employment-type filters, sort modes (`Newest`, `Oldest`, `Company A–Z`, `Title A–Z`, `Deadline Soonest`), and `localStorage` Saved Jobs tab.
 
 ### 3. Application Tracking & Evaluation
 - **Candidate Submission:** Students and alumni can apply to postings with resumes and cover letters.
@@ -41,7 +42,7 @@ The project is governed by three primary source-of-truth documents:
 - **Application Statuses:** `Pending`, `Reviewed`, `Interviewing`, `Accepted`, `Rejected`.
 
 ### 4. Announcements & Institutional Notices
-- Categorized by topic (`General`, `Career`, `Academic`, `Event`, `Scholarship`) with priority tags.
+- Categorized by topic (`General`, `Career`, `Academic`, `Event`, `Scholarship`) with editorial category cover photography, **Copy Link**, **Related Notices**, and Alumni → Admin approval moderation.
 
 ---
 
@@ -49,11 +50,11 @@ The project is governed by three primary source-of-truth documents:
 
 | Layer | Technology | Description |
 | :--- | :--- | :--- |
-| **Backend** | Node.js, Express.js | Non-blocking, event-driven RESTful API & Web application |
-| **Frontend / Views** | EJS (Embedded JavaScript), CSS3 | Unified, responsive server-rendered interface |
-| **Database** | MySQL 8.0 | Relational database with strict schema, foreign keys, and ACID compliance |
-| **External Services** | Mailtrap SMTP (Nodemailer), Google Gemini AI | Outbound transactional emails & AI Career Assistant (match score + interview prep) |
-| **Containerization** | Docker & Docker Compose | Reproducible, isolated environment running with `docker compose up` |
+| **Backend** | Node.js, Express.js v5 | Non-blocking, event-driven RESTful API & Web application |
+| **Frontend / Views** | EJS (Embedded JavaScript), CSS3 | Apple-minimalist server-rendered interface with modal workflows |
+| **Database** | MySQL 8.0 + JSON Persistence Fallback | Relational database with strict schema, foreign keys, and offline persistence |
+| **External Services** | Mailtrap SMTP, Google Gemini AI, GitHub REST API, PDFKit | Transactional emails, context-aware AI assistant, live developer profiles & Unicode PDF CV generation |
+| **Containerization** | Docker & Docker Compose | Reproducible, isolated environment deployed via Coolify on DigitalOcean |
 | **API Docs & Testing**| Swagger UI (OpenAPI 3.0), Postman | Interactive documentation at `/api/swagger` |
 
 ---
@@ -83,17 +84,20 @@ flowchart TD
 
     subgraph ServiceLayer ["4. Service & Outservices Layer"]
         MailService["Mail Service (Outbound Email Notifications)"]
-        GeminiService["Gemini AI Service (Match Score & Interview Prep)"]
+        GeminiService["Gemini AI Service (Chat, Match, Bio, Skill-Gap & Tools)"]
+        GitHubService["GitHub Service (Live Developer Profile & Repos)"]
+        PdfService["PDF Service (Unicode CV Generator via PDFKit)"]
     end
 
     subgraph DataLayer ["5. Data Access / Model Layer"]
-        Model["Models (Domain Queries, Constraints & In-Memory Fallback)"]
+        Model["Models (Domain Queries, Constraints & Persistent Fallback)"]
         DB["MySQL 8.0 Database"]
     end
 
     subgraph ExternalServices ["External Services (Outservices)"]
         SMTP["Mailtrap Live SMTP Server"]
         GeminiAPI["Google Gemini AI API"]
+        GitHubAPI["GitHub REST API v3"]
     end
 
     subgraph Guardians ["Error Guardians"]
@@ -106,6 +110,8 @@ flowchart TD
     Model <--> DB
     Controller --> MailService --> SMTP
     Controller --> GeminiService --> GeminiAPI
+    Controller --> GitHubService --> GitHubAPI
+    Controller --> PdfService --> Client
     Controller --> View --> Client
     Router -.->|"Route Not Matched"| NotFound --> Client
     Controller -.->|"Unhandled Exception"| ServerError --> Client
@@ -127,14 +133,16 @@ flowchart TD
 
 ### 🌐 External Services (Outservices)
 
-To keep core domain logic clean and testable, all outbound third-party integrations are isolated under the **Outservices (`services/`)** layer:
+To keep core domain logic clean and testable, all outbound third-party and document integrations are isolated under the **Services (`services/`)** layer:
 
 | Service | Provider / Protocol | Status | Purpose & Trigger Events |
 | :--- | :--- | :--- | :--- |
-| **📧 Mail Service** | Mailtrap Live SMTP (`services/mailService.js`) | Active | Dispatches automated emails for member registration (Welcome Mail), password recovery & confirmation, job application confirmations, and recruitment stage updates (`Reviewed`, `Interviewing`, `Accepted`, `Rejected`). |
-| **🤖 Gemini AI Service** | Google Gemini API (`services/geminiService.js`) | Active | Powers the **AI Career Assistant** on job detail pages (`/jobs/:id`): personalized **Job–Profile Match Score** (`POST /api/jobs/:id/ai-match`) and tailored **Interview Prep Questions** (`POST /api/jobs/:id/ai-interview`). |
+| **📧 Mail Service** | Mailtrap Live SMTP (`services/mailService.js`) | Active | Dispatches automated emails for member registration (Welcome Mail), password recovery & change confirmation, Alumni → Admin job/announcement approval & rejection notices, job application confirmations, and recruitment stage updates. |
+| **🤖 Gemini AI Service** | Google Gemini API (`services/geminiService.js`) | Active | Powers the draggable, context-aware **Gemini Assistant** (`Chat`, `Match`, `Tools`) plus **Profile Bio Generator** (`POST /api/ai/generate-bio`), **Skill-Gap & CV Coach** (`POST /api/jobs/:id/ai-skill-gap`), **Interview Prep**, **Cover Note**, **Alumni Outreach**, **Announcement Summary**, and **Admin Notice Drafter**, with automatic retry on transient `429`/`503` spikes. |
+| **🐙 GitHub Service** | GitHub REST API v3 (`services/githubService.js`) | Active | Fetches live developer summaries (`GET /api/users/:id/github`) for member profiles with a GitHub URL: public repo count, followers, top languages, and featured repositories with 15-minute in-memory caching. |
+| **📄 PDF CV Service** | PDFKit + Bundled Unicode Fonts (`services/pdfService.js`) | Active | Generates clean, downloadable Istanbul University Alumni CV PDFs (`GET /users/:id/cv.pdf`) with full Turkish glyph support (`Ş, ğ, ı, İ, ö, ü, ç`) across macOS and Linux/Docker environments. |
 
-> **Extensibility Note:** Starting with **Mail Service**, the `services/` layer is structured so future external integrations (e.g., cloud file storage for CVs, OAuth providers, or push notifications) can be plugged in without modifying controller or model contracts.
+> **Extensibility Note:** All integrations under `services/` are decoupled from controller and model contracts so additional providers (e.g., Cloudinary storage, Google OAuth, or Upstash Redis caching) can be plugged in seamlessly.
 
 ---
 
@@ -214,8 +222,9 @@ The platform accommodates both traditional browser sessions and stateless API cl
 | | View Own Submissions | ✅ | ✅ | ✅ | `requireAuth`, `requireSelfOrAdmin` |
 | | Update Stage (Review) | ❌ | ✅ (Own Jobs) | ✅ (Any) | `requireAuth`, `requireAlumniOrAdmin` |
 | **`Announcements`** | Browse Newsroom | ✅ | ✅ | ✅ | Public |
-| | Create / Edit / Delete | ❌ | ❌ | ✅ | `requireAuth`, `requireAdmin` |
-| **`Governance Panel`**| Access `/panel` | ❌ | ❌ | ✅ | `requireAuth`, `requireAdmin` |
+| | Submit for Approval | ❌ | ✅ (`Pending`) | ✅ (Direct) | `requireAuth`, `requireAlumniOrAdmin` |
+| | Approve / Edit / Delete | ❌ | ❌ | ✅ | `requireAuth`, `requireAdmin` |
+| **`Admin Panel`**| Access `/panel` | ❌ | ❌ | ✅ | `requireAuth`, `requireAdmin` |
 
 ---
 
@@ -235,13 +244,12 @@ The platform accommodates both traditional browser sessions and stateless API cl
 
 ---
 
-### 5. 🛡️ Alumni Control & Governance Panel (`/panel`)
+### 5. 🛡️ Admin Panel (`/panel`)
 A dedicated administrative dashboard accessible strictly by `Admin` users:
 * **Domain Metrics:** Live breakdown of Students, Alumni, Admins, active job listings, candidate pipelines, and newsroom notices.
-* **RBAC Role Registry:** One-click role elevation / demotion (`Student` ➔ `Alumni` ➔ `Admin`) and user pruning.
-* **Job Moderation:** Immediate `Active` / `Inactive` publication status toggling.
-* **Pipeline Oversight:** Fast-track candidate recruitment stages (`Submitted`, `Reviewed`, `Interview`, `Accepted`, `Rejected`).
-* **Instant Announcement Publisher:** Broadcast campus announcements directly from the panel.
+* **Search, Pending-Only Filter & Pagination:** Instant search across all 4 tabs, `Pending Only` quick filter with pending submissions pinned to the top, 15-per-page pagination, and automatic tab persistence across form actions.
+* **Approval Workflow:** One-click `Approve` / `Reject` moderation for Alumni-submitted jobs and announcements with automated email notifications.
+* **Role & Pipeline Management:** One-click role updates (`Student` ➔ `Alumni` ➔ `Admin`), job `Active` / `Inactive` toggling, candidate stage management, and direct campus announcement publishing.
 
 ---
 

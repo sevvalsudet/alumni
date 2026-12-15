@@ -170,9 +170,9 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 36px;
+        gap: 24px;
         width: 100%;
-        max-width: 1040px;
+        max-width: 1200px;
         margin: 0 auto;
     }
 
@@ -184,6 +184,8 @@
         font-weight: 500;
         font-size: 13.5px;
         letter-spacing: -0.02em;
+        white-space: nowrap;
+        flex-shrink: 0;
         transition: opacity 0.2s ease;
     }
 
@@ -205,13 +207,16 @@
     .nav-items {
         display: flex;
         align-items: center;
-        gap: 36px;
+        gap: 22px;
+        flex-wrap: nowrap;
     }
 
     .nav-item {
         text-decoration: none;
         font-size: 13px;
         font-weight: 400;
+        white-space: nowrap;
+        flex-shrink: 0;
         padding: 4px 6px;
         transition: color 0.15s ease, opacity 0.15s ease;
     }
@@ -236,8 +241,15 @@
 
     /* Page Header: Apple Tight Headline Cadence */
     .page-header {
-        text-align: center;
-        padding: 18px 0 16px;
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 22px 4px 16px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        text-align: left;
     }
 
     .page-header .eyebrow {
@@ -246,24 +258,24 @@
         text-transform: uppercase;
         letter-spacing: 0.08em;
         color: var(--ink-muted);
-        margin-bottom: 5px;
+        margin-bottom: 4px;
         display: block;
     }
 
     .page-header h1 {
-        font-size: 26px;
+        font-size: 24px;
         font-weight: 700;
         letter-spacing: -0.025em;
-        line-height: 1.15;
+        line-height: 1.18;
         color: var(--ink);
-        margin-bottom: 5px;
+        margin-bottom: 3px;
     }
 
     .page-header p.subtitle {
-        font-size: 14px;
+        font-size: 13.5px;
         color: var(--ink-secondary);
-        max-width: 580px;
-        margin: 0 auto;
+        max-width: 620px;
+        margin: 0;
         line-height: 1.45;
         font-weight: 400;
     }
@@ -309,7 +321,7 @@
         border: 1px solid transparent;
         cursor: pointer;
         text-decoration: none;
-        transition: all 0.18s ease;
+        transition: none;
     }
 
     .btn-apple, .btn-primary {
@@ -318,7 +330,6 @@
     }
     .btn-apple:hover, .btn-primary:hover {
         background: var(--apple-blue-hover);
-        transform: translateY(-1px);
     }
 
     .btn-runway {
@@ -327,7 +338,6 @@
     }
     .btn-runway:hover {
         background: var(--runway-black-hover);
-        transform: translateY(-1px);
     }
 
     .btn-secondary {
@@ -335,13 +345,12 @@
         color: var(--ink);
         border: 1px solid rgba(0, 0, 0, 0.2);
         border-radius: var(--radius-pill);
-        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: none;
     }
     .btn-secondary:hover {
         background: var(--ink);
         color: #ffffff !important;
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        border-color: var(--ink);
     }
 
     .btn-outline {
@@ -349,16 +358,14 @@
         color: var(--apple-blue);
         border: 1px solid var(--apple-blue);
         border-radius: var(--radius-pill);
-        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: none;
     }
     .btn-outline:hover,
     .btn-outline:active,
-    .btn-outline:focus {
+    .btn-outline:focus-visible {
         background: var(--apple-blue);
         color: #ffffff !important;
         border-color: var(--apple-blue);
-        box-shadow: 0 4px 14px rgba(0, 113, 227, 0.25);
-        transform: translateY(-1px);
     }
 
     .btn-danger {
@@ -366,13 +373,11 @@
         color: #ff3b30;
         border: 1px solid #ff3b30;
         border-radius: var(--radius-pill);
-        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: none;
     }
     .btn-danger:hover {
         background: #ff3b30;
         color: #ffffff !important;
-        box-shadow: 0 4px 14px rgba(255, 59, 48, 0.25);
-        transform: translateY(-1px);
     }
 
     /* Apple Link with Chevron */
@@ -552,7 +557,7 @@
         align-items: center;
         justify-content: center;
         gap: 3px;
-        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: none;
         white-space: nowrap !important;
         box-sizing: border-box;
     }
@@ -568,7 +573,6 @@
     .action-sub:hover {
         background: var(--apple-blue) !important;
         color: #ffffff !important;
-        box-shadow: 0 2px 8px rgba(0, 113, 227, 0.25) !important;
     }
 
     /* Edit: Matches Homepage 1st Button Language in Elegant Outline Pill */
@@ -580,7 +584,6 @@
     .action-edit:hover {
         background: #1d1d1f;
         color: #ffffff !important;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     }
 
     /* Delete: Matches Homepage Button Pill Language in Red Outline */
@@ -592,7 +595,6 @@
     .action-delete:hover {
         background: #ff3b30;
         color: #ffffff !important;
-        box-shadow: 0 2px 8px rgba(255, 59, 48, 0.25);
     }
 
     /* Footer: Apple Parchment Footer */
@@ -679,9 +681,97 @@
         cursor: not-allowed;
     }
 
+    /* Shared Apple Create-Form Modal */
+    .create-modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        background: rgba(0, 0, 0, 0.42);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    .create-modal-overlay.open {
+        display: flex;
+    }
+    .create-modal-dialog {
+        width: 100%;
+        max-width: 620px;
+        max-height: calc(100vh - 48px);
+        overflow-y: auto;
+        background: #ffffff;
+        border-radius: 26px;
+        padding: 28px 30px 26px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.22);
+        animation: createModalIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes createModalIn {
+        from { opacity: 0; transform: translateY(10px) scale(0.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .create-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+    .create-modal-header h2 {
+        margin: 0;
+        font-size: 19px;
+        font-weight: 700;
+        color: #1d1d1f;
+        letter-spacing: -0.02em;
+    }
+    .create-modal-close {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: none;
+        background: #f5f5f7;
+        color: #1d1d1f;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .create-modal-close:hover { background: #e5e5ea; }
+    .create-modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
     @media (max-width: 768px) {
         .form-grid, .form-grid.grid-3 { grid-template-columns: 1fr; }
         .form-group.span-2 { grid-column: span 1; }
         .nav-items { display: none; }
     }
 </style>
+<script>
+    function openCreateModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('open');
+        const first = el.querySelector('input:not([type="hidden"]):not([disabled]), select, textarea');
+        if (first) setTimeout(() => first.focus(), 50);
+    }
+    function closeCreateModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('open');
+    }
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.create-modal-overlay.open').forEach(m => m.classList.remove('open'));
+        }
+    });
+</script>

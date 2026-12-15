@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <%- include('partials/head', { title: 'Application #' + application.id + ' • Alumni.io' }) %>
+    <%- include('partials/head', { title: 'Application #' + application.id + ' • Istanbul University Alumni' }) %>
     <style>
         .detail-shell {
-            max-width: 920px;
+            max-width: 1120px;
             margin: 24px auto 72px;
         }
         .detail-back {
@@ -55,7 +55,7 @@
             margin-bottom: 20px;
         }
         .detail-tile {
-            background: rgb(245, 245, 247);
+            background: #ffffff;
             border-radius: 16px;
             padding: 18px 20px;
         }
@@ -75,7 +75,7 @@
         }
         .detail-kv strong { color: #1d1d1f; font-weight: 600; }
         .detail-text-box {
-            background: rgb(245, 245, 247);
+            background: #ffffff;
             border-radius: 16px;
             padding: 18px 20px;
             font-size: 14.5px;
@@ -85,7 +85,7 @@
         }
         .stage-bar {
             margin-top: 20px;
-            background: rgb(245, 245, 247);
+            background: #ffffff;
             border-radius: 16px;
             padding: 16px 20px;
             display: flex;
@@ -162,7 +162,7 @@
                 </div>
 
                 <% if (application.resume_url) { %>
-                <div style="margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 14px 18px; background: rgb(245, 245, 247); border-radius: 14px;">
+                <div style="margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 14px 18px; background: #ffffff; border-radius: 14px;">
                     <div>
                         <div class="detail-tile-label" style="margin-bottom: 2px;">Resume / Portfolio</div>
                         <div style="font-size: 13px; color: var(--ink-secondary); word-break: break-all;"><%= application.resume_url %></div>

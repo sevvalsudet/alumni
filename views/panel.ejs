@@ -253,6 +253,52 @@
             font-size: 14px;
             margin-bottom: 24px;
         }
+
+        /* Panel Table Controls & Pagination */
+        .panel-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .panel-search {
+            width: 240px;
+            max-width: 100%;
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            background: #ffffff;
+            color: #1d1d1f;
+            font-size: 13px;
+            outline: none;
+        }
+        .panel-search:focus {
+            border-color: #1d1d1f;
+        }
+        .pending-filter-btn {
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(0, 0, 0, 0.12);
+            background: #ffffff;
+            color: #1d1d1f;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .pending-filter-btn.active {
+            background: #1d1d1f;
+            border-color: #1d1d1f;
+            color: #ffffff;
+        }
+        .panel-pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 14px 24px;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+        }
     </style>
 </head>
 <body>
@@ -263,15 +309,11 @@
             <!-- Header -->
             <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
                 <div>
-                    <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 8px; background: rgba(88, 86, 214, 0.1); color: #5856d6; font-size: 12px; font-weight: 600; margin-bottom: 8px;">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
-                        <span>RBAC Governance Suite</span>
-                    </div>
-                    <h1 style="font-size: 30px; letter-spacing: -0.02em; margin-bottom: 4px;">Alumni Control Panel</h1>
-                    <p style="color: var(--ink-secondary); font-size: 14.5px; margin: 0;">Comprehensive administrator dashboard for role assignments, user management, and ecosystem data governance.</p>
+                    <h1 style="font-size: 28px; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 4px; color: #1d1d1f;">Admin Panel</h1>
+                    <p style="color: var(--ink-secondary); font-size: 14px; margin: 0;">Manage members, review pending submissions, and oversee applications.</p>
                 </div>
                 <div>
-                    <a href="/api/swagger" target="_blank" class="btn btn-secondary" style="font-size: 13px; padding: 8px 16px;">OpenAPI Documentation ↗</a>
+                    <a href="/api/swagger" target="_blank" class="btn btn-secondary" style="font-size: 13px; padding: 8px 16px;">API Docs ↗</a>
                 </div>
             </div>
 
@@ -350,8 +392,11 @@
                 <div class="data-card">
                     <div class="data-card-header">
                         <div>
-                            <h3 style="font-size: 17px; margin-bottom: 2px;">User Role Management & Permissions</h3>
-                            <p style="font-size: 13px; color: var(--ink-secondary); margin: 0;">Change membership roles (Student ➔ Alumni ➔ Admin) to manipulate domain access privileges.</p>
+                            <h3 style="font-size: 17px; margin-bottom: 2px;">Members &amp; Roles</h3>
+                            <p style="font-size: 13px; color: var(--ink-secondary); margin: 0;">Assign member roles (Student, Alumni, Admin) and manage accounts.</p>
+                        </div>
+                        <div class="panel-controls">
+                            <input type="text" id="panelUsersSearch" class="panel-search" placeholder="Search name, email, department...">
                         </div>
                     </div>
                     <div style="overflow-x: auto;">
@@ -366,9 +411,9 @@
                                     <th style="text-align: right;">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody id="panelUsersTbody">
                                 <% users.forEach(function(u) { %>
-                                    <tr>
+                                    <tr data-search="<%= ((u.name || '') + ' ' + (u.email || '') + ' ' + (u.role || '') + ' ' + (u.department || '') + ' ' + (u.company || '')).toLowerCase() %>">
                                         <td style="font-family: monospace; font-weight: 600;">#<%= u.id %></td>
                                         <td>
                                             <a href="/users/<%= u.id %>" style="font-weight: 600; color: #1d1d1f; text-decoration: none;">
@@ -424,6 +469,7 @@
                             </tbody>
                         </table>
                     </div>
+                    <div id="panelUsersPagination" class="panel-pagination"></div>
                 </div>
             </section>
 
@@ -432,8 +478,12 @@
                 <div class="data-card">
                     <div class="data-card-header">
                         <div>
-                            <h3 style="font-size: 17px; margin-bottom: 2px;">Job Postings Governance</h3>
-                            <p style="font-size: 13px; color: var(--ink-secondary); margin: 0;">Audit career listings, toggle active status, or moderate content.</p>
+                            <h3 style="font-size: 17px; margin-bottom: 2px;">Job Postings</h3>
+                            <p style="font-size: 13px; color: var(--ink-secondary); margin: 0;">Approve pending listings, toggle active status, or remove openings.</p>
+                        </div>
+                        <div class="panel-controls">
+                            <button type="button" id="panelJobsPendingBtn" class="pending-filter-btn">Pending Only (<%= metrics.pendingJobsCount %>)</button>
+                            <input type="text" id="panelJobsSearch" class="panel-search" placeholder="Search title, company, poster...">
                         </div>
                     </div>
                     <div style="overflow-x: auto;">
@@ -448,9 +498,9 @@
                                     <th style="text-align: right;">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody id="panelJobsTbody">
                                 <% jobs.forEach(function(job) { %>
-                                    <tr>
+                                    <tr data-pending="<%= job.approval_status === 'Pending' ? '1' : '0' %>" data-search="<%= ((job.title || '') + ' ' + (job.company || '') + ' ' + (job.location || '') + ' ' + (job.posted_by_name || '') + ' ' + (job.approval_status || '')).toLowerCase() %>">
                                         <td style="font-family: monospace; font-weight: 600;">#<%= job.id %></td>
                                         <td>
                                             <a href="/jobs/<%= job.id %>" style="font-weight: 600; color: #1d1d1f; text-decoration: none;">
@@ -497,6 +547,7 @@
                             </tbody>
                         </table>
                     </div>
+                    <div id="panelJobsPagination" class="panel-pagination"></div>
                 </div>
             </section>
 
@@ -505,8 +556,11 @@
                 <div class="data-card">
                     <div class="data-card-header">
                         <div>
-                            <h3 style="font-size: 17px; margin-bottom: 2px;">Recruitment Pipeline Operations</h3>
-                            <p style="font-size: 13px; color: var(--ink-secondary); margin: 0;">Supervise and manipulate candidate submission stages across all openings.</p>
+                            <h3 style="font-size: 17px; margin-bottom: 2px;">Applications</h3>
+                            <p style="font-size: 13px; color: var(--ink-secondary); margin: 0;">Review candidate submissions and update recruitment stages.</p>
+                        </div>
+                        <div class="panel-controls">
+                            <input type="text" id="panelAppsSearch" class="panel-search" placeholder="Search applicant, role, status...">
                         </div>
                     </div>
                     <div style="overflow-x: auto;">
@@ -521,9 +575,9 @@
                                     <th style="text-align: right;">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody id="panelAppsTbody">
                                 <% applications.forEach(function(app) { %>
-                                    <tr>
+                                    <tr data-search="<%= ((app.applicant_name || '') + ' ' + (app.applicant_email || '') + ' ' + (app.job_title || '') + ' ' + (app.job_company || '') + ' ' + (app.status || '')).toLowerCase() %>">
                                         <td style="font-family: monospace; font-weight: 600;">#<%= app.id %></td>
                                         <td>
                                             <a href="/users/<%= app.user_id %>" style="font-weight: 600; color: #1d1d1f; text-decoration: none;">
@@ -566,6 +620,7 @@
                             </tbody>
                         </table>
                     </div>
+                    <div id="panelAppsPagination" class="panel-pagination"></div>
                 </div>
             </section>
 
@@ -620,6 +675,10 @@
                 <div class="data-card">
                     <div class="data-card-header">
                         <h3 style="font-size: 17px; margin-bottom: 0;">Existing Announcements</h3>
+                        <div class="panel-controls">
+                            <button type="button" id="panelAnnPendingBtn" class="pending-filter-btn">Pending Only (<%= metrics.pendingAnnouncementsCount %>)</button>
+                            <input type="text" id="panelAnnSearch" class="panel-search" placeholder="Search headline, category...">
+                        </div>
                     </div>
                     <div style="overflow-x: auto;">
                         <table class="panel-table">
@@ -633,9 +692,9 @@
                                     <th style="text-align: right;">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody id="panelAnnTbody">
                                 <% announcements.forEach(function(ann) { %>
-                                    <tr>
+                                    <tr data-pending="<%= ann.approval_status === 'Pending' ? '1' : '0' %>" data-search="<%= ((ann.title || '') + ' ' + (ann.category || '') + ' ' + (ann.priority || '') + ' ' + (ann.approval_status || '')).toLowerCase() %>">
                                         <td style="font-family: monospace; font-weight: 600;">#<%= ann.id %></td>
                                         <td>
                                             <a href="/announcements/<%= ann.id %>" style="font-weight: 600; color: #1d1d1f; text-decoration: none;">
@@ -676,6 +735,7 @@
                             </tbody>
                         </table>
                     </div>
+                    <div id="panelAnnPagination" class="panel-pagination"></div>
                 </div>
             </section>
         </div>
@@ -684,42 +744,115 @@
     <%- include('partials/footer') %>
 
     <script>
-        // Tab switching logic with URL hash support
         document.addEventListener('DOMContentLoaded', function() {
+            const TAB_STORAGE_KEY = 'iu_panel_active_tab';
             const tabButtons = document.querySelectorAll('.tab-btn');
             const tabSections = document.querySelectorAll('.tab-section');
+            let activeTabName = 'users';
 
             function switchTab(targetTab) {
-                tabButtons.forEach(btn => {
-                    if (btn.dataset.tab === targetTab) {
-                        btn.classList.add('active');
-                    } else {
-                        btn.classList.remove('active');
-                    }
-                });
-
-                tabSections.forEach(section => {
-                    if (section.id === 'tab-' + targetTab) {
-                        section.classList.add('active');
-                    } else {
-                        section.classList.remove('active');
-                    }
-                });
+                if (!document.getElementById('tab-' + targetTab)) return;
+                activeTabName = targetTab;
+                tabButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.tab === targetTab));
+                tabSections.forEach(section => section.classList.toggle('active', section.id === 'tab-' + targetTab));
+                try { sessionStorage.setItem(TAB_STORAGE_KEY, targetTab); } catch (_) {}
             }
 
             tabButtons.forEach(btn => {
                 btn.addEventListener('click', function() {
                     const tabName = this.dataset.tab;
                     switchTab(tabName);
-                    window.location.hash = tabName;
+                    history.replaceState(null, '', '#' + tabName);
                 });
             });
 
-            // On load, check URL hash or query param
+            // Persist current tab before any POST form submission inside panel
+            document.querySelectorAll('.tab-section form').forEach(form => {
+                form.addEventListener('submit', function() {
+                    try { sessionStorage.setItem(TAB_STORAGE_KEY, activeTabName); } catch (_) {}
+                });
+            });
+
+            // Restore tab from URL hash or sessionStorage
             const currentHash = window.location.hash.replace('#', '');
-            if (currentHash && document.getElementById('tab-' + currentHash)) {
-                switchTab(currentHash);
+            let savedTab = '';
+            try { savedTab = sessionStorage.getItem(TAB_STORAGE_KEY) || ''; } catch (_) {}
+            const initialTab = (currentHash && document.getElementById('tab-' + currentHash))
+                ? currentHash
+                : (savedTab && document.getElementById('tab-' + savedTab) ? savedTab : 'users');
+            switchTab(initialTab);
+
+            // Reusable search + pending-first + pagination helper for all 4 panel tables
+            function initPanelTable(cfg) {
+                const tbody = document.getElementById(cfg.tbodyId);
+                const searchEl = document.getElementById(cfg.searchId);
+                const pendingBtn = cfg.pendingBtnId ? document.getElementById(cfg.pendingBtnId) : null;
+                const paginationEl = document.getElementById(cfg.paginationId);
+                if (!tbody) return;
+
+                const pageSize = cfg.pageSize || 15;
+                let currentPage = 1;
+                let pendingOnly = false;
+
+                // Pin pending rows to top on initial load
+                const allRows = Array.from(tbody.querySelectorAll('tr'));
+                allRows.sort((a, b) => Number(b.dataset.pending === '1') - Number(a.dataset.pending === '1'));
+                allRows.forEach(r => tbody.appendChild(r));
+
+                function render(page) {
+                    if (page) currentPage = page;
+                    const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+
+                    const matched = allRows.filter(row => {
+                        const hay = row.dataset.search || '';
+                        const isPend = row.dataset.pending === '1';
+                        if (pendingOnly && !isPend) return false;
+                        if (q && !hay.includes(q)) return false;
+                        return true;
+                    });
+
+                    const totalPages = Math.max(1, Math.ceil(matched.length / pageSize));
+                    if (currentPage > totalPages) currentPage = totalPages;
+                    const start = (currentPage - 1) * pageSize;
+                    const end = start + pageSize;
+
+                    allRows.forEach(r => { r.style.display = 'none'; });
+                    matched.slice(start, end).forEach(r => { r.style.display = ''; });
+
+                    if (!paginationEl) return;
+                    if (matched.length === 0) {
+                        paginationEl.innerHTML = '<span class="pagination-info">No matching records</span>';
+                        return;
+                    }
+                    const showStart = start + 1;
+                    const showEnd = Math.min(matched.length, end);
+                    let btns = `<button type="button" class="page-btn" ${currentPage === 1 ? 'disabled' : ''} data-p="${currentPage - 1}">Previous</button>`;
+                    for (let p = 1; p <= totalPages; p++) {
+                        btns += `<button type="button" class="page-btn ${p === currentPage ? 'active' : ''}" data-p="${p}">${p}</button>`;
+                    }
+                    btns += `<button type="button" class="page-btn" ${currentPage === totalPages ? 'disabled' : ''} data-p="${currentPage + 1}">Next</button>`;
+                    paginationEl.innerHTML = `<span class="pagination-info">Showing ${showStart}–${showEnd} of ${matched.length}</span><div class="pagination-controls">${btns}</div>`;
+                    paginationEl.querySelectorAll('button[data-p]').forEach(b => {
+                        b.addEventListener('click', () => render(Number(b.dataset.p)));
+                    });
+                }
+
+                if (searchEl) searchEl.addEventListener('input', () => render(1));
+                if (pendingBtn) {
+                    pendingBtn.addEventListener('click', () => {
+                        pendingOnly = !pendingOnly;
+                        pendingBtn.classList.toggle('active', pendingOnly);
+                        render(1);
+                    });
+                }
+
+                render(1);
             }
+
+            initPanelTable({ tbodyId: 'panelUsersTbody', searchId: 'panelUsersSearch', paginationId: 'panelUsersPagination', pageSize: 15 });
+            initPanelTable({ tbodyId: 'panelJobsTbody', searchId: 'panelJobsSearch', pendingBtnId: 'panelJobsPendingBtn', paginationId: 'panelJobsPagination', pageSize: 15 });
+            initPanelTable({ tbodyId: 'panelAppsTbody', searchId: 'panelAppsSearch', paginationId: 'panelAppsPagination', pageSize: 15 });
+            initPanelTable({ tbodyId: 'panelAnnTbody', searchId: 'panelAnnSearch', pendingBtnId: 'panelAnnPendingBtn', paginationId: 'panelAnnPagination', pageSize: 15 });
         });
     </script>
 </body>

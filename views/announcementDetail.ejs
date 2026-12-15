@@ -4,7 +4,7 @@
     <%- include('partials/head', { title: announcement.title + ' • Notice' }) %>
     <style>
         .detail-shell {
-            max-width: 920px;
+            max-width: 1120px;
             margin: 24px auto 72px;
         }
         .detail-back {
@@ -49,7 +49,7 @@
             color: var(--ink-secondary);
         }
         .detail-body-panel {
-            background: rgb(245, 245, 247);
+            background: #ffffff;
             border-radius: 16px;
             padding: 22px 24px;
             font-size: 15px;
@@ -67,6 +67,47 @@
             padding-top: 18px;
             border-top: 1px solid rgba(0, 0, 0, 0.06);
         }
+        .detail-cover {
+            width: 100%;
+            height: 250px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 22px;
+            background: #e5e5ea;
+            position: relative;
+        }
+        .detail-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .related-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 14px;
+        }
+        .related-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 16px 18px;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 8px;
+            transition: transform 0.18s ease, background 0.18s ease;
+        }
+        .related-card:hover {
+            transform: translateY(-2px);
+            background: #fcfcfd;
+        }
+        @media (max-width: 720px) {
+            .related-grid { grid-template-columns: 1fr; }
+            .detail-cover { height: 190px; }
+        }
         @media (max-width: 640px) {
             .detail-surface { padding: 24px 20px; }
         }
@@ -79,17 +120,33 @@
         <div class="detail-shell">
             <a href="/announcements" class="detail-back">← Back to Announcements</a>
 
-            <div class="detail-surface">
+            <%
+                const catKey = String(announcement.category || 'general').toLowerCase();
+                const allowedCats = ['event', 'career', 'scholarship', 'academic', 'general'];
+                const coverUrl = announcement.image_url || ('/images/announcements/' + (allowedCats.includes(catKey) ? catKey : 'general') + '.jpg');
+            %>
+
+            <div class="detail-surface" style="margin-bottom: 20px;">
+                <div class="detail-cover">
+                    <img src="<%= coverUrl %>" alt="<%= announcement.title %>">
+                </div>
+
                 <div class="detail-header">
                     <div style="flex: 1; min-width: 240px;">
                         <h1 class="detail-title"><%= announcement.title %></h1>
                         <div class="detail-meta">
-                            <strong style="color: #1d1d1f;"><%= announcement.author %></strong>
+                            <strong style="color: #1d1d1f;"><%= announcement.author || announcement.author_name || 'Alumni Office' %></strong>
                             &bull; <%= announcement.date || '—' %>
                             &bull; <span style="font-family: monospace;">#<%= announcement.id %></span>
                         </div>
                     </div>
-                    <span class="badge badge-announcements"><%= announcement.category %></span>
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <span class="badge badge-announcements" style="background: #ffffff;"><%= announcement.category || 'General' %></span>
+                        <button type="button" class="btn btn-secondary" id="btnCopyNoticeLink" onclick="copyNoticeLink(this)" style="padding: 6px 13px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 5px;">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                            <span>Copy Link</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="detail-body-panel"><%= announcement.content %></div>
@@ -108,7 +165,40 @@
                 </div>
                 <% } %>
             </div>
+
+            <% if (typeof relatedAnnouncements !== 'undefined' && relatedAnnouncements && relatedAnnouncements.length > 0) { %>
+            <div class="detail-surface">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                    <h2 style="font-size: 17px; font-weight: 700; color: #1d1d1f; margin: 0; letter-spacing: -0.02em;">Related Notices</h2>
+                    <a href="/announcements" style="font-size: 13px; font-weight: 600; color: var(--ink-secondary); text-decoration: none;">All Notices &rsaquo;</a>
+                </div>
+                <div class="related-grid">
+                    <% relatedAnnouncements.forEach(function(rel) { %>
+                        <a href="/announcements/<%= rel.id %>" class="related-card">
+                            <div>
+                                <span class="badge badge-announcements" style="font-size: 10.5px; margin-bottom: 6px; display: inline-block;"><%= rel.category || 'General' %></span>
+                                <div style="font-size: 14px; font-weight: 700; color: #1d1d1f; line-height: 1.35;"><%= rel.title %></div>
+                            </div>
+                            <div style="font-size: 12px; color: var(--ink-muted);"><%= rel.date || '—' %></div>
+                        </a>
+                    <% }); %>
+                </div>
+            </div>
+            <% } %>
         </div>
+
+        <script>
+            function copyNoticeLink(btn) {
+                if (!navigator.clipboard) return;
+                navigator.clipboard.writeText(window.location.href).then(() => {
+                    const span = btn.querySelector('span');
+                    if (span) {
+                        span.textContent = 'Copied!';
+                        setTimeout(() => { span.textContent = 'Copy Link'; }, 1600);
+                    }
+                }).catch(() => {});
+            }
+        </script>
     </main>
 
     <%- include('partials/footer') %>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <%- include('partials/head', { title: 'Campus & Career Notices • Alumni.io' }) %>
+    <%- include('partials/head', { title: 'Campus & Career Notices • Istanbul University Alumni' }) %>
     <style>
         .filter-toolbar {
             display: flex;
@@ -54,39 +54,92 @@
             color: var(--ink-muted);
             font-size: 14px;
         }
+        .sort-select {
+            padding: 8px 14px;
+            border-radius: var(--radius-pill);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            background: #ffffff;
+            color: var(--ink);
+            font-size: 13px;
+            font-weight: 500;
+            outline: none;
+            cursor: pointer;
+        }
+        .announ-card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .announ-card-item {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 18px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            cursor: pointer;
+            transition: transform 0.18s ease, background 0.18s ease;
+        }
+        .announ-card-item:hover {
+            transform: translateY(-1px);
+            background: #fcfcfd;
+        }
+        .announ-cat-icon {
+            width: 24px;
+            height: 24px;
+            margin-top: 2px;
+            background: transparent;
+            color: #1d1d1f;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .announ-card-excerpt {
+            font-size: 13.5px;
+            color: var(--ink-secondary);
+            line-height: 1.5;
+            margin-top: 5px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .announ-card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            font-size: 12.5px;
+            color: var(--ink-muted);
+        }
+        @media (max-width: 760px) {
+            .announ-card-item { flex-direction: column; align-items: stretch; }
+        }
     </style>
 </head>
 <body>
     <%- include('partials/navbar', { active: 'announcements' }) %>
 
     <main class="container">
-        <div class="page-header">
-            <h1>University &amp; Career Notices</h1>
-            <p class="subtitle">Campus events, alumni summits, academic updates, and scholarship opportunities.</p>
-            <% if ((typeof isAdmin !== 'undefined' && isAdmin) || (typeof isAlumni !== 'undefined' && isAlumni)) { %>
-                <div style="margin-top: 12px;">
-                    <button type="button" class="btn btn-runway" id="toggleCreateAnnounBtn" onclick="toggleCreateForm('createAnnounCard', this, '+ Publish New Notice', 'Close Form')">
-                        + Publish New Notice
-                    </button>
-                </div>
-            <% } %>
-        </div>
-
         <% if (typeof pendingNotice !== 'undefined' && pendingNotice) { %>
-            <div style="background: rgba(52, 199, 89, 0.1); border: 1px solid rgba(52, 199, 89, 0.25); color: #248a3d; padding: 13px 18px; border-radius: 14px; margin-bottom: 20px; font-size: 13.5px; max-width: 1220px; margin-left: auto; margin-right: auto;">
+            <div style="background: rgba(52, 199, 89, 0.1); border: 1px solid rgba(52, 199, 89, 0.25); color: #248a3d; padding: 13px 18px; border-radius: 14px; margin: 24px auto 16px; font-size: 13.5px; max-width: 1220px;">
                 <strong>Submitted for Approval:</strong> Your announcement has been sent to administrators. Once approved, it will be published and you will be notified by email.
             </div>
         <% } %>
 
-        <!-- 1. CREATE FORM (Admin direkt yayınlar, Alumni onaya gönderir — butona basınca açılır) -->
+        <!-- 1. CREATE MODAL (Admin direkt yayınlar, Alumni onaya gönderir) -->
         <% if ((typeof isAdmin !== 'undefined' && isAdmin) || (typeof isAlumni !== 'undefined' && isAlumni)) { %>
-        <div class="card" id="createAnnounCard" style="display: none;">
-            <h2>
-                <span style="display: inline-flex; align-items: center; gap: 8px;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.7;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
-                    <%= (typeof isAdmin !== 'undefined' && isAdmin) ? 'Publish New Notice' : 'Submit Notice for Admin Approval' %>
-                </span>
-            </h2>
+        <div class="create-modal-overlay" id="createAnnounModal" role="dialog" aria-modal="true" onclick="if(event.target === this) closeCreateModal('createAnnounModal')">
+            <div class="create-modal-dialog" style="max-width: 640px;">
+                <div class="create-modal-header">
+                    <h2><%= (typeof isAdmin !== 'undefined' && isAdmin) ? 'Publish New Notice' : 'Submit Notice for Approval' %></h2>
+                    <button type="button" class="create-modal-close" onclick="closeCreateModal('createAnnounModal')" aria-label="Close">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
             <form action="/announcements" method="POST">
                 <div class="form-group" style="margin-bottom: 16px;">
                     <label for="title">Notice Title *</label>
@@ -116,27 +169,35 @@
                         </select>
                     </div>
                 </div>
-                <div style="margin-top: 20px;">
-                    <button type="submit" class="btn btn-runway" style="width: 100%;">
-                        <span><%= (typeof isAdmin !== 'undefined' && isAdmin) ? 'Publish Notice' : 'Submit for Approval' %></span>
-                        <span>→</span>
-                    </button>
+                <div class="form-group" style="margin-top: 14px;">
+                    <label for="image_url">Cover Image URL (optional)</label>
+                    <input type="url" id="image_url" name="image_url" placeholder="Leave blank to use automatic category cover photo">
+                </div>
+                <div class="create-modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeCreateModal('createAnnounModal')">Cancel</button>
+                    <button type="submit" class="btn btn-outline"><%= (typeof isAdmin !== 'undefined' && isAdmin) ? 'Publish Notice' : 'Submit for Approval' %></button>
                 </div>
             </form>
+            </div>
         </div>
         <% } %>
 
         <!-- 2. ANNOUNCEMENTS TABLE & FILTERS -->
-        <div class="card">
+        <div class="card" style="margin-top: 24px;">
             <h2>
-                <span style="display: inline-flex; align-items: center; gap: 8px;">
+                <span style="display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.7;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                     Published Notices
+                    <span class="badge badge-announcements" id="announ-count"><%= announcements.length %> <%= announcements.length === 1 ? 'Notice' : 'Notices' %></span>
                 </span>
-                <span class="badge badge-announcements" id="announ-count"><%= announcements.length %> <%= announcements.length === 1 ? 'Notice' : 'Notices' %></span>
+                <% if ((typeof isAdmin !== 'undefined' && isAdmin) || (typeof isAlumni !== 'undefined' && isAlumni)) { %>
+                    <button type="button" class="btn btn-runway" style="padding: 8px 16px; font-size: 13px;" onclick="openCreateModal('createAnnounModal')">
+                        + Publish Notice
+                    </button>
+                <% } %>
             </h2>
 
-            <!-- Category Filter Toolbar -->
+            <!-- Category Filter & Sort Toolbar -->
             <div class="filter-toolbar">
                 <div class="filter-tabs">
                     <button class="tab-btn active" onclick="filterAnnounCategory('all', this)">All</button>
@@ -146,11 +207,19 @@
                     <button class="tab-btn" onclick="filterAnnounCategory('Career', this)">Career</button>
                     <button class="tab-btn" onclick="filterAnnounCategory('Academic', this)">Academic</button>
                 </div>
-                <div class="search-box">
-                    <span class="search-icon">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                    </span>
-                    <input type="text" id="announSearch" placeholder="Search by title or content..." onkeyup="searchAnnoun()">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <select id="announSort" class="sort-select" onchange="applyAnnounFilters(1)" aria-label="Sort announcements">
+                        <option value="newest" selected>Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="title">Title A–Z</option>
+                        <option value="category">Category</option>
+                    </select>
+                    <div class="search-box">
+                        <span class="search-icon">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        </span>
+                        <input type="text" id="announSearch" placeholder="Search by title or content..." onkeyup="searchAnnoun()">
+                    </div>
                 </div>
             </div>
 
@@ -159,59 +228,67 @@
                     No notices published yet. You can publish the first notice using the form above!
                 </div>
             <% } else { %>
-                <div class="table-responsive">
-                    <table id="announTable">
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Title</th>
-                                <th>Content Summary</th>
-                                <th>Author</th>
-                                <th style="white-space: nowrap;">Date</th>
-                                <th>Category</th>
-                                <th style="text-align: right; white-space: nowrap;">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <% announcements.forEach(announcement => { %>
-                                <tr class="announ-row" data-cat="<%= announcement.category %>">
-                                    <td><strong style="color: var(--ink);">#<%= announcement.id %></strong></td>
-                                    <td>
-                                        <div style="font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 6px; flex-wrap: wrap;" class="announ-title-cell">
-                                            <span><%= announcement.title %></span>
-                                            <% if (announcement.approval_status === 'Pending') { %>
-                                                <span class="badge" style="background: rgba(255,149,0,0.12); color: rgb(182,68,0); font-size: 11px;">Pending Approval</span>
-                                            <% } %>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div style="max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-secondary); font-size: 13.5px;" class="announ-content-cell">
-                                            <%= announcement.content %>
-                                        </div>
-                                    </td>
-                                    <td><%= announcement.author %></td>
-                                    <td style="white-space: nowrap; font-variant-numeric: tabular-nums;"><%= announcement.date || '—' %></td>
-                                    <td>
-                                        <span class="badge badge-announcements">
-                                            <%= announcement.category %>
-                                        </span>
-                                    </td>
-                                    <td style="text-align: right; white-space: nowrap;">
-                                        <div class="table-actions" style="justify-content: flex-end;">
-                                            <a href="/announcements/<%= announcement.id %>" class="action-pill action-view">Details</a>
-                                            <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
-                                                <a href="/announcements/<%= announcement.id %>/edit" class="action-pill action-edit">Edit</a>
-                                                <form action="/announcements/<%= announcement.id %>/delete" method="POST" style="display:inline"
-                                                      onsubmit="return confirm('Are you sure you want to delete this notice?')">
-                                                    <button type="submit" class="action-pill action-delete">Delete</button>
-                                                </form>
-                                            <% } %>
-                                        </div>
-                                    </td>
-                                </tr>
-                            <% }) %>
-                        </tbody>
-                    </table>
+                <%
+                    function getCategoryIcon(cat) {
+                        const c = String(cat || 'General').toLowerCase();
+                        if (c === 'event') {
+                            return { bg: '#f5f5f7', fg: '#1d1d1f', svg: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>' };
+                        }
+                        if (c === 'scholarship') {
+                            return { bg: '#f5f5f7', fg: '#1d1d1f', svg: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>' };
+                        }
+                        if (c === 'career') {
+                            return { bg: '#f5f5f7', fg: '#1d1d1f', svg: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>' };
+                        }
+                        if (c === 'academic') {
+                            return { bg: '#f5f5f7', fg: '#1d1d1f', svg: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' };
+                        }
+                        return { bg: '#f5f5f7', fg: '#1d1d1f', svg: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' };
+                    }
+                %>
+                <div class="announ-card-list" id="announCardList">
+                    <% announcements.forEach(announcement => { %>
+                        <% const catIcon = getCategoryIcon(announcement.category); %>
+                        <div class="announ-card-item announ-row"
+                             onclick="window.location.href='/announcements/<%= announcement.id %>'"
+                             data-id="<%= announcement.id %>"
+                             data-cat="<%= announcement.category || 'General' %>"
+                             data-title="<%= (announcement.title || '').toLowerCase() %>"
+                             data-content="<%= (announcement.content || '').toLowerCase() %>">
+                            <div style="display: flex; align-items: flex-start; gap: 14px; flex: 1; min-width: 0;">
+                                <div class="announ-cat-icon">
+                                    <%- catIcon.svg %>
+                                </div>
+                                <div style="flex: 1; min-width: 0;">
+                                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;" class="announ-title-cell">
+                                        <span class="badge badge-announcements"><%= announcement.category || 'General' %></span>
+                                        <a href="/announcements/<%= announcement.id %>" style="font-size: 16px; font-weight: 700; color: #1d1d1f; text-decoration: none; letter-spacing: -0.015em;"><%= announcement.title %></a>
+                                        <% if (announcement.approval_status === 'Pending') { %>
+                                            <span class="badge" style="background: rgba(255,149,0,0.12); color: rgb(182,68,0); font-size: 11px;">Pending Approval</span>
+                                        <% } %>
+                                    </div>
+                                    <div class="announ-card-excerpt announ-content-cell"><%= announcement.content %></div>
+                                    <div class="announ-card-meta">
+                                        <span>By <strong style="color: #1d1d1f; font-weight: 500;"><%= announcement.author || announcement.author_name || 'Alumni Office' %></strong></span>
+                                        <% if (announcement.date) { %>
+                                            <span>&middot;</span>
+                                            <span style="font-variant-numeric: tabular-nums;"><%= announcement.date %></span>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="table-actions" style="justify-content: flex-end; flex-shrink: 0;" onclick="event.stopPropagation();">
+                                <a href="/announcements/<%= announcement.id %>" class="action-pill action-view">Details</a>
+                                <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
+                                    <a href="/announcements/<%= announcement.id %>/edit" class="action-pill action-edit">Edit</a>
+                                    <form action="/announcements/<%= announcement.id %>/delete" method="POST" style="display:inline"
+                                          onsubmit="return confirm('Are you sure you want to delete this notice?')">
+                                        <button type="submit" class="action-pill action-delete">Delete</button>
+                                    </form>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }) %>
                 </div>
                 <div class="pagination-bar" id="announPagination"></div>
             <% } %>
@@ -229,7 +306,7 @@
 
         let currentCat = 'all';
         let currentAnnPage = 1;
-        const ANN_PAGE_SIZE = 15;
+        const ANN_PAGE_SIZE = 12;
 
         function filterAnnounCategory(cat, btn) {
             currentCat = cat;
@@ -268,15 +345,26 @@
 
         function applyAnnounFilters(page) {
             if (page) currentAnnPage = page;
+            const listEl = document.getElementById('announCardList');
             const searchEl = document.getElementById('announSearch');
+            const sortEl = document.getElementById('announSort');
             const query = searchEl ? searchEl.value.toLowerCase() : '';
+            const sortMode = sortEl ? sortEl.value : 'newest';
             const rows = Array.from(document.querySelectorAll('.announ-row'));
-            const matched = [];
 
+            rows.sort((a, b) => {
+                if (sortMode === 'oldest') return Number(a.dataset.id) - Number(b.dataset.id);
+                if (sortMode === 'title') return (a.dataset.title || '').localeCompare(b.dataset.title || '');
+                if (sortMode === 'category') return (a.dataset.cat || '').localeCompare(b.dataset.cat || '');
+                return Number(b.dataset.id) - Number(a.dataset.id);
+            });
+            if (listEl) rows.forEach(r => listEl.appendChild(r));
+
+            const matched = [];
             rows.forEach(row => {
                 const cat = row.getAttribute('data-cat');
-                const title = row.querySelector('.announ-title-cell').textContent.toLowerCase();
-                const content = row.querySelector('.announ-content-cell').textContent.toLowerCase();
+                const title = row.dataset.title || '';
+                const content = row.dataset.content || '';
 
                 const catMatch = (currentCat === 'all') || (cat === currentCat);
                 const queryMatch = title.includes(query) || content.includes(query);
@@ -294,7 +382,7 @@
             const endIdx = startIdx + ANN_PAGE_SIZE;
 
             matched.forEach((row, idx) => {
-                row.style.display = (idx >= startIdx && idx < endIdx) ? '' : 'none';
+                row.style.display = (idx >= startIdx && idx < endIdx) ? 'flex' : 'none';
             });
 
             const countEl = document.getElementById('announ-count');

@@ -336,6 +336,75 @@ Category: ${category}`;
             category: result.category || category,
             content: result.content || ''
         };
+    },
+
+    /**
+     * 8. AI Profile Bio Generator
+     */
+    generateProfileBio: async ({ name, role, department, graduation_year, company, job_title, open_to_mentoring }) => {
+        const prompt = `You are a professional career branding writer for the Istanbul University Alumni Network.
+Write a crisp, natural, first-person professional bio (2-3 sentences, ~45-70 words) suitable for a university alumni directory profile.
+Avoid clichés and buzzword overload. Keep it authentic, warm, and confident.
+Return ONLY valid JSON matching this exact schema:
+{
+  "bio": "<2-3 sentence first-person professional bio>"
+}
+
+Member Details:
+- Name: ${name || 'Member'}
+- Role: ${role || 'Alumni'}
+- Academic Department: ${department || 'Istanbul University'}
+- Graduation Year: ${graduation_year || 'Not specified'}
+- Current Title: ${job_title || 'Not specified'}
+- Current Company / Organization: ${company || 'Not specified'}
+- Open to Mentoring: ${open_to_mentoring ? 'Yes (mention openness to mentoring students/alumni naturally in the final clause)' : 'No'}`;
+
+        const result = await callGeminiJson(prompt);
+        return {
+            bio: (result.bio || '').trim()
+        };
+    },
+
+    /**
+     * 9. AI Skill-Gap & CV Coach
+     */
+    analyzeSkillGap: async ({ user, job, resumeText = '' }) => {
+        const prompt = `You are an expert technical recruiter and career coach at Istanbul University.
+Analyze how well the candidate's profile and optional CV/experience summary prepare them for the target job, and provide actionable skill-gap coaching.
+Return ONLY valid JSON matching this exact schema:
+{
+  "readinessScore": <integer 0-100>,
+  "strengths": ["<concrete strength 1>", "<concrete strength 2>", "<concrete strength 3>"],
+  "gaps": [
+    { "skill": "<missing or weaker skill 1>", "why": "<1 short sentence why it matters for this role>", "howToBridge": "<1 concrete action/project/resource>" },
+    { "skill": "<missing or weaker skill 2>", "why": "<1 short sentence>", "howToBridge": "<1 concrete action>" },
+    { "skill": "<missing or weaker skill 3>", "why": "<1 short sentence>", "howToBridge": "<1 concrete action>" }
+  ],
+  "resumeTips": ["<specific CV bullet/framing tip 1>", "<specific CV bullet/framing tip 2>"]
+}
+
+Candidate Profile:
+- Name: ${user.name}
+- Role: ${user.role}
+- Department: ${user.department || 'Not specified'}
+- Graduation Year: ${user.graduation_year || 'Not specified'}
+- Current Company: ${user.company || 'Not specified'}
+- Bio: ${user.bio || 'Not provided'}
+- Extra Skills / CV Notes: ${resumeText ? resumeText.slice(0, 1500) : 'None provided'}
+
+Target Job Posting:
+- Title: ${job.title}
+- Company: ${job.company}
+- Location: ${job.location || 'Not specified'}
+- Description: ${job.description || 'Not provided'}`;
+
+        const result = await callGeminiJson(prompt);
+        return {
+            readinessScore: Math.max(0, Math.min(100, Number(result.readinessScore) || 70)),
+            strengths: Array.isArray(result.strengths) ? result.strengths.slice(0, 4) : [],
+            gaps: Array.isArray(result.gaps) ? result.gaps.slice(0, 3) : [],
+            resumeTips: Array.isArray(result.resumeTips) ? result.resumeTips.slice(0, 3) : []
+        };
     }
 };
 

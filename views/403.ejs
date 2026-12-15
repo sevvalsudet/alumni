@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <%- include('partials/head', { title: typeof title !== 'undefined' ? title : '403 • Access Forbidden • Alumni.io' }) %>
+    <%- include('partials/head', { title: typeof title !== 'undefined' ? title : '403 • Access Forbidden • Istanbul University Alumni' }) %>
     <style>
         .error-card {
             max-width: 680px;
             margin: 48px auto;
             text-align: center;
             padding: 48px 32px;
-            background: rgb(245, 245, 247);
-            border: 1px solid rgba(0, 0, 0, 0.05);
+            background: #f5f5f7;
+            border: none;
             border-radius: 28px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            box-shadow: none;
         }
         .error-icon {
             width: 72px;
@@ -68,8 +68,8 @@
                 403 • Access Forbidden
             </h1>
             <p style="color: var(--ink-secondary); font-size: 15px; line-height: 1.6; max-width: 520px; margin: 0 auto;">
-                You do not have the required permissions to access this domain resource.<br>
-                <strong>RBAC Authorization Middleware</strong> prevented this operation safely.
+                You do not have permission to access this page.<br>
+                Please sign in with an authorized account or return to the homepage.
             </p>
 
             <div class="route-pill">

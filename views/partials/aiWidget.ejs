@@ -25,7 +25,10 @@
         border: 1px solid rgba(255, 255, 255, 0.22);
         background: radial-gradient(circle at 30% 30%, #3a3a3c, #1d1d1f 75%);
         color: #ffffff;
-        cursor: pointer;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -33,6 +36,12 @@
         transition: transform 0.22s ease, box-shadow 0.22s ease;
         overflow: hidden;
         animation: aiOrbGlow 4.5s ease-in-out infinite;
+    }
+    .ai-fab-btn.dragging {
+        cursor: grabbing;
+        transform: scale(1.04);
+        animation: none;
+        transition: none;
     }
     .ai-fab-btn::before {
         content: '';
@@ -86,12 +95,11 @@
         pointer-events: auto;
     }
     .ai-popover-header {
-        padding: 15px 18px 12px;
-        background: rgb(245, 245, 247);
-        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        padding: 16px 18px 12px;
+        background: #ffffff;
         display: flex;
         justify-content: space-between;
-        align-items: flex-start;
+        align-items: center;
         gap: 10px;
         flex-shrink: 0;
     }
@@ -106,24 +114,25 @@
         height: 28px;
         border-radius: 50%;
         border: none;
-        background: rgba(0, 0, 0, 0.06);
+        background: #f5f5f7;
         color: #1d1d1f;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        transition: background 0.15s ease;
+        transition: background 0.12s ease;
     }
-    .ai-icon-btn:hover { background: rgba(0, 0, 0, 0.12); }
+    .ai-icon-btn:hover { background: #e8e8ed; }
 
-    /* Segmented Tabs */
+    /* Apple Segmented Control Tabs */
     .ai-tabs {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 4px;
-        padding: 10px 14px 8px;
-        background: #ffffff;
-        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        gap: 3px;
+        margin: 0 16px 10px;
+        padding: 3px;
+        background: #f5f5f7;
+        border-radius: 12px;
         flex-shrink: 0;
     }
     .ai-tab-btn {
@@ -133,16 +142,40 @@
         font-size: 12.5px;
         font-weight: 600;
         padding: 7px 8px;
-        border-radius: 10px;
+        border-radius: 9px;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 5px;
-        transition: all 0.15s ease;
+        transition: background 0.12s ease, color 0.12s ease;
     }
-    .ai-tab-btn:hover { color: #1d1d1f; background: rgba(0, 0, 0, 0.04); }
+    .ai-tab-btn:hover { color: #1d1d1f; }
     .ai-tab-btn.active {
+        background: #ffffff;
+        color: #1d1d1f;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Sub-tool segmented switcher inside Tools tab */
+    .ai-subtabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        margin-bottom: 12px;
+    }
+    .ai-subtab-btn {
+        border: none;
+        background: #f5f5f7;
+        color: #515154;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 7px 8px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: background 0.12s ease, color 0.12s ease;
+    }
+    .ai-subtab-btn:hover { background: #ebebf0; color: #1d1d1f; }
+    .ai-subtab-btn.active {
         background: #1d1d1f;
         color: #ffffff;
     }
@@ -173,21 +206,20 @@
         margin-top: 10px;
     }
     .ai-chip {
-        border: 1px solid rgba(0, 0, 0, 0.12);
-        background: #ffffff;
+        border: none;
+        background: #f5f5f7;
         color: #1d1d1f;
         font-size: 12px;
         font-weight: 500;
-        padding: 6px 11px;
+        padding: 7px 12px;
         border-radius: 999px;
         cursor: pointer;
-        transition: all 0.15s ease;
+        transition: background 0.12s ease, color 0.12s ease;
         text-align: left;
     }
     .ai-chip:hover {
         background: #1d1d1f;
         color: #ffffff;
-        border-color: #1d1d1f;
     }
     .ai-chat-messages {
         display: flex;
@@ -323,51 +355,42 @@
 
     /* Shared Job Picker & Results */
     .ai-job-picker {
-        padding: 11px 16px;
-        background: rgb(250, 250, 252);
-        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        padding: 4px 16px 10px;
+        background: #ffffff;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
         flex-shrink: 0;
-    }
-    .ai-job-picker label {
-        display: block;
-        font-size: 10.5px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: #6e6e73;
-        margin-bottom: 5px;
     }
     .ai-job-search {
         width: 100%;
-        padding: 7px 11px;
+        padding: 8px 11px;
         border-radius: 10px;
-        border: 1px solid rgba(0, 0, 0, 0.1);
-        background: #ffffff;
+        border: none;
+        background: #f5f5f7;
         font-size: 12.5px;
         color: #1d1d1f;
         margin-bottom: 6px;
         outline: none;
     }
-    .ai-job-search:focus { border-color: #1d1d1f; }
+    .ai-job-search:focus { background: #efeff2; }
     .ai-job-select {
         width: 100%;
         padding: 8px 10px;
         border-radius: 10px;
-        border: 1px solid rgba(0, 0, 0, 0.12);
-        background: #ffffff;
+        border: none;
+        background: #f5f5f7;
         color: #1d1d1f;
         font-size: 12.5px;
         font-weight: 500;
         outline: none;
     }
-    .ai-job-select:focus { border-color: #1d1d1f; }
+    .ai-job-select:focus { background: #efeff2; }
 
     .ai-result-box {
         margin-top: 12px;
-        background: rgb(245, 245, 247);
-        border: 1px solid rgba(0, 0, 0, 0.05);
+        background: #f5f5f7;
+        border: none;
         border-radius: 16px;
-        padding: 14px 15px;
+        padding: 15px 16px;
         display: none;
     }
     .ai-score-bar-track {
@@ -403,31 +426,31 @@
     .ai-tag-behav { background: rgb(245, 245, 247); color: #1d1d1f; border: 1px solid rgba(0, 0, 0, 0.12); }
 
     .ai-tool-card {
-        background: #ffffff;
-        border: 1px solid rgba(0, 0, 0, 0.08);
-        border-radius: 14px;
-        padding: 12px 13px;
+        background: #f5f5f7;
+        border: none;
+        border-radius: 16px;
+        padding: 15px 16px;
         margin-bottom: 10px;
     }
     .ai-tool-card:last-child { margin-bottom: 0; }
     .ai-tool-title {
-        font-size: 13px;
+        font-size: 13.5px;
         font-weight: 700;
         color: #1d1d1f;
-        margin-bottom: 3px;
+        margin-bottom: 4px;
         display: flex;
         align-items: center;
         gap: 6px;
     }
     .ai-tool-desc {
-        font-size: 12px;
+        font-size: 12.5px;
         color: #6e6e73;
-        margin-bottom: 10px;
-        line-height: 1.4;
+        margin-bottom: 12px;
+        line-height: 1.45;
     }
     .ai-draft-pre {
         background: #ffffff;
-        border: 1px solid rgba(0, 0, 0, 0.07);
+        border: none;
         border-radius: 12px;
         padding: 12px;
         font-size: 12.5px;
@@ -440,10 +463,9 @@
         justify-content: center;
         font-size: 13px;
         padding: 9px 14px;
-        background: #ffffff;
-        color: #1d1d1f;
-        border: 1px solid rgba(0, 0, 0, 0.14);
-        transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        background: #1d1d1f;
+        color: #ffffff;
+        border: none;
     }
     .ai-interview-btn:hover,
     .ai-interview-btn:active,
@@ -472,19 +494,16 @@
         <!-- Header -->
         <div class="ai-popover-header">
             <div style="min-width: 0;">
-                <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #6e6e73; margin-bottom: 2px;">
-                    Google Gemini AI
-                </div>
                 <div style="font-size: 15.5px; font-weight: 700; color: #1d1d1f; letter-spacing: -0.02em;">
-                    AI Career Assistant
+                    Gemini Assistant
                 </div>
-                <div id="aiContextSubtitle" style="font-size: 11.5px; color: #6e6e73; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                <div id="aiContextSubtitle" style="font-size: 11.5px; color: #86868b; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                     <% if (aiFixedJobLabel) { %>
                         <%= aiFixedJobLabel %>
                     <% } else if (aiTargetUser) { %>
-                        Viewing <%= aiTargetUser.name %> (<%= aiTargetUser.role %>)
+                        <%= aiTargetUser.name %> &middot; <%= aiTargetUser.role %>
                     <% } else { %>
-                        Jobs, alumni mentors, announcements &amp; career prep
+                        Career &amp; alumni guidance
                     <% } %>
                 </div>
             </div>
@@ -500,24 +519,14 @@
 
         <!-- Tabs -->
         <div class="ai-tabs" id="aiTabsBar" role="tablist">
-            <button type="button" class="ai-tab-btn active" data-tab="chat" role="tab" aria-selected="true">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                Chat
-            </button>
-            <button type="button" class="ai-tab-btn" id="aiTabMatchBtn" data-tab="match" role="tab" aria-selected="false">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-                Match
-            </button>
-            <button type="button" class="ai-tab-btn" data-tab="tools" role="tab" aria-selected="false">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                Tools
-            </button>
+            <button type="button" class="ai-tab-btn active" data-tab="chat" role="tab" aria-selected="true">Chat</button>
+            <button type="button" class="ai-tab-btn" id="aiTabMatchBtn" data-tab="match" role="tab" aria-selected="false">Match</button>
+            <button type="button" class="ai-tab-btn" data-tab="tools" role="tab" aria-selected="false">Tools</button>
         </div>
 
         <!-- Shared Job Picker (shown in Match & Tools when not on /jobs/:id) -->
         <div class="ai-job-picker" id="aiJobPickerWrap" style="display: none;">
-            <label for="aiJobSelect">Target Job Opportunity</label>
-            <input type="text" id="aiJobSearch" class="ai-job-search" placeholder="Filter 50 jobs by title or company..." autocomplete="off">
+            <input type="text" id="aiJobSearch" class="ai-job-search" placeholder="Search job by title or company..." autocomplete="off">
             <select id="aiJobSelect" class="ai-job-select">
                 <option value="">Loading open opportunities...</option>
             </select>
@@ -574,41 +583,58 @@
             <div class="ai-pane-scroll">
                 <!-- Context A: Jobs / Applications / Home Tools -->
                 <div id="aiToolsJobs">
-                    <div class="ai-tool-card">
-                        <div class="ai-tool-title">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-                            Interview Prep Questions
-                        </div>
+                    <div class="ai-subtabs" role="tablist" aria-label="Job AI Tools">
+                        <button type="button" class="ai-subtab-btn active" data-subtool="interview">Interview</button>
+                        <button type="button" class="ai-subtab-btn" data-subtool="cover">Cover Note</button>
+                        <button type="button" class="ai-subtab-btn" data-subtool="skillgap">Skill-Gap</button>
+                    </div>
+
+                    <div class="ai-tool-card ai-subtool-pane" data-subtool-pane="interview">
+                        <div class="ai-tool-title">Interview Prep</div>
                         <div class="ai-tool-desc">
-                            Generate 5 tailored technical &amp; behavioral interview questions with answer tips for the selected job.
+                            Get 5 tailored interview questions with answer tips for the selected role.
                         </div>
                         <button type="button" id="btnGlobalAiInterview" class="btn ai-interview-btn">
-                            Generate Interview Questions
+                            Generate Questions
                         </button>
                     </div>
 
-                    <div class="ai-tool-card">
-                        <div class="ai-tool-title">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                            Cover Letter / Application Note
-                        </div>
+                    <div class="ai-tool-card ai-subtool-pane" data-subtool-pane="cover" style="display: none;">
+                        <div class="ai-tool-title">Cover Note</div>
                         <div class="ai-tool-desc">
-                            Create a ready-to-send cover note tailored to your profile and the selected role.
+                            Draft a tailored application note from your profile and this role.
                         </div>
                         <% if (typeof currentUser !== 'undefined' && currentUser) { %>
                             <div style="display: flex; gap: 7px;">
-                                <select id="aiCoverTone" class="ai-job-select" style="width: auto; flex: 1;">
+                                <select id="aiCoverTone" class="ai-job-select" style="width: auto; flex: 1; background: #ffffff;">
                                     <option value="professional">Professional</option>
                                     <option value="warm and enthusiastic">Warm</option>
                                     <option value="concise and direct">Concise</option>
                                 </select>
                                 <button type="button" id="btnGlobalAiCover" class="btn btn-runway" style="font-size: 12.5px; padding: 8px 14px; white-space: nowrap;">
-                                    Generate Draft
+                                    Generate
                                 </button>
                             </div>
                         <% } else { %>
                             <a href="/login" id="btnGlobalAiCoverLogin" class="btn btn-secondary" style="width: 100%; justify-content: center; font-size: 13px; padding: 9px 14px;">
-                                Sign In to Generate Cover Note
+                                Sign In to Generate
+                            </a>
+                        <% } %>
+                    </div>
+
+                    <div class="ai-tool-card ai-subtool-pane" data-subtool-pane="skillgap" style="display: none;">
+                        <div class="ai-tool-title">Skill-Gap &amp; CV Coach</div>
+                        <div class="ai-tool-desc">
+                            See your strengths, 3 gaps to bridge, and CV tips for the selected role.
+                        </div>
+                        <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+                            <textarea id="aiResumeNotes" rows="2" class="ai-job-search" style="resize: vertical; font-family: inherit; margin-bottom: 10px; background: #ffffff;" placeholder="Optional: paste skills, projects, or CV highlights..."></textarea>
+                            <button type="button" id="btnGlobalAiSkillGap" class="btn btn-runway" style="width: 100%; justify-content: center; font-size: 13px; padding: 9px 14px;">
+                                Analyze Skill Gaps
+                            </button>
+                        <% } else { %>
+                            <a href="/login" id="btnGlobalAiSkillGapLogin" class="btn btn-secondary" style="width: 100%; justify-content: center; font-size: 13px; padding: 9px 14px;">
+                                Sign In to Analyze
                             </a>
                         <% } %>
                     </div>
@@ -781,6 +807,9 @@
         const btnInterview = document.getElementById('btnGlobalAiInterview');
         const btnCover = document.getElementById('btnGlobalAiCover');
         const coverTone = document.getElementById('aiCoverTone');
+        const btnSkillGap = document.getElementById('btnGlobalAiSkillGap');
+        const resumeNotesEl = document.getElementById('aiResumeNotes');
+        const btnSkillGapLogin = document.getElementById('btnGlobalAiSkillGapLogin');
         const btnOutreach = document.getElementById('btnGlobalAiOutreach');
         const btnLogin = document.getElementById('btnGlobalAiLogin');
         const btnCoverLogin = document.getElementById('btnGlobalAiCoverLogin');
@@ -800,6 +829,7 @@
         const returnHref = '/login?returnTo=' + encodeURIComponent(window.location.pathname);
         if (btnLogin) btnLogin.href = returnHref;
         if (btnCoverLogin) btnCoverLogin.href = returnHref;
+        if (btnSkillGapLogin) btnSkillGapLogin.href = returnHref;
 
         function escapeHtml(str) {
             return String(str || '')
@@ -935,6 +965,19 @@
 
         tabBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 
+        // Sub-tool switcher inside Jobs Tools tab (keeps only 1 clean card visible at a time)
+        const subtabBtns = widget.querySelectorAll('.ai-subtab-btn');
+        const subtoolPanes = widget.querySelectorAll('.ai-subtool-pane');
+        subtabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.subtool;
+                subtabBtns.forEach(b => b.classList.toggle('active', b === btn));
+                subtoolPanes.forEach(p => {
+                    p.style.display = p.dataset.subtoolPane === target ? 'block' : 'none';
+                });
+            });
+        });
+
         function setOpen(isOpen) {
             popover.classList.toggle('open', isOpen);
             btnToggle.classList.toggle('open', isOpen);
@@ -942,8 +985,139 @@
             if (isOpen) ensureContextDataLoaded(activeTab);
         }
 
+        let suppressNextClick = false;
+
+        // ─── Draggable FAB + Footer-Aware Clamping ───────────────────
+        (function initDraggableAndFooterClamp() {
+            const STORAGE_KEY = 'iu_ai_fab_pos_v1';
+            const FAB_SIZE = 58;
+            const EDGE_PAD = 16;
+            const TOP_MIN = 68;
+            const DEFAULT_RIGHT = 26;
+            const DEFAULT_BOTTOM = 26;
+
+            let userRight = DEFAULT_RIGHT;
+            let userBottom = DEFAULT_BOTTOM;
+
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+                if (saved && Number.isFinite(saved.right) && Number.isFinite(saved.bottom)) {
+                    userRight = saved.right;
+                    userBottom = saved.bottom;
+                }
+            } catch (_) {}
+
+            function getFooterFloor() {
+                const footer = document.querySelector('.apple-footer');
+                if (!footer) return EDGE_PAD;
+                const rect = footer.getBoundingClientRect();
+                const visibleFooterHeight = Math.max(0, window.innerHeight - rect.top);
+                return Math.max(EDGE_PAD, Math.ceil(visibleFooterHeight + 16));
+            }
+
+            function clampPos(r, b) {
+                const maxRight = Math.max(EDGE_PAD, window.innerWidth - FAB_SIZE - EDGE_PAD);
+                const minBottom = getFooterFloor();
+                const maxBottom = Math.max(minBottom, window.innerHeight - FAB_SIZE - TOP_MIN);
+                return {
+                    right: Math.min(Math.max(EDGE_PAD, r), maxRight),
+                    bottom: Math.min(Math.max(minBottom, b), maxBottom)
+                };
+            }
+
+            function updatePopoverAnchor(rightVal, bottomVal) {
+                const fabCenterX = window.innerWidth - rightVal - (FAB_SIZE / 2);
+                const fabCenterY = window.innerHeight - bottomVal - (FAB_SIZE / 2);
+
+                if (fabCenterX < window.innerWidth / 2) {
+                    popover.style.left = '0';
+                    popover.style.right = 'auto';
+                } else {
+                    popover.style.right = '0';
+                    popover.style.left = 'auto';
+                }
+
+                if (fabCenterY < window.innerHeight * 0.42) {
+                    popover.style.top = '72px';
+                    popover.style.bottom = 'auto';
+                } else {
+                    popover.style.bottom = '72px';
+                    popover.style.top = 'auto';
+                }
+            }
+
+            function applyPosition() {
+                const pos = clampPos(userRight, userBottom);
+                widget.style.right = pos.right + 'px';
+                widget.style.bottom = pos.bottom + 'px';
+                updatePopoverAnchor(pos.right, pos.bottom);
+            }
+
+            let pointerActive = false;
+            let isDragging = false;
+            let startX = 0;
+            let startY = 0;
+            let startRight = DEFAULT_RIGHT;
+            let startBottom = DEFAULT_BOTTOM;
+
+            btnToggle.addEventListener('pointerdown', (e) => {
+                if (e.button !== 0) return;
+                pointerActive = true;
+                isDragging = false;
+                startX = e.clientX;
+                startY = e.clientY;
+                const current = clampPos(userRight, userBottom);
+                startRight = current.right;
+                startBottom = current.bottom;
+                btnToggle.setPointerCapture(e.pointerId);
+            });
+
+            btnToggle.addEventListener('pointermove', (e) => {
+                if (!pointerActive) return;
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                if (!isDragging && Math.hypot(dx, dy) > 5) {
+                    isDragging = true;
+                    btnToggle.classList.add('dragging');
+                }
+                if (!isDragging) return;
+
+                const next = clampPos(startRight - dx, startBottom - dy);
+                userRight = next.right;
+                userBottom = next.bottom;
+                widget.style.right = next.right + 'px';
+                widget.style.bottom = next.bottom + 'px';
+                updatePopoverAnchor(next.right, next.bottom);
+            });
+
+            function finishDrag(e) {
+                if (!pointerActive) return;
+                pointerActive = false;
+                if (btnToggle.hasPointerCapture && btnToggle.hasPointerCapture(e.pointerId)) {
+                    try { btnToggle.releasePointerCapture(e.pointerId); } catch (_) {}
+                }
+                if (isDragging) {
+                    btnToggle.classList.remove('dragging');
+                    suppressNextClick = true;
+                    setTimeout(() => { suppressNextClick = false; }, 60);
+                    try {
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify({ right: userRight, bottom: userBottom }));
+                    } catch (_) {}
+                }
+                isDragging = false;
+            }
+
+            btnToggle.addEventListener('pointerup', finishDrag);
+            btnToggle.addEventListener('pointercancel', finishDrag);
+
+            window.addEventListener('scroll', applyPosition, { passive: true });
+            window.addEventListener('resize', applyPosition, { passive: true });
+            applyPosition();
+        })();
+
         btnToggle.addEventListener('click', (e) => {
             e.stopPropagation();
+            if (suppressNextClick) return;
             setOpen(!popover.classList.contains('open'));
         });
         btnClose.addEventListener('click', () => setOpen(false));
@@ -1453,6 +1627,82 @@
                 } finally {
                     btnAdminDraft.disabled = false;
                     btnAdminDraft.textContent = orig;
+                }
+            });
+        }
+
+        // SKILL-GAP & CV COACH (on Jobs)
+        if (btnSkillGap) {
+            btnSkillGap.addEventListener('click', async () => {
+                const jobId = getActiveJobId();
+                if (!jobId) {
+                    toolsPanel.style.display = 'block';
+                    toolsPanel.innerHTML = '<div style="color:#d70015;font-size:12.5px;">Please select a job opportunity first.</div>';
+                    toolsPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    return;
+                }
+                btnSkillGap.disabled = true;
+                const orig = btnSkillGap.textContent;
+                btnSkillGap.textContent = 'Analyzing...';
+                toolsPanel.style.display = 'block';
+                toolsPanel.innerHTML = '<div class="ai-typing"><span></span><span></span><span></span></div>';
+                toolsPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+                try {
+                    const resumeText = (resumeNotesEl ? resumeNotesEl.value : '').trim();
+                    const res = await fetch('/api/jobs/' + encodeURIComponent(jobId) + '/ai-skill-gap', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ resumeText })
+                    });
+                    const data = await res.json();
+                    if (!res.ok || !data.success) throw new Error(data.error || 'Could not analyze skill gaps.');
+
+                    const a = data.analysis || {};
+                    const score = Number(a.readinessScore) || 0;
+                    const scoreColor = score >= 80 ? '#248a3d' : (score >= 60 ? '#0071e3' : '#b64400');
+                    const strengthsHtml = (a.strengths || []).map(s => `<li style="margin-bottom:4px;">${escapeHtml(s)}</li>`).join('');
+                    const gapsHtml = (a.gaps || []).map(g => `
+                        <div style="background:#ffffff;padding:10px 12px;border-radius:12px;margin-bottom:7px;border:1px solid rgba(0,0,0,0.05);">
+                            <div style="font-size:12.5px;font-weight:700;color:#1d1d1f;">${escapeHtml(g.skill || '')}</div>
+                            <div style="font-size:12px;color:#515154;margin-top:2px;line-height:1.45;">${escapeHtml(g.why || '')}</div>
+                            <div style="font-size:12px;color:#0071e3;margin-top:4px;font-weight:500;">Action: ${escapeHtml(g.howToBridge || '')}</div>
+                        </div>
+                    `).join('');
+                    const tipsHtml = (a.resumeTips || []).map(t => `<li style="margin-bottom:4px;">${escapeHtml(t)}</li>`).join('');
+
+                    toolsPanel.innerHTML = `
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                            <div>
+                                <div style="font-size:13.5px;font-weight:700;color:#1d1d1f;">Skill-Gap &amp; CV Report</div>
+                                <div style="font-size:11.5px;color:#6e6e73;">${escapeHtml(data.jobTitle || '')} &middot; ${escapeHtml(data.company || '')}</div>
+                            </div>
+                            <span style="font-size:13px;font-weight:700;color:${scoreColor};background:#ffffff;padding:4px 10px;border-radius:999px;">${score}% Ready</span>
+                        </div>
+                        ${strengthsHtml ? `
+                            <div style="margin-bottom:10px;">
+                                <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#248a3d;margin-bottom:5px;">Your Strengths</div>
+                                <ul style="margin:0;padding-left:16px;font-size:12px;color:#1d1d1f;line-height:1.45;">${strengthsHtml}</ul>
+                            </div>
+                        ` : ''}
+                        ${gapsHtml ? `
+                            <div style="margin-bottom:10px;">
+                                <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#b64400;margin-bottom:6px;">3 Gaps to Bridge</div>
+                                ${gapsHtml}
+                            </div>
+                        ` : ''}
+                        ${tipsHtml ? `
+                            <div>
+                                <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#0071e3;margin-bottom:5px;">CV Framing Tips</div>
+                                <ul style="margin:0;padding-left:16px;font-size:12px;color:#1d1d1f;line-height:1.45;">${tipsHtml}</ul>
+                            </div>
+                        ` : ''}
+                    `;
+                } catch (err) {
+                    toolsPanel.innerHTML = `<div style="color:#d70015;font-size:12.5px;">${escapeHtml(err.message)}</div>`;
+                } finally {
+                    btnSkillGap.disabled = false;
+                    btnSkillGap.textContent = orig;
                 }
             });
         }

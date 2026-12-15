@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <%- include('partials/head', { title: 'Edit Profile • ' + user.name + ' • Alumni.io' }) %>
+    <%- include('partials/head', { title: 'Edit Profile • ' + user.name + ' • Istanbul University Alumni' }) %>
     <style>
         .edit-container {
             max-width: 840px;
@@ -9,11 +9,11 @@
         }
 
         .edit-card {
-            background: #ffffff;
-            border: 1px solid rgba(0, 0, 0, 0.08);
-            border-radius: 24px;
+            background: #f5f5f7;
+            border: none;
+            border-radius: 28px;
             padding: 36px 40px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+            box-shadow: none;
         }
 
         @media (max-width: 640px) {
@@ -59,12 +59,103 @@
 
             <div class="edit-card">
                 <div style="padding-bottom: 20px; border-bottom: 1px solid rgba(0, 0, 0, 0.06); margin-bottom: 24px;">
-                    <span class="eyebrow" style="color: var(--apple-blue);">Profile Governance</span>
+                    <span class="eyebrow" style="color: var(--apple-blue);">Account Settings</span>
                     <h1 style="font-size: 26px; font-weight: 700; margin: 4px 0 2px;">Edit Member Profile</h1>
-                    <p style="font-size: 13.5px; color: var(--ink-secondary); margin: 0;">Update your verified member credentials and public details.</p>
+                    <p style="font-size: 13.5px; color: var(--ink-secondary); margin: 0;">Update your profile photo, career details, and public links.</p>
                 </div>
 
                 <form action="/users/<%= user.id %>/update" method="POST">
+                    <%
+                        const _editPalette = [
+                            { bg: '#e8edf2', fg: '#2c4356' },
+                            { bg: '#e6efe9', fg: '#264d36' },
+                            { bg: '#f3ebe1', fg: '#6b4c2a' },
+                            { bg: '#ece9f5', fg: '#44386e' },
+                            { bg: '#f4e8e8', fg: '#6e3535' },
+                            { bg: '#e4eff0', fg: '#245258' },
+                            { bg: '#f2efe2', fg: '#5e5122' },
+                            { bg: '#e9e9ec', fg: '#2c2c2e' }
+                        ];
+                        const _editInitial = user.name ? user.name.trim().charAt(0).toUpperCase() : 'U';
+                        const _editTone = _editPalette[_editInitial.charCodeAt(0) % _editPalette.length];
+                    %>
+                    <!-- Profile Photo Upload / Preview -->
+                    <div style="display: flex; align-items: center; gap: 18px; padding: 16px 18px; background: #ffffff; border-radius: 18px; margin-bottom: 22px; flex-wrap: wrap;">
+                        <div id="avatarPreviewBox" style="width: 64px; height: 64px; border-radius: 50%; background: <%= _editTone.bg %>; color: <%= _editTone.fg %>; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; overflow: hidden; flex-shrink: 0;">
+                            <% if (user.avatar_url) { %>
+                                <img src="<%= user.avatar_url %>" alt="<%= user.name %>" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+                            <% } else { %>
+                                <%= _editInitial %>
+                            <% } %>
+                        </div>
+                        <div style="flex: 1; min-width: 200px;">
+                            <div style="font-size: 14px; font-weight: 600; color: #1d1d1f; margin-bottom: 3px;">Profile Photo</div>
+                            <div style="font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 10px;">Upload a square photo (JPG, PNG, WebP). If omitted, your monogram initial is shown.</div>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                                <label for="avatarFileInput" class="btn btn-secondary" style="padding: 6px 14px; font-size: 12.5px; cursor: pointer; margin: 0;">
+                                    Upload Photo
+                                </label>
+                                <input type="file" id="avatarFileInput" accept="image/png,image/jpeg,image/webp" style="display: none;">
+                                <button type="button" id="btnRemoveAvatar" class="btn btn-outline" style="padding: 6px 12px; font-size: 12.5px; display: <%= user.avatar_url ? 'inline-flex' : 'none' %>;">Remove</button>
+                                <span id="avatarStatusText" style="font-size: 12px; color: var(--ink-secondary);"></span>
+                            </div>
+                        </div>
+                        <input type="hidden" name="avatar_data" id="avatarDataInput" value="">
+                        <input type="hidden" name="remove_avatar" id="removeAvatarInput" value="0">
+                    </div>
+
+                    <script>
+                        (function() {
+                            const fileInput = document.getElementById('avatarFileInput');
+                            const previewBox = document.getElementById('avatarPreviewBox');
+                            const dataInput = document.getElementById('avatarDataInput');
+                            const removeInput = document.getElementById('removeAvatarInput');
+                            const btnRemove = document.getElementById('btnRemoveAvatar');
+                            const statusText = document.getElementById('avatarStatusText');
+                            const fallbackInitial = <%- JSON.stringify(user.name ? user.name.charAt(0).toUpperCase() : 'U') %>;
+
+                            if (fileInput) {
+                                fileInput.addEventListener('change', function() {
+                                    const file = this.files && this.files[0];
+                                    if (!file) return;
+                                    const reader = new FileReader();
+                                    reader.onload = function(ev) {
+                                        const img = new Image();
+                                        img.onload = function() {
+                                            const size = 256;
+                                            const canvas = document.createElement('canvas');
+                                            canvas.width = size;
+                                            canvas.height = size;
+                                            const ctx = canvas.getContext('2d');
+                                            const minSide = Math.min(img.width, img.height);
+                                            const sx = (img.width - minSide) / 2;
+                                            const sy = (img.height - minSide) / 2;
+                                            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                                            const compressed = canvas.toDataURL('image/jpeg', 0.85);
+                                            dataInput.value = compressed;
+                                            removeInput.value = '0';
+                                            previewBox.innerHTML = '<img src="' + compressed + '" style="width:100%;height:100%;object-fit:cover;display:block;">';
+                                            if (btnRemove) btnRemove.style.display = 'inline-flex';
+                                            if (statusText) statusText.textContent = 'Ready to save';
+                                        };
+                                        img.src = ev.target.result;
+                                    };
+                                    reader.readAsDataURL(file);
+                                });
+                            }
+
+                            if (btnRemove) {
+                                btnRemove.addEventListener('click', function() {
+                                    dataInput.value = '';
+                                    removeInput.value = '1';
+                                    if (fileInput) fileInput.value = '';
+                                    previewBox.textContent = fallbackInitial;
+                                    btnRemove.style.display = 'none';
+                                    if (statusText) statusText.textContent = 'Photo will be removed on save';
+                                });
+                            }
+                        })();
+                    </script>
                     <div class="form-grid-2">
                         <div class="form-group">
                             <label for="name">Full Legal Name *</label>
@@ -96,7 +187,7 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="roleField">Access Role (RBAC)</label>
+                            <label for="roleField">Account Role</label>
                             <% if (typeof isAdmin !== 'undefined' && isAdmin) { %>
                                 <select id="roleField" name="role" class="inline-select" style="width: 100%; height: 42px; padding: 8px 12px; border-radius: 12px;">
                                     <option value="Student" <%= user.role === 'Student' ? 'selected' : '' %>>Student</option>
@@ -113,9 +204,81 @@
                     </div>
 
                     <div class="form-group" style="margin-bottom: 20px;">
-                        <label for="bio">Biography &amp; Professional Statement</label>
-                        <textarea id="bio" name="bio" rows="3" placeholder="Tell the alumni community about your focus, experience, or career goals..."><%= user.bio || '' %></textarea>
+                        <label style="display: flex; align-items: center; justify-content: space-between; gap: 14px; background: #ffffff; border-radius: 14px; padding: 14px 16px; cursor: pointer;">
+                            <div>
+                                <div style="font-size: 14px; font-weight: 600; color: #1d1d1f;">Open to Mentoring</div>
+                                <div style="font-size: 12.5px; color: var(--ink-secondary); margin-top: 2px;">Let students and fellow alumni know they can reach out to you for career guidance or coffee chats.</div>
+                            </div>
+                            <input type="checkbox" id="open_to_mentoring" name="open_to_mentoring" value="1" <%= user.open_to_mentoring ? 'checked' : '' %> style="width: 20px; height: 20px; accent-color: #0071e3; flex-shrink: 0; cursor: pointer;">
+                        </label>
                     </div>
+
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; flex-wrap: wrap;">
+                            <label for="bio" style="margin: 0;">Biography &amp; Professional Statement</label>
+                            <button type="button" id="btnGenerateAiBio" class="btn btn-outline" style="padding: 5px 12px; font-size: 12px; gap: 6px;">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/></svg>
+                                Generate Bio with AI
+                            </button>
+                        </div>
+                        <textarea id="bio" name="bio" rows="3" placeholder="Tell the alumni community about your focus, experience, or career goals..."><%= user.bio || '' %></textarea>
+                        <div id="aiBioStatus" style="font-size: 12px; color: var(--ink-muted); margin-top: 5px; display: none;"></div>
+                    </div>
+
+                    <script>
+                        (function() {
+                            const btn = document.getElementById('btnGenerateAiBio');
+                            const bioEl = document.getElementById('bio');
+                            const statusEl = document.getElementById('aiBioStatus');
+                            if (!btn || !bioEl) return;
+
+                            btn.addEventListener('click', async function() {
+                                const origHtml = btn.innerHTML;
+                                btn.disabled = true;
+                                btn.textContent = 'Generating...';
+                                if (statusEl) {
+                                    statusEl.style.display = 'block';
+                                    statusEl.style.color = 'var(--ink-muted)';
+                                    statusEl.textContent = 'Gemini AI is drafting a professional bio from your profile details...';
+                                }
+
+                                try {
+                                    const payload = {
+                                        name: (document.getElementById('name')?.value || '').trim(),
+                                        department: (document.getElementById('department')?.value || '').trim(),
+                                        company: (document.getElementById('company')?.value || '').trim(),
+                                        graduation_year: (document.getElementById('graduation_year')?.value || '').trim(),
+                                        role: (document.getElementById('roleField')?.value || '<%= user.role %>').trim(),
+                                        open_to_mentoring: Boolean(document.getElementById('open_to_mentoring')?.checked)
+                                    };
+
+                                    const res = await fetch('/api/ai/generate-bio', {
+                                        method: 'POST',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify(payload)
+                                    });
+                                    const data = await res.json();
+                                    if (!res.ok || !data.success) {
+                                        throw new Error(data.error || 'Could not generate bio.');
+                                    }
+                                    bioEl.value = data.bio || '';
+                                    bioEl.focus();
+                                    if (statusEl) {
+                                        statusEl.style.color = '#248a3d';
+                                        statusEl.textContent = 'Bio generated! Feel free to tweak it before saving.';
+                                    }
+                                } catch (err) {
+                                    if (statusEl) {
+                                        statusEl.style.color = '#d70015';
+                                        statusEl.textContent = err.message || 'AI bio generation failed.';
+                                    }
+                                } finally {
+                                    btn.disabled = false;
+                                    btn.innerHTML = origHtml;
+                                }
+                            });
+                        })();
+                    </script>
 
                     <div class="form-grid-2">
                         <div class="form-group">

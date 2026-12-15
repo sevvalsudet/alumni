@@ -104,6 +104,7 @@ const AnnouncementModel = {
                 date,
                 category,
                 priority,
+                image_url: data.image_url || null,
                 approval_status: data.approval_status || 'Approved'
             };
             fallbackAnnouncements.push(newAnnouncement);
