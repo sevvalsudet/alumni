@@ -1,28 +1,28 @@
-# 🎓 Istanbul University Alumni Tracking & Networking Platform
+# Istanbul University Alumni Tracking & Networking Platform
 
 A scalable, modern web application built for **Istanbul University** to bridge the gap between active students, graduates, and institutional administrators. The platform enables alumni and students to maintain lifelong connections, discover mentors, share verified career opportunities, manage job applications, download PDF CVs, and leverage an integrated **Google Gemini AI Career Assistant**.
 
-> 🚀 **Live Demo (DigitalOcean + Coolify):** [http://pesfqb26xyl62o55xejsqxfv.159.223.4.83.sslip.io](http://pesfqb26xyl62o55xejsqxfv.159.223.4.83.sslip.io)  
-> 📖 **Live Swagger API Docs:** [http://pesfqb26xyl62o55xejsqxfv.159.223.4.83.sslip.io/api/swagger](http://pesfqb26xyl62o55xejsqxfv.159.223.4.83.sslip.io/api/swagger)  
-> 💚 **Live Health Check:** [http://pesfqb26xyl62o55xejsqxfv.159.223.4.83.sslip.io/api/health](http://pesfqb26xyl62o55xejsqxfv.159.223.4.83.sslip.io/api/health)  
-> 🎨 **Brand & Design:** For visual identity and UI design tokens, see **[brand.md](brand.md)** and **[DESIGN.md](DESIGN.md)** *(RunwayML + Apple aesthetic synthesis)*.  
-> 📐 **Data Architecture:** For database schemas and relational integrity, see **[ddd.md](ddd.md)**.
+> **Live Demo (DigitalOcean + Coolify):** [http://pesfqb26xyl62o55xejsqxfv.159.223.4.83.sslip.io](http://pesfqb26xyl62o55xejsqxfv.159.223.4.83.sslip.io)  
+> **Live Swagger API Docs:** [http://pesfqb26xyl62o55xejsqxfv.159.223.4.83.sslip.io/api/swagger](http://pesfqb26xyl62o55xejsqxfv.159.223.4.83.sslip.io/api/swagger)  
+> **Live Health Check:** [http://pesfqb26xyl62o55xejsqxfv.159.223.4.83.sslip.io/api/health](http://pesfqb26xyl62o55xejsqxfv.159.223.4.83.sslip.io/api/health)  
+> **Brand & Design:** For visual identity and UI design tokens, see **[brand.md](brand.md)** and **[DESIGN.md](DESIGN.md)** *(RunwayML + Apple aesthetic synthesis)*.  
+> **Data Architecture:** For database schemas and relational integrity, see **[ddd.md](ddd.md)**.
 
 ---
 
-## 📚 Core Documentation & Design Standards
+## Core Documentation & Design Standards
 
 The project is governed by three primary source-of-truth documents:
 
 | Document | Focus | Highlights & Links |
 | :--- | :--- | :--- |
-| 🎨 **[brand.md](brand.md)** | **Brand Identity & Philosophy** | Brand values, soft pastel color palettes, typography scale, pill badges, and tone of voice. |
-| 📐 **[DESIGN.md](DESIGN.md)** | **Technical Design System** | Synthesis of **[RunwayML](https://getdesign.md/runwayml/design-md)** (editorial pacing, solid black pills) & **[Apple](https://getdesign.md/apple/design-md)** (frosted-glass navigation, parchment `#F5F5F7`, SF Pro tight typography, museum tiles). |
-| 🗄️ **[ddd.md](ddd.md)** | **Data Design Document** | Database schema, foreign key relations, constraints (`UNIQUE(user_id, job_id)`), and controller validations. |
+| **[brand.md](brand.md)** | **Brand Identity & Philosophy** | Brand values, soft pastel color palettes, typography scale, pill badges, and tone of voice. |
+| **[DESIGN.md](DESIGN.md)** | **Technical Design System** | Synthesis of **[RunwayML](https://getdesign.md/runwayml/design-md)** (editorial pacing, solid black pills) & **[Apple](https://getdesign.md/apple/design-md)** (frosted-glass navigation, parchment `#F5F5F7`, SF Pro tight typography, museum tiles). |
+| **[ddd.md](ddd.md)** | **Data Design Document** | Database schema, foreign key relations, constraints (`UNIQUE(user_id, job_id)`), and controller validations. |
 
 ---
 
-## 📌 Features & Modules
+## Features & Modules
 
 ### 1. Profile & Member Directory
 - **Multi-Role System:** Distinct permission levels and experiences for Administrators, Alumni, and Students.
@@ -46,7 +46,7 @@ The project is governed by three primary source-of-truth documents:
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Layer | Technology | Description |
 | :--- | :--- | :--- |
@@ -59,7 +59,7 @@ The project is governed by three primary source-of-truth documents:
 
 ---
 
-## 🏛️ System Architecture: Layered MVC & External Services (Outservices)
+## System Architecture: Layered MVC & External Services (Outservices)
 
 The application follows a **Layered Architecture** that separates HTTP transport, authorization, business logic, data persistence, and outbound external service integrations (`services/`).
 
@@ -117,7 +117,7 @@ flowchart TD
     Controller -.->|"Unhandled Exception"| ServerError --> Client
 ```
 
-### 🧱 Architectural Layers Breakdown
+### Architectural Layers Breakdown
 
 | Layer | Directory / Files | Responsibility |
 | :--- | :--- | :--- |
@@ -131,24 +131,24 @@ flowchart TD
 
 ---
 
-### 🌐 External Services (Outservices)
+### External Services (Outservices)
 
 To keep core domain logic clean and testable, all outbound third-party and document integrations are isolated under the **Services (`services/`)** layer:
 
 | Service | Provider / Protocol | Status | Purpose & Trigger Events |
 | :--- | :--- | :--- | :--- |
-| **📧 Mail Service** | Mailtrap Live SMTP (`services/mailService.js`) | Active | Dispatches automated emails for member registration (Welcome Mail), password recovery & change confirmation, Alumni → Admin job/announcement approval & rejection notices, job application confirmations, and recruitment stage updates. |
-| **🤖 Gemini AI Service** | Google Gemini API (`services/geminiService.js`) | Active | Powers the draggable, context-aware **Gemini Assistant** (`Chat`, `Match`, `Tools`) plus **Profile Bio Generator** (`POST /api/ai/generate-bio`), **Skill-Gap & CV Coach** (`POST /api/jobs/:id/ai-skill-gap`), **Interview Prep**, **Cover Note**, **Alumni Outreach**, **Announcement Summary**, and **Admin Notice Drafter**, with automatic retry on transient `429`/`503` spikes. |
-| **🐙 GitHub Service** | GitHub REST API v3 (`services/githubService.js`) | Active | Fetches live developer summaries (`GET /api/users/:id/github`) for member profiles with a GitHub URL: public repo count, followers, top languages, and featured repositories with 15-minute in-memory caching. |
-| **📄 PDF CV Service** | PDFKit + Bundled Unicode Fonts (`services/pdfService.js`) | Active | Generates clean, downloadable Istanbul University Alumni CV PDFs (`GET /users/:id/cv.pdf`) with full Turkish glyph support (`Ş, ğ, ı, İ, ö, ü, ç`) across macOS and Linux/Docker environments. |
+| **Mail Service** | Mailtrap Live SMTP (`services/mailService.js`) | Active | Dispatches automated emails for member registration (Welcome Mail), password recovery & change confirmation, Alumni → Admin job/announcement approval & rejection notices, job application confirmations, and recruitment stage updates. |
+| **Gemini AI Service** | Google Gemini API (`services/geminiService.js`) | Active | Powers the draggable, context-aware **Gemini Assistant** (`Chat`, `Match`, `Tools`) plus **Profile Bio Generator** (`POST /api/ai/generate-bio`), **Skill-Gap & CV Coach** (`POST /api/jobs/:id/ai-skill-gap`), **Interview Prep**, **Cover Note**, **Alumni Outreach**, **Announcement Summary**, and **Admin Notice Drafter**, with automatic retry on transient `429`/`503` spikes. |
+| **GitHub Service** | GitHub REST API v3 (`services/githubService.js`) | Active | Fetches live developer summaries (`GET /api/users/:id/github`) for member profiles with a GitHub URL: public repo count, followers, top languages, and featured repositories with 15-minute in-memory caching. |
+| **PDF CV Service** | PDFKit + Bundled Unicode Fonts (`services/pdfService.js`) | Active | Generates clean, downloadable Istanbul University Alumni CV PDFs (`GET /users/:id/cv.pdf`) with full Turkish glyph support (`Ş, ğ, ı, İ, ö, ü, ç`) across macOS and Linux/Docker environments. |
 
 > **Extensibility Note:** All integrations under `services/` are decoupled from controller and model contracts so additional providers (e.g., Cloudinary storage, Google OAuth, or Upstash Redis caching) can be plugged in seamlessly.
 
 ---
 
-## 🛡️ Enterprise Middleware Suite (Today's Work)
+## Enterprise Middleware Suite (Today's Work)
 
-### 1. 📋 Logger Middleware (`middlewares/logger.js`)
+### 1. Logger Middleware (`middlewares/logger.js`)
 Intercepts every incoming HTTP request and outputs a formatted log to the server terminal upon response completion:
 ```text
 time 13:25:32 method POST route /api/users res. type 201 duration 15ms
@@ -156,34 +156,34 @@ time 13:25:32 method GET route /ok res. type 200 duration 4ms
 time 13:25:32 method GET route /api/nonexistent res. type 404 duration 1ms
 ```
 
-### 2. 🛡️ 404 Guardian Middleware (`middlewares/notFoundGuardian.js`)
+### 2. 404 Guardian Middleware (`middlewares/notFoundGuardian.js`)
 Mounted at the end of all defined routes to gracefully handle unmapped or broken URLs:
 * **API Requests (`/api/*`):** Returns structured `404 Not Found` JSON without breaking REST contracts:
   ```json
   {
     "success": false,
     "error": "Not Found",
-    "message": "🛡️ 404 Guardian: Aradığınız API rotası bulunamadı -> [GET] /api/unknown",
+    "message": "404 Guardian: Aradığınız API rotası bulunamadı -> [GET] /api/unknown",
     "statusCode": 404
   }
   ```
 * **Web Browser Requests:** Redirects (`HTTP 302`) to the centralized generic `/404` page.
 
-### 3. 🌐 Generic 404 Error Page (`/404` & `views/404.ejs`)
+### 3. Generic 404 Error Page (`/404` & `views/404.ejs`)
 Dedicated, responsive error page providing feedback on the broken route and clean navigation buttons to return to the home page or go back.
 
-### 4. 🛡️⚡ 5xx Guardian Middleware (`middlewares/serverErrorGuardian.js`)
+### 4. 5xx Guardian Middleware (`middlewares/serverErrorGuardian.js`)
 Express 4-argument global error handler `(err, req, res, next)` catching uncaught server exceptions:
 * Prevents process crashes and shields internal credentials and database connection strings from leakage.
 * Returns `500 Internal Server Error` JSON for API requests.
 * Renders `views/500.ejs` error page for web visitors.
 
-### 5. 📂 Persistent Error Logging (`logs/error.logs`)
+### 5. Persistent Error Logging (`logs/error.logs`)
 Whenever a 5xx error occurs, the 5xx Guardian automatically appends the incident record, timestamp, route, and full stack trace to `logs/error.logs` for audit and post-mortem debugging.
 
 ---
 
-## 🔐 Authentication, Session & Role-Based Access Control (RBAC)
+## Authentication, Session & Role-Based Access Control (RBAC)
 
 The platform features an enterprise-grade authentication and authorization engine built in strict compliance with the **Domain-Driven Design (DDD)** specification.
 
@@ -201,9 +201,9 @@ The platform accommodates both traditional browser sessions and stateless API cl
 
 | Role Archetype | Primary Domain Objectives | Key Permissions & Capabilities |
 | :--- | :--- | :--- |
-| **`Student`** 📚 | Career discovery & skill advancement | • Browse published jobs and submit applications.<br>• Track personal application stages in real-time.<br>• Restricted from posting jobs or elevating system roles. |
-| **`Alumni`** 🎓 | Hiring talent & mentorship | • Publish and manage job openings (`POST /jobs`).<br>• Review candidate submissions for own published listings.<br>• Track applicant pipelines with live candidate counters. |
-| **`Admin`** 🛡️ | Governance, moderation & compliance | • Full CRUD governance across `users`, `jobs`, `applications`, and `announcements`.<br>• Elevate or demote user roles (`POST /panel/users/:id/role`).<br>• Access the centralized **Alumni Control Panel** (`/panel`). |
+| **`Student`** | Career discovery & skill advancement | • Browse published jobs and submit applications.<br>• Track personal application stages in real-time.<br>• Restricted from posting jobs or elevating system roles. |
+| **`Alumni`** | Hiring talent & mentorship | • Publish and manage job openings (`POST /jobs`).<br>• Review candidate submissions for own published listings.<br>• Track applicant pipelines with live candidate counters. |
+| **`Admin`** | Governance, moderation & compliance | • Full CRUD governance across `users`, `jobs`, `applications`, and `announcements`.<br>• Elevate or demote user roles (`POST /panel/users/:id/role`).<br>• Access the centralized **Alumni Control Panel** (`/panel`). |
 
 ---
 
@@ -244,22 +244,22 @@ The platform accommodates both traditional browser sessions and stateless API cl
 
 ---
 
-### 5. 🛡️ Admin Panel (`/panel`)
+### 5. Admin Panel (`/panel`)
 A dedicated administrative dashboard accessible strictly by `Admin` users:
 * **Domain Metrics:** Live breakdown of Students, Alumni, Admins, active job listings, candidate pipelines, and newsroom notices.
 * **Search, Pending-Only Filter & Pagination:** Instant search across all 4 tabs, `Pending Only` quick filter with pending submissions pinned to the top, 15-per-page pagination, and automatic tab persistence across form actions.
 * **Approval Workflow:** One-click `Approve` / `Reject` moderation for Alumni-submitted jobs and announcements with automated email notifications.
-* **Role & Pipeline Management:** One-click role updates (`Student` ➔ `Alumni` ➔ `Admin`), job `Active` / `Inactive` toggling, candidate stage management, and direct campus announcement publishing.
+* **Role & Pipeline Management:** One-click role updates (`Student` `Alumni` `Admin`), job `Active` / `Inactive` toggling, candidate stage management, and direct campus announcement publishing.
 
 ---
 
-### 6. 👤 Role-Specific User Profiles & Dynamic Navigation
+### 6. Role-Specific User Profiles & Dynamic Navigation
 
 * **Dynamic Navigation (Navbar):**
   - **Guests:** See `Members`, `Jobs`, `Announcements`, `About`, `Log In`, and `Register`.
   - **Students:** See `Members`, `Jobs`, `Announcements`, `Applications`, `About`, plus user name with blue active indicator.
   - **Alumni:** See `Members`, `Jobs`, `My Postings`, `Applications`, `Announcements`, `API Docs`, plus user name with green active indicator.
-  - **Admins:** See all sections plus a purple **`Panel 🛡️`** navigation badge and elevated management controls.
+  - **Admins:** See all sections plus a purple **`Panel `** navigation badge and elevated management controls.
 * **Role-Specific Profile Pages (`/users/:id` & `/profile` / `/me`):**
   - **Student View:** Displays live **Application Pipeline Tracker** with real-time stage badges and dossier inspection.
   - **Alumni View:** Displays **Published Opportunities & Candidate Counts** with direct shortcuts to candidate dossiers.
@@ -267,19 +267,19 @@ A dedicated administrative dashboard accessible strictly by `Admin` users:
 
 ---
 
-### 7. 🔑 Pre-Configured Test Credentials
+### 7. Pre-Configured Test Credentials
 
 For quick evaluation, the following pre-seeded demo accounts are available:
 
 | Role | Email | Password | Access Highlights |
 | :--- | :--- | :--- | :--- |
-| **`Admin`** 🛡️ | *Restricted* | *Provided upon request* | Full system governance, `/panel` access, role elevation |
-| **`Alumni`** 🎓 | `sude@alumni.edu` | `password123` | Post jobs, review applicants, manage listings |
-| **`Student`** 📚 | `raphael_ratke39@yahoo.com` | `password123` | Apply to openings, track application stages |
+| **`Admin`** | *Restricted* | *Provided upon request* | Full system governance, `/panel` access, role elevation |
+| **`Alumni`** | `sude@alumni.edu` | `password123` | Post jobs, review applicants, manage listings |
+| **`Student`** | `raphael_ratke39@yahoo.com` | `password123` | Apply to openings, track application stages |
 
 ---
 
-## 📊 Core API & Web Endpoint Mapping
+## Core API & Web Endpoint Mapping
 
 | Method | Endpoint | Description | Guard / Protection | Status Codes |
 | :--- | :--- | :--- | :--- | :--- |
@@ -316,7 +316,7 @@ For quick evaluation, the following pre-seeded demo accounts are available:
 
 ---
 
-## 🗄️ Data Design Documentation (DDD)
+## Data Design Documentation (DDD)
 
 Comprehensive database architecture, relational entity diagrams, constraints, and validation rules are documented in **[`ddd.md`](ddd.md)**.
 
@@ -334,7 +334,7 @@ erDiagram
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 
 ```text
 alumni/
@@ -421,7 +421,7 @@ alumni/
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 To spin up the entire system from scratch on any machine:
 
@@ -454,5 +454,5 @@ To spin up the entire system from scratch on any machine:
 
 ---
 
-## 📄 License
+## License
 This project is licensed under the [MIT License](LICENSE).
