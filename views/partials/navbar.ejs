@@ -1,6 +1,6 @@
 <!-- views/partials/navbar.ejs -->
 <%
-    const isSubpage = (typeof active !== 'undefined' && active && active !== 'home' && active !== 'login' && active !== 'register');
+    const isSubpage = (typeof active !== 'undefined' && active && active !== 'home' && active !== 'login');
     const navThemeClass = isSubpage ? 'apple-nav-light' : 'apple-nav-dark';
 
     // Kullanıcı bilgisi ve rol kontrolü
