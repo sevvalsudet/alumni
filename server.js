@@ -1,5 +1,36 @@
 require('dotenv').config();
+const fs = require('fs');
 const path = require('path');
+
+// Bootstrap persistent storage volumes (Coolify / Docker) before models load
+(function bootstrapPersistentStorage() {
+    try {
+        const dataDir = path.join(__dirname, 'data');
+        const seedTarget = path.join(dataDir, 'seedData.json');
+        const seedDefault = path.join(__dirname, 'config', 'seedData.default.json');
+        fs.mkdirSync(dataDir, { recursive: true });
+        if (!fs.existsSync(seedTarget) && fs.existsSync(seedDefault)) {
+            fs.copyFileSync(seedDefault, seedTarget);
+            console.log('Initialized persistent volume with default seedData.json');
+        }
+
+        const avatarsTargetDir = path.join(__dirname, 'public', 'uploads', 'avatars');
+        const avatarsDefaultDir = path.join(__dirname, 'config', 'default-uploads', 'avatars');
+        fs.mkdirSync(avatarsTargetDir, { recursive: true });
+        if (fs.existsSync(avatarsDefaultDir)) {
+            const defaultFiles = fs.readdirSync(avatarsDefaultDir);
+            defaultFiles.forEach(file => {
+                const dest = path.join(avatarsTargetDir, file);
+                if (!fs.existsSync(dest)) {
+                    fs.copyFileSync(path.join(avatarsDefaultDir, file), dest);
+                }
+            });
+        }
+    } catch (err) {
+        console.warn('Persistent storage bootstrap warning:', err.message);
+    }
+})();
+
 const express = require('express');
 const swaggerUi = require('swagger-ui-express');
 const userRoutes = require('./routes/userRoutes');
