@@ -129,7 +129,7 @@
         <!-- 1. CREATE MODAL: POST /applications -->
         <% if (typeof currentUser !== 'undefined' && currentUser) { %>
         <div class="create-modal-overlay" id="createAppModal" role="dialog" aria-modal="true" onclick="if(event.target === this) closeCreateModal('createAppModal')">
-            <div class="create-modal-dialog" style="max-width: 640px;">
+            <div class="create-modal-dialog" style="max-width: 720px; width: 100%; padding: 30px 32px;">
                 <div class="create-modal-header">
                     <h2>Submit New Application</h2>
                     <button type="button" class="create-modal-close" onclick="closeCreateModal('createAppModal')" aria-label="Close">
@@ -137,8 +137,8 @@
                     </button>
                 </div>
             <form action="/applications" method="POST">
-                <div class="form-grid grid-3">
-                    <div class="form-group">
+                <div class="form-grid">
+                    <div class="form-group full">
                         <label for="job_id">Target Job Opportunity *</label>
                         <select id="job_id" name="job_id" required>
                             <% jobs.forEach(j => { %>
@@ -172,7 +172,7 @@
 
                     <div class="form-group full">
                         <label for="cover_letter">Cover Letter / Motivation Statement</label>
-                        <textarea id="cover_letter" name="cover_letter" placeholder="Candidate qualifications, accomplishments, and motivation for applying..."></textarea>
+                        <textarea id="cover_letter" name="cover_letter" rows="5" style="min-height: 120px;" placeholder="Candidate qualifications, accomplishments, and motivation for applying..."></textarea>
                     </div>
 
                 </div>
