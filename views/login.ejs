@@ -124,6 +124,15 @@
                     </div>
                 <% } %>
 
+                <% if (typeof showResend !== 'undefined' && showResend) { %>
+                    <form action="/resend-verification" method="POST" style="margin-bottom: 18px; text-align: center;">
+                        <input type="hidden" name="email" value="<%= typeof email !== 'undefined' ? email : '' %>">
+                        <button type="submit" class="btn btn-secondary" style="font-size: 12.5px; padding: 7px 14px;">
+                            Send verification link again
+                        </button>
+                    </form>
+                <% } %>
+
                 <form action="/login" method="POST" id="loginForm">
                     <input type="hidden" name="returnTo" value="<%= (typeof returnTo !== 'undefined' && returnTo) ? returnTo : '' %>">
                     <div class="form-group" style="margin-bottom: 18px;">

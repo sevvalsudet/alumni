@@ -22,6 +22,9 @@ function createTransporter() {
         host: process.env.MAIL_HOST || 'live.smtp.mailtrap.io',
         port,
         secure: port === 465,
+        connectionTimeout: 5000,
+        greetingTimeout: 5000,
+        socketTimeout: 5000,
         auth: {
             user: process.env.MAIL_USER || 'api',
             pass: (process.env.MAIL_PASS || '').trim()
@@ -275,6 +278,31 @@ const mailService = {
                     <div><strong>Decision:</strong> <span style="display:inline-block;padding:2px 10px;border-radius:999px;background:${badgeColor};color:#ffffff;font-size:12px;font-weight:600;">${status}</span></div>
                 </div>
                 <p style="margin-bottom:0;">Thank you for contributing to the Alumni community.</p>
+            `
+        });
+
+        return mailService.sendMail({ to: user.email, subject, text, html });
+    },
+
+    /**
+     * 7. Email verification link on sign-up (24h single-use token)
+     */
+    sendVerificationEmail: async ({ user, verifyUrl }) => {
+        if (!user || !user.email || !verifyUrl) return { sent: false, skipped: true };
+
+        const subject = 'Verify Your Email — Istanbul University Alumni';
+        const text = `Hi ${user.name},\n\nWelcome to the Istanbul University Alumni Network! Please verify your email address within 24 hours by opening the link below:\n\n${verifyUrl}\n\nIf you did not create this account, you can safely ignore this email.\n\nBest regards,\nIstanbul University Alumni`;
+        const html = wrapEmailTemplate({
+            title: 'Verify Your Email Address',
+            badge: 'Account Verification',
+            bodyHtml: `
+                <p style="margin-top:0;">Hi <strong>${user.name}</strong>,</p>
+                <p>Thank you for registering with the <strong>Istanbul University Alumni Network</strong>. Please confirm your email address to activate your account.</p>
+                <div style="margin:24px 0;text-align:center;">
+                    <a href="${verifyUrl}" style="display:inline-block;padding:12px 28px;background:#1d1d1f;color:#ffffff;text-decoration:none;border-radius:999px;font-weight:600;font-size:14px;">Verify Email Address</a>
+                </div>
+                <p style="font-size:13px;color:#6e6e73;">This link expires in 24 hours and can only be used once.</p>
+                <p style="font-size:12px;color:#86868b;word-break:break-all;">Direct link: ${verifyUrl}</p>
             `
         });
 

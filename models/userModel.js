@@ -156,11 +156,24 @@ const UserModel = {
                 bio,
                 phone,
                 linkedin_url: linkedinUrl,
-                github_url: githubUrl
+                github_url: githubUrl,
+                is_verified: userData.is_verified !== undefined ? Boolean(userData.is_verified) : true,
+                verification_token_hash: userData.verification_token_hash || null,
+                verification_token_expires: userData.verification_token_expires || null
             };
             fallbackUsers.push(newUser);
             persistFallbackUsers();
             return newUser;
+        }
+    },
+
+    findByVerificationTokenHash: async (tokenHash) => {
+        if (!tokenHash) return null;
+        try {
+            const [rows] = await pool.query('SELECT * FROM users WHERE verification_token_hash = ? LIMIT 1', [tokenHash]);
+            return rows[0] || null;
+        } catch (err) {
+            return fallbackUsers.find(u => u.verification_token_hash === tokenHash) || null;
         }
     },
 

@@ -4,7 +4,8 @@
 const express = require('express');
 const router = express.Router();
 const ApiUserController = require('../controllers/apiUserController');
-const { requireAuth, requireAdmin, requireSelfOrAdmin } = require('../middlewares/authMiddleware');
+const { requireAuth, requireAdmin, requireAlumniOrAdmin, requireSelfOrAdmin } = require('../middlewares/authMiddleware');
+const { validate, jobPostingRules } = require('../middlewares/validate');
 
 // GET /api/users -> Tüm kullanıcıları JSON olarak listele
 router.get('/', ApiUserController.getAll);
@@ -59,7 +60,7 @@ router.get('/:id/jobs', async (req, res) => {
 
 // 💼 [NESTED] GET /api/users/:id/posted-jobs -> Kullanıcının yayınladığı ilanlar
 router.get('/:id/posted-jobs', apiJobPostingController.getByUser);
-router.post('/:id/posted-jobs', apiJobPostingController.createForUser);
+router.post('/:id/posted-jobs', requireAuth, requireAlumniOrAdmin, requireSelfOrAdmin('id'), validate(jobPostingRules), apiJobPostingController.createForUser);
 
 // 📢 [NESTED] GET /api/users/:id/announcements -> Belirli bir kullanıcının yazdığı duyuruları listele
 router.get('/:id/announcements', async (req, res) => {

@@ -137,7 +137,7 @@ To keep core domain logic clean and testable, all outbound third-party and docum
 
 | Service | Provider / Protocol | Status | Purpose & Trigger Events |
 | :--- | :--- | :--- | :--- |
-| **Mail Service** | Mailtrap Live SMTP (`services/mailService.js`) | Active | Dispatches automated emails for member registration (Welcome Mail), password recovery & change confirmation, Alumni → Admin job/announcement approval & rejection notices, job application confirmations, and recruitment stage updates. |
+| **Mail Service** | Mailtrap Live SMTP (`services/mailService.js`, 5s timeout) | Active | Dispatches automated emails for sign-up email verification (24h SHA-256 hashed single-use token via `/verify-email` & rate-limited `/resend-verification`), password recovery & change confirmation, Alumni → Admin job/announcement approval & rejection notices, job application confirmations, and recruitment stage updates. |
 | **Gemini AI Service** | Google Gemini API (`services/geminiService.js`) | Active | Powers the draggable, context-aware **Gemini Assistant** (`Chat`, `Match`, `Tools`) plus **Profile Bio Generator** (`POST /api/ai/generate-bio`), **Skill-Gap & CV Coach** (`POST /api/jobs/:id/ai-skill-gap`), **Interview Prep**, **Cover Note**, **Alumni Outreach**, **Announcement Summary**, and **Admin Notice Drafter**, with automatic retry on transient `429`/`503` spikes. |
 | **GitHub Service** | GitHub REST API v3 (`services/githubService.js`) | Active | Fetches live developer summaries (`GET /api/users/:id/github`) for member profiles with a GitHub URL: public repo count, followers, top languages, and featured repositories with 15-minute in-memory caching. |
 | **PDF CV Service** | PDFKit + Bundled Unicode Fonts (`services/pdfService.js`) | Active | Generates clean, downloadable Istanbul University Alumni CV PDFs (`GET /users/:id/cv.pdf`) with full Turkish glyph support (`Ş, ğ, ı, İ, ö, ü, ç`) across macOS and Linux/Docker environments. |
@@ -181,6 +181,13 @@ Express 4-argument global error handler `(err, req, res, next)` catching uncaugh
 ### 5. Persistent Error Logging (`logs/error.logs`)
 Whenever a 5xx error occurs, the 5xx Guardian automatically appends the incident record, timestamp, route, and full stack trace to `logs/error.logs` for audit and post-mortem debugging.
 
+### 6. Route-Level Validation Middleware (`middlewares/validate.js`)
+Mounted after authentication guards (`requireAuth` → `requireRole` → `validate(rules)` → controller) on write endpoints such as `POST /api/jobs` and `POST /api/users/:id/posted-jobs`, short-circuiting invalid payloads with `400 Bad Request` and structured `{"success": false, "error": "validation failed", "fields": {...}}`.
+
+### 7. Health Check & CI Gate (`/api/health` & `.github/workflows/ci.yml`)
+- `GET /api/health` reports `status`, `uptime`, `timestamp`, and service `checks` (`storage`, `database`, `mail`, `gemini`), returning `503 Service Unavailable` when a required external check fails.
+- `.github/workflows/ci.yml` runs on every push and pull request to `main` (10-minute timeout), builds the single `Dockerfile`, boots the container on `0.0.0.0:$PORT`, and verifies `/api/health` returns `200 OK`.
+
 ---
 
 ## Authentication, Session & Role-Based Access Control (RBAC)
@@ -189,11 +196,12 @@ The platform features an enterprise-grade authentication and authorization engin
 
 ### 1. Dual-Mode Authentication Architecture
 The platform accommodates both traditional browser sessions and stateless API clients:
-* **Web UI (Session Cookies):** Upon login (`POST /login`) or registration (`POST /register`), the server issues an encrypted, signed HTTP cookie named `alumni_session` with `HttpOnly: true`, `SameSite: Lax`, and a 7-day expiration.
-* **REST API (Bearer Tokens):** API clients authenticate via the standard `Authorization: Bearer <token>` header (`POST /api/auth/login`).
-* **Cryptographic Signatures & Password Hashing:** 
+* **Web UI (Session Cookies):** Upon login (`POST /login`), the server issues an encrypted, signed HTTP cookie named `alumni_session` with `HttpOnly: true`, `SameSite: Lax`, and a 7-day expiration; sign-out uses a `POST /logout` form.
+* **REST API (Bearer Tokens):** API clients authenticate via `POST /api/login` (or `POST /api/auth/login`) and pass `Authorization: Bearer <token>`, inspect the current profile without password hashes via `GET /api/me`, and receive uniform `401 {"success": false, "error": "Invalid email or password."}` responses for both unknown emails and wrong passwords (preventing user enumeration).
+* **Cryptographic Signatures & Timing-Safe Password Hashing:**
   - Sessions and API tokens are signed using **HMAC SHA-256** with base64url encoding, ensuring tamper-proof integrity without external JWT dependencies.
-  - Passwords are encrypted using Node.js native `crypto.scryptSync` with unique cryptographic salts.
+  - Passwords are encrypted using Node.js native `crypto.scryptSync` with unique cryptographic salts and verified via `crypto.timingSafeEqual`; `password_hash` is stripped from all API responses.
+  - New registrations require email verification (`/verify-email?token=...`, 24-hour SHA-256 hashed single-use token; unverified logins return `403`).
 
 ---
 

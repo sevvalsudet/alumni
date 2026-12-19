@@ -144,19 +144,56 @@ app.get('/me', requireAuth, (req, res) => res.redirect(`/users/${req.user.id}`))
 // ⚡ REST API Auth Endpoints
 app.post('/api/auth/register', authController.apiRegister);
 app.post('/api/auth/login', authController.apiLogin);
+app.post('/api/login', authController.apiLogin);
 app.post('/api/auth/logout', authController.apiLogout);
+app.get('/api/me', requireAuth, authController.apiMe);
 
-// ⑦ GET /api/health -> JSON formatında sunucu sağlık durumunu döner
-app.get('/api/health', (req, res) => {
-    res.json({
-        status: "ok",
-        message: "Alumni API is healthy and running",
-        timestamp: new Date().toISOString()
+// E-posta doğrulama & tekrar gönderme rotaları
+app.get('/verify-email', authController.verifyEmail);
+app.post('/resend-verification', authController.resendVerification);
+
+const mailService = require('./services/mailService');
+
+// ⑦ GET /api/health -> Uptime ve servis kontrolleri (harici kontrol başarısızsa 503)
+app.get('/api/health', async (req, res) => {
+    const checks = {
+        storage: 'ok',
+        database: 'fallback',
+        mail: mailService.isConfigured() ? 'configured' : 'not_configured',
+        gemini: process.env.GEMINI_API_KEY ? 'configured' : 'not_configured'
+    };
+
+    let healthy = true;
+
+    // Veritabanı kontrolü (DB_HOST açıkça tanımlıysa ping at)
+    if (process.env.DB_HOST && process.env.DB_HOST !== 'localhost') {
+        try {
+            const { pool } = require('./config/db');
+            await pool.query('SELECT 1');
+            checks.database = 'ok';
+        } catch (err) {
+            checks.database = 'error';
+            if (process.env.DB_REQUIRED === 'true') healthy = false;
+        }
+    }
+
+    // İsteğe bağlı canlı SMTP kontrolü (?deep=true veya HEALTH_CHECK_MAIL=true)
+    if ((req.query.deep === 'true' || process.env.HEALTH_CHECK_MAIL === 'true') && mailService.isConfigured()) {
+        const mailCheck = await mailService.verifyConnection();
+        checks.mail = mailCheck.ok ? 'ok' : 'error';
+        if (!mailCheck.ok) healthy = false;
+    }
+
+    const statusCode = healthy ? 200 : 503;
+    return res.status(statusCode).json({
+        status: healthy ? 'ok' : 'degraded',
+        uptime: Math.floor(process.uptime()),
+        timestamp: new Date().toISOString(),
+        checks
     });
 });
 
 // 📧 [OUTSERVICE: MAIL] POST /api/mail/test -> Admin-only Mailtrap canlı test uç noktası
-const mailService = require('./services/mailService');
 app.post('/api/mail/test', requireAuth, requireAdmin, async (req, res) => {
     const to = (req.body && req.body.to) || (req.user && req.user.email);
     const subject = (req.body && req.body.subject) || 'Alumni Platform — Live Mailtrap Test';
@@ -831,8 +868,8 @@ const serverErrorGuardian = require('./middlewares/serverErrorGuardian');
 app.use(serverErrorGuardian);
 
 // Sunucuyu 3000 portunda dinlemeye başlat
-app.listen(PORT, () => {
-    console.log(`🚀 Sunucu çalışıyor: http://localhost:${PORT}`);
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`🚀 Sunucu çalışıyor: http://0.0.0.0:${PORT}`);
     console.log(`📖 Swagger Dokümantasyonu: http://localhost:${PORT}/api/swagger`);
 });
 

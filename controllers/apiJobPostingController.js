@@ -55,10 +55,19 @@ const apiJobPostingController = {
         }
     },
 
-    // ➕ [DIRECT ROUTE: POST /api/jobs] Yeni iş ilanı oluştur
+    // ➕ [DIRECT ROUTE: POST /api/jobs] Yeni iş ilanı oluştur (Admin değilse başkası adına açılamaz)
     create: async (req, res) => {
         try {
-            const { title, company, location, description } = req.body;
+            const { title, company, location, description, posted_by } = req.body;
+            const isAdmin = req.user && req.user.role === 'Admin';
+
+            if (!isAdmin && posted_by !== undefined && Number(posted_by) !== Number(req.user.id)) {
+                return res.status(403).json({
+                    success: false,
+                    error: 'Forbidden: You cannot publish a job posting on behalf of another user.'
+                });
+            }
+
             if (!title || !company || !location || !description) {
                 return res.status(400).json({
                     success: false,
@@ -66,7 +75,12 @@ const apiJobPostingController = {
                 });
             }
 
-            const newJob = await JobPostingModel.create(req.body);
+            const payload = {
+                ...req.body,
+                posted_by: isAdmin && posted_by ? Number(posted_by) : Number(req.user.id)
+            };
+
+            const newJob = await JobPostingModel.create(payload);
             res.status(201).json({
                 success: true,
                 message: "İş ilanı başarıyla oluşturuldu!",
@@ -77,9 +91,24 @@ const apiJobPostingController = {
         }
     },
 
-    // ✏️ [DIRECT ROUTE: PUT /api/jobs/:id] İlanı tamamen güncelle
+    // ✏️ [DIRECT ROUTE: PUT /api/jobs/:id] İlanı tamamen güncelle (Sadece sahibi veya Admin)
     update: async (req, res) => {
         try {
+            const existing = await JobPostingModel.findById(req.params.id);
+            if (!existing) {
+                return res.status(404).json({
+                    success: false,
+                    message: `Hata: ${req.params.id} ID numaralı iş ilanı bulunamadı!`
+                });
+            }
+            const isAdmin = req.user && req.user.role === 'Admin';
+            if (!isAdmin && Number(existing.posted_by) !== Number(req.user.id)) {
+                return res.status(403).json({
+                    success: false,
+                    error: 'Forbidden: You can only edit your own job postings.'
+                });
+            }
+
             const { title, company, location, description } = req.body;
             if (!title || !company || !location || !description) {
                 return res.status(400).json({
@@ -89,12 +118,6 @@ const apiJobPostingController = {
             }
 
             const updatedJob = await JobPostingModel.update(req.params.id, req.body);
-            if (!updatedJob) {
-                return res.status(404).json({
-                    success: false,
-                    message: `Hata: ${req.params.id} ID numaralı iş ilanı bulunamadı!`
-                });
-            }
             res.json({
                 success: true,
                 message: "İş ilanı başarıyla güncellendi (PUT)!",
@@ -105,16 +128,25 @@ const apiJobPostingController = {
         }
     },
 
-    // 🩹 [DIRECT ROUTE: PATCH /api/jobs/:id] İlanı kısmen güncelle
+    // 🩹 [DIRECT ROUTE: PATCH /api/jobs/:id] İlanı kısmen güncelle (Sadece sahibi veya Admin)
     patch: async (req, res) => {
         try {
-            const patchedJob = await JobPostingModel.patch(req.params.id, req.body);
-            if (!patchedJob) {
+            const existing = await JobPostingModel.findById(req.params.id);
+            if (!existing) {
                 return res.status(404).json({
                     success: false,
                     message: `Hata: ${req.params.id} ID numaralı iş ilanı bulunamadı!`
                 });
             }
+            const isAdmin = req.user && req.user.role === 'Admin';
+            if (!isAdmin && Number(existing.posted_by) !== Number(req.user.id)) {
+                return res.status(403).json({
+                    success: false,
+                    error: 'Forbidden: You can only update your own job postings.'
+                });
+            }
+
+            const patchedJob = await JobPostingModel.patch(req.params.id, req.body);
             res.json({
                 success: true,
                 message: "İş ilanı kısmen güncellendi (PATCH)!",
@@ -125,16 +157,25 @@ const apiJobPostingController = {
         }
     },
 
-    // 🗑️ [DIRECT ROUTE: DELETE /api/jobs/:id] İlanı sil
+    // 🗑️ [DIRECT ROUTE: DELETE /api/jobs/:id] İlanı sil (Sadece sahibi veya Admin)
     delete: async (req, res) => {
         try {
-            const deleted = await JobPostingModel.delete(req.params.id);
-            if (!deleted) {
+            const existing = await JobPostingModel.findById(req.params.id);
+            if (!existing) {
                 return res.status(404).json({
                     success: false,
                     message: `Hata: ${req.params.id} ID numaralı iş ilanı bulunamadı!`
                 });
             }
+            const isAdmin = req.user && req.user.role === 'Admin';
+            if (!isAdmin && Number(existing.posted_by) !== Number(req.user.id)) {
+                return res.status(403).json({
+                    success: false,
+                    error: 'Forbidden: You can only delete your own job postings.'
+                });
+            }
+
+            const deleted = await JobPostingModel.delete(req.params.id);
             res.json({
                 success: true,
                 message: "İş ilanı başarıyla silindi!",

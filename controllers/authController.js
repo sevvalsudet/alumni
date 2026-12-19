@@ -16,15 +16,18 @@ function hashPassword(password) {
     return `${salt}:${hash}`;
 }
 
-// Güvenli password doğrulama
+// Güvenli timing-safe password doğrulama
 function verifyPassword(inputPassword, storedHash) {
     if (!inputPassword) return false;
 
     // Şifre hash formatı: "salt:hash" (gerçek kayıt veya şifre sıfırlama sonrası)
     if (storedHash && storedHash.includes(':')) {
         const [salt, key] = storedHash.split(':');
-        const calculated = crypto.scryptSync(inputPassword, salt, 64).toString('hex');
-        return calculated === key;
+        if (!salt || !key) return false;
+        const calculatedBuf = crypto.scryptSync(inputPassword, salt, 64);
+        const keyBuf = Buffer.from(key, 'hex');
+        if (calculatedBuf.length !== keyBuf.length) return false;
+        return crypto.timingSafeEqual(calculatedBuf, keyBuf);
     }
 
     // Seed / demo kullanıcıları için geliştirme fallback'i
@@ -34,6 +37,24 @@ function verifyPassword(inputPassword, storedHash) {
 
     return false;
 }
+
+// 24 saatlik tek kullanımlık e-posta doğrulama token'ı + SHA-256 hash
+function hashOpaqueToken(rawToken) {
+    return crypto.createHash('sha256').update(String(rawToken || '')).digest('hex');
+}
+
+function generateEmailVerificationToken() {
+    const rawToken = crypto.randomBytes(32).toString('hex');
+    return {
+        rawToken,
+        tokenHash: hashOpaqueToken(rawToken),
+        expiresAt: Date.now() + (24 * 60 * 60 * 1000)
+    };
+}
+
+// Resend rate-limit (e-posta başına 60 saniye bekleme)
+const resendCooldownMap = new Map();
+const RESEND_COOLDOWN_MS = 60 * 1000;
 
 // Şifre sıfırlama için 15 dakikalık HMAC imzalı token üretimi
 function generateResetToken(user) {
@@ -212,8 +233,9 @@ const authController = {
                 });
             }
 
-            // 4. Şifreyi Hashle ve Kullanıcıyı Oluştur
+            // 4. Şifreyi Hashle ve Kullanıcıyı Unverified Olarak Oluştur (24 saatlik hash'li doğrulama token'ı)
             const passwordHash = hashPassword(password);
+            const { rawToken, tokenHash, expiresAt } = generateEmailVerificationToken();
             const newUser = await UserModel.create({
                 name: name.trim(),
                 email: email.trim().toLowerCase(),
@@ -225,22 +247,20 @@ const authController = {
                 bio: bio ? bio.trim() : null,
                 phone: phone ? phone.trim() : null,
                 linkedin_url: linkedin_url ? linkedin_url.trim() : null,
-                github_url: github_url ? github_url.trim() : null
+                github_url: github_url ? github_url.trim() : null,
+                is_verified: false,
+                verification_token_hash: tokenHash,
+                verification_token_expires: expiresAt
             });
 
-            // Kayıt sonrası otomatik oturum aç:
-            const token = generateAuthToken(newUser);
-            res.cookie(COOKIE_NAME, token, {
-                httpOnly: true,
-                maxAge: 7 * 24 * 60 * 60 * 1000,
-                sameSite: 'lax'
-            });
+            // 📧 Outservice: Doğrulama e-postası gönder (resilient — mail servisi düşse bile kullanıcı kaydedilir)
+            const baseUrl = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+            const verifyUrl = `${baseUrl}/verify-email?token=${encodeURIComponent(rawToken)}`;
+            mailService.sendVerificationEmail({ user: newUser, verifyUrl })
+                .catch(err => console.error('Verification email error:', err.message));
 
-            // 📧 Outservice: Hoş geldin e-postası gönder (non-blocking)
-            mailService.sendWelcomeEmail(newUser).catch(err => console.error('Welcome email error:', err.message));
-
-            // Başarılı kayıt: Profil detayına yönlendir ve hoş geldin parametresi ekle
-            res.redirect(`/users/${newUser.id}?welcome=true`);
+            // Doğrulama bekleme mesajıyla giriş sayfasına yönlendir
+            res.redirect(`/login?verify_sent=true&email=${encodeURIComponent(newUser.email)}`);
         } catch (err) {
             console.error('Registration processing error:', err);
             res.status(500).render('register', {
@@ -251,18 +271,124 @@ const authController = {
         }
     },
 
+    // ✅ [GET /verify-email?token=...] Tek kullanımlık 24 saatlik doğrulama bağlantısı
+    verifyEmail: async (req, res) => {
+        const rawToken = (req.query.token || '').trim();
+        if (!rawToken) {
+            return res.status(400).render('login', {
+                error: 'Verification link is invalid or missing.',
+                success: null,
+                email: '',
+                returnTo: '',
+                showResend: true
+            });
+        }
+        try {
+            const tokenHash = hashOpaqueToken(rawToken);
+            const user = await UserModel.findByVerificationTokenHash(tokenHash);
+            if (!user || (user.verification_token_expires && Date.now() > Number(user.verification_token_expires))) {
+                return res.status(400).render('login', {
+                    error: 'Verification link has expired or already been used. You can request a new link below.',
+                    success: null,
+                    email: user ? user.email : '',
+                    returnTo: '',
+                    showResend: true
+                });
+            }
+
+            await UserModel.patch(user.id, {
+                is_verified: true,
+                verification_token_hash: null,
+                verification_token_expires: null
+            });
+
+            return res.redirect(`/login?verified=true&email=${encodeURIComponent(user.email)}`);
+        } catch (err) {
+            console.error('Verify email error:', err);
+            return res.status(500).render('login', {
+                error: 'An unexpected error occurred while verifying your email.',
+                success: null,
+                email: '',
+                returnTo: ''
+            });
+        }
+    },
+
+    // 🔁 [POST /resend-verification] Rate-limited (60s) nötr doğrulama e-postası tekrar gönderimi
+    resendVerification: async (req, res) => {
+        const email = (req.body.email || '').trim().toLowerCase();
+        const neutralMsg = 'If an unverified account exists for that email, a new verification link has been sent.';
+        if (!email) {
+            return res.status(400).render('login', {
+                error: 'Please enter your email address first.',
+                success: null,
+                email: '',
+                returnTo: '',
+                showResend: true
+            });
+        }
+
+        const lastSent = resendCooldownMap.get(email) || 0;
+        if (Date.now() - lastSent < RESEND_COOLDOWN_MS) {
+            return res.status(429).render('login', {
+                error: 'Please wait a minute before requesting another verification email.',
+                success: null,
+                email,
+                returnTo: '',
+                showResend: true
+            });
+        }
+        resendCooldownMap.set(email, Date.now());
+
+        try {
+            const user = await UserModel.findByEmail(email);
+            if (user && user.is_verified === false) {
+                const { rawToken, tokenHash, expiresAt } = generateEmailVerificationToken();
+                await UserModel.patch(user.id, {
+                    verification_token_hash: tokenHash,
+                    verification_token_expires: expiresAt
+                });
+                const baseUrl = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+                const verifyUrl = `${baseUrl}/verify-email?token=${encodeURIComponent(rawToken)}`;
+                mailService.sendVerificationEmail({ user, verifyUrl })
+                    .catch(err => console.error('Resend verification email error:', err.message));
+            }
+            return res.render('login', {
+                error: null,
+                success: neutralMsg,
+                email,
+                returnTo: '',
+                showResend: true
+            });
+        } catch (err) {
+            console.error('Resend verification error:', err);
+            return res.render('login', {
+                error: null,
+                success: neutralMsg,
+                email,
+                returnTo: '',
+                showResend: true
+            });
+        }
+    },
+
     // 🔑 [GET /login] Giriş formunu gösterir
     showLogin: (req, res) => {
         const loggedOut = req.query.logged_out === 'true';
         const resetSuccess = req.query.reset === 'true';
+        const verifySent = req.query.verify_sent === 'true';
+        const verified = req.query.verified === 'true';
         let success = null;
         if (loggedOut) success = 'You have successfully signed out of your account.';
         if (resetSuccess) success = 'Your password has been updated! You can now sign in with your new password.';
+        if (verifySent) success = 'Account created! Please check your email inbox and click the verification link before signing in.';
+        if (verified) success = 'Your email has been verified! You can now sign in.';
         res.render('login', {
             error: null,
             success,
             email: req.query.email || '',
-            returnTo: req.query.returnTo || ''
+            returnTo: req.query.returnTo || '',
+            showResend: verifySent
         });
     },
 
@@ -286,38 +412,27 @@ const authController = {
             });
         }
 
+        const neutralMsg = 'If an account exists for that email address, a password reset link has been sent. Please check your inbox (and Spam folder).';
         try {
             const user = await UserModel.findByEmail(email);
-            if (!user) {
-                return res.status(404).render('forgotPassword', {
-                    error: 'No account found with this email address. Please check the address or register first.',
-                    success: null,
-                    email
-                });
-            }
-
-            const resetToken = generateResetToken(user);
-            const resetUrl = `${req.protocol}://${req.get('host')}/reset-password?token=${encodeURIComponent(resetToken)}`;
-            const mailResult = await mailService.sendPasswordResetEmail({ user, resetUrl });
-
-            if (!mailResult.sent) {
-                return res.status(502).render('forgotPassword', {
-                    error: `Reset email could not be sent (${mailResult.error || mailResult.reason || 'SMTP error'}). Note: Mailtrap Demo Domain only delivers to your own Mailtrap account email.`,
-                    success: null,
-                    email
-                });
+            if (user) {
+                const resetToken = generateResetToken(user);
+                const baseUrl = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+                const resetUrl = `${baseUrl}/reset-password?token=${encodeURIComponent(resetToken)}`;
+                await mailService.sendPasswordResetEmail({ user, resetUrl })
+                    .catch(err => console.error('Forgot password mail error:', err.message));
             }
 
             return res.render('forgotPassword', {
                 error: null,
-                success: `A password reset link has been sent to ${user.email}. Please check your inbox (and Spam folder).`,
+                success: neutralMsg,
                 email
             });
         } catch (err) {
             console.error('Forgot password error:', err);
-            return res.status(500).render('forgotPassword', {
-                error: 'An unexpected error occurred while sending the reset email.',
-                success: null,
+            return res.render('forgotPassword', {
+                error: null,
+                success: neutralMsg,
                 email
             });
         }
@@ -405,23 +520,24 @@ const authController = {
 
         try {
             const user = await UserModel.findByEmail(email.trim());
-            if (!user) {
+            const isMatch = user ? verifyPassword(password, user.password_hash) : false;
+
+            if (!user || !isMatch) {
                 return res.status(401).render('login', {
-                    error: 'Invalid credentials. No registered member found with this email.',
+                    error: 'Invalid email or password.',
                     success: null,
                     email: email || '',
                     returnTo: returnTo || ''
                 });
             }
 
-            // Şifre kontrolü
-            const isMatch = verifyPassword(password, user.password_hash);
-            if (!isMatch) {
-                return res.status(401).render('login', {
-                    error: 'Incorrect password. Please verify and try again.',
+            if (user.is_verified === false) {
+                return res.status(403).render('login', {
+                    error: 'Please verify your email first.',
                     success: null,
-                    email: email || '',
-                    returnTo: returnTo || ''
+                    email: user.email,
+                    returnTo: returnTo || '',
+                    showResend: true
                 });
             }
 
@@ -496,6 +612,7 @@ const authController = {
             }
 
             const passwordHash = hashPassword(password);
+            const { rawToken, tokenHash, expiresAt } = generateEmailVerificationToken();
             const user = await UserModel.create({
                 name: name.trim(),
                 email: email.trim().toLowerCase(),
@@ -507,22 +624,28 @@ const authController = {
                 bio: bio || null,
                 phone: phone || null,
                 linkedin_url: linkedin_url || null,
-                github_url: github_url || null
+                github_url: github_url || null,
+                is_verified: false,
+                verification_token_hash: tokenHash,
+                verification_token_expires: expiresAt
             });
 
-            const token = generateAuthToken(user);
+            // 📧 Outservice: Doğrulama e-postası gönder (non-blocking)
+            const baseUrl = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+            const verifyUrl = `${baseUrl}/verify-email?token=${encodeURIComponent(rawToken)}`;
+            mailService.sendVerificationEmail({ user, verifyUrl }).catch(err => console.error('API Verification email error:', err.message));
 
-            // 📧 Outservice: Hoş geldin e-postası gönder (non-blocking)
-            mailService.sendWelcomeEmail(user).catch(err => console.error('API Welcome email error:', err.message));
-
-            // Şifre hash'ini yanıttan çıkar
-            delete user.password_hash;
+            // Hassas alanları yanıttan çıkar
+            const userSafe = { ...user };
+            delete userSafe.password_hash;
+            delete userSafe.verification_token_hash;
+            delete userSafe.verification_token_expires;
 
             return res.status(201).json({
                 success: true,
-                message: 'Member registered successfully.',
-                token,
-                user
+                message: 'Member registered successfully. Please verify your email before signing in.',
+                verificationRequired: true,
+                user: userSafe
             });
         } catch (err) {
             console.error('API Register Error:', err);
@@ -546,24 +669,27 @@ const authController = {
 
         try {
             const user = await UserModel.findByEmail(email.trim());
-            if (!user) {
+            const isMatch = user ? verifyPassword(password, user.password_hash) : false;
+
+            if (!user || !isMatch) {
                 return res.status(401).json({
                     success: false,
-                    error: 'Invalid credentials. Member not found.'
+                    error: 'Invalid email or password.'
                 });
             }
 
-            const isMatch = verifyPassword(password, user.password_hash);
-            if (!isMatch) {
-                return res.status(401).json({
+            if (user.is_verified === false) {
+                return res.status(403).json({
                     success: false,
-                    error: 'Incorrect password.'
+                    error: 'Please verify your email first.'
                 });
             }
 
             const token = generateAuthToken(user);
             const userSafe = { ...user };
             delete userSafe.password_hash;
+            delete userSafe.verification_token_hash;
+            delete userSafe.verification_token_expires;
 
             return res.json({
                 success: true,
@@ -577,6 +703,23 @@ const authController = {
                 success: false,
                 error: 'Internal server error during authentication.'
             });
+        }
+    },
+
+    // 👤 [API REST Endpoint] GET /api/me (Oturum açmış kullanıcıyı hash'siz döner)
+    apiMe: async (req, res) => {
+        try {
+            const user = await UserModel.findById(req.user.id);
+            if (!user) {
+                return res.status(404).json({ success: false, error: 'User not found.' });
+            }
+            const userSafe = { ...user };
+            delete userSafe.password_hash;
+            delete userSafe.verification_token_hash;
+            delete userSafe.verification_token_expires;
+            return res.json({ success: true, user: userSafe });
+        } catch (err) {
+            return res.status(500).json({ success: false, error: 'Internal server error.' });
         }
     },
 

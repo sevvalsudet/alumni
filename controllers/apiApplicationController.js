@@ -39,14 +39,26 @@ const apiApplicationController = {
         }
     },
 
-    // ➕ [DIRECT ROUTE: POST /api/applications] Yeni başvuru oluştur
+    // ➕ [DIRECT ROUTE: POST /api/applications] Yeni başvuru oluştur (user_id sadece token'dan alınır)
     create: async (req, res) => {
         try {
-            const { job_id, user_id, resume_url, cover_letter, status } = req.body;
-            if (!job_id || !user_id) {
+            const { job_id, user_id: bodyUserId, resume_url, cover_letter, status } = req.body;
+            const isAdmin = req.user && req.user.role === 'Admin';
+
+            // Admin olmayan biri başkası adına başvuru yapmaya kalkarsa 403 dön
+            if (!isAdmin && bodyUserId !== undefined && Number(bodyUserId) !== Number(req.user.id)) {
+                return res.status(403).json({
+                    success: false,
+                    error: 'Forbidden: You can only submit applications on your own behalf.'
+                });
+            }
+
+            const effectiveUserId = isAdmin && bodyUserId ? Number(bodyUserId) : Number(req.user.id);
+
+            if (!job_id) {
                 return res.status(400).json({
                     success: false,
-                    message: "Hata: 'job_id' ve 'user_id' alanları zorunludur!"
+                    message: "Hata: 'job_id' alanı zorunludur!"
                 });
             }
 
@@ -61,20 +73,20 @@ const apiApplicationController = {
                 });
             }
 
-            const user = await UserModel.findById(user_id);
+            const user = await UserModel.findById(effectiveUserId);
             if (!user) {
                 return res.status(404).json({
                     success: false,
-                    message: `Hata: ${user_id} ID numaralı kullanıcı bulunamadı!`
+                    message: `Hata: ${effectiveUserId} ID numaralı kullanıcı bulunamadı!`
                 });
             }
 
             const newApp = await ApplicationModel.create({
                 job_id: Number(job_id),
-                user_id: Number(user_id),
+                user_id: effectiveUserId,
                 resume_url,
                 cover_letter,
-                status: status || 'Pending'
+                status: isAdmin ? (status || 'Pending') : 'Pending'
             });
 
             res.status(201).json({
@@ -141,16 +153,24 @@ const apiApplicationController = {
         }
     },
 
-    // 🗑️ [DIRECT ROUTE: DELETE /api/applications/:id] Başvuruyu sil
+    // 🗑️ [DIRECT ROUTE: DELETE /api/applications/:id] Başvuruyu sil (Sadece sahibi veya Admin)
     delete: async (req, res) => {
         try {
-            const deleted = await ApplicationModel.delete(req.params.id);
-            if (!deleted) {
+            const existing = await ApplicationModel.findById(req.params.id);
+            if (!existing) {
                 return res.status(404).json({
                     success: false,
                     message: `Hata: ${req.params.id} ID numaralı başvuru bulunamadı!`
                 });
             }
+            const isAdmin = req.user && req.user.role === 'Admin';
+            if (!isAdmin && Number(existing.user_id) !== Number(req.user.id)) {
+                return res.status(403).json({
+                    success: false,
+                    error: 'Forbidden: You can only delete your own applications.'
+                });
+            }
+            const deleted = await ApplicationModel.delete(req.params.id);
             res.json({
                 success: true,
                 message: "Başvuru başarıyla silindi!",
@@ -186,17 +206,21 @@ const apiApplicationController = {
         }
     },
 
-    // 🔗 [NESTED ROUTE: POST /api/jobs/:id/applications] Belirli iş ilanına başvuru yap
+    // 🔗 [NESTED ROUTE: POST /api/jobs/:id/applications] Belirli iş ilanına başvuru yap (user_id sadece token'dan)
     createForJob: async (req, res) => {
         try {
             const jobId = req.params.jobId || req.params.id;
-            const { user_id, resume_url, cover_letter } = req.body;
-            if (!user_id) {
-                return res.status(400).json({
+            const { user_id: bodyUserId, resume_url, cover_letter } = req.body;
+            const isAdmin = req.user && req.user.role === 'Admin';
+
+            if (!isAdmin && bodyUserId !== undefined && Number(bodyUserId) !== Number(req.user.id)) {
+                return res.status(403).json({
                     success: false,
-                    message: "Hata: 'user_id' zorunludur!"
+                    error: 'Forbidden: You can only apply on your own behalf.'
                 });
             }
+
+            const effectiveUserId = isAdmin && bodyUserId ? Number(bodyUserId) : Number(req.user.id);
 
             const JobPostingModel = require('../models/jobPostingModel');
             const UserModel = require('../models/userModel');
@@ -209,17 +233,17 @@ const apiApplicationController = {
                 });
             }
 
-            const user = await UserModel.findById(user_id);
+            const user = await UserModel.findById(effectiveUserId);
             if (!user) {
                 return res.status(404).json({
                     success: false,
-                    message: `Hata: ${user_id} ID numaralı kullanıcı bulunamadı!`
+                    message: `Hata: ${effectiveUserId} ID numaralı kullanıcı bulunamadı!`
                 });
             }
 
             const newApp = await ApplicationModel.create({
                 job_id: Number(jobId),
-                user_id: Number(user_id),
+                user_id: effectiveUserId,
                 resume_url,
                 cover_letter,
                 status: 'Pending'
