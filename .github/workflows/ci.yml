@@ -1,0 +1,45 @@
+name: CI Gate
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-healthcheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t alumni-ci:latest .
+
+      - name: Run container and verify /api/health
+        run: |
+          docker run -d --name alumni-ci-test -p 3000:3000 \
+            -e PORT=3000 \
+            -e SESSION_SECRET=ci_test_secret_key \
+            alumni-ci:latest
+
+          echo "Waiting up to 60s for /api/health to return 200..."
+          for i in $(seq 1 30); do
+            STATUS=$(curl -s -o /tmp/health.json -w "%{http_code}" http://localhost:3000/api/health || echo "000")
+            if [ "$STATUS" = "200" ]; then
+              echo "Health check passed (HTTP 200):"
+              cat /tmp/health.json
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "Health check failed! Container logs:"
+          docker logs alumni-ci-test
+          exit 1
+
+      - name: Cleanup container
+        if: always()
+        run: docker rm -f alumni-ci-test || true
